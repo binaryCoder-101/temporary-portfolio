@@ -1,6 +1,6 @@
 # Misaq's portfolio
 
-A responsive, static multi-page portfolio inspired by ayushworks.com. Run `node scripts/preview.cjs` to preview at http://127.0.0.1:4174.
+A responsive, static multi-page portfolio. Run `node scripts/preview.cjs` to preview at http://127.0.0.1:4174.
 
 - Homepage previews plus dedicated `/about/`, `/projects/`, and `/posts/` pages.
 - Searchable two-column project grid and individual `/projects/<slug>/` pages.
