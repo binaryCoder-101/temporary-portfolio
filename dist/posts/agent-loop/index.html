@@ -1,14 +1,79 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Syed Misaqueuddin Ahmed (Misaq), known as BinaryCoder101 — developer focused on backend engineering, Python, TypeScript, Go, and applied AI. Explore projects and technical writing."><title>The Agent Loop: How AI Agents Get Things Done · Syed Misaqueuddin Ahmed</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png"><link rel="stylesheet" href="/style.css"><meta name="author" content="Syed Misaqueuddin Ahmed"><meta property="og:site_name" content="Syed Misaqueuddin Ahmed"><meta property="og:type" content="website"><meta property="og:title" content="Syed Misaqueuddin Ahmed"><meta property="og:description" content="Syed Misaqueuddin Ahmed (Misaq), known as BinaryCoder101 — developer focused on backend engineering, Python, TypeScript, Go, and applied AI. Explore projects and technical writing."><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@BinaryCoder101"><meta name="twitter:title" content="Syed Misaqueuddin Ahmed"><meta name="twitter:description" content="Syed Misaqueuddin Ahmed (Misaq), known as BinaryCoder101 — developer focused on backend engineering, Python, TypeScript, Go, and applied AI. Explore projects and technical writing."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Syed Misaqueuddin Ahmed","alternateName":["Misaq","BinaryCoder101"],"description":"Syed Misaqueuddin Ahmed (Misaq), known as BinaryCoder101 — developer focused on backend engineering, Python, TypeScript, Go, and applied AI. Explore projects and technical writing.","sameAs":["https://github.com/binaryCoder-101/","https://in.linkedin.com/in/syedmisaqueuddinahmed","https://x.com/BinaryCoder101","https://www.instagram.com/binarycoder101"]}</script></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The agent loop: how AI agents get things done · Misaq</title>
+<meta name="description" content="How reasoning, tools, and feedback turn a single model response into a sequence of actions.">
+<link rel="canonical" href="https://misaque.dev/posts/agent-loop/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/agent-loop/"><meta property="og:title" content="The agent loop: how AI agents get things done · Misaq"><meta property="og:description" content="How reasoning, tools, and feedback turn a single model response into a sequence of actions.">
+<meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@BinaryCoder101">
+<link rel="icon" href="../../favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css">
+</head>
 <body>
-<a class="skip" href="#main-content">Skip to content</a>
-<div class="shell">
-<header><a class="wordmark" href="/" aria-label="BinaryCoder101 home">BinaryCoder101<span>.</span></a><nav aria-label="Main navigation"><a href="/about/">About</a><a href="/projects/">Projects</a><a href="/posts/" class="active" aria-current="page">Posts</a></nav><button class="theme" aria-label="Switch to light theme" title="Switch theme">☼</button></header>
-<main id="main-content"><a class="back-link" href="/posts/">← Back to posts</a><article class="article-body"><header><p class="post-meta"><time datetime="2026-06-08">Jun 8, 2026</time><span aria-hidden="true"> · </span>2 min read</p><h1>The Agent Loop: How AI Agents Get Things Done</h1><div class="post-topics"><span>AI Agents</span><span>LLMs</span><span>Tool Use</span></div></header><p>Agentic AI systems can carry out multi-step tasks with varying degrees of autonomy. One of the core ideas behind them is the agent loop.</p><h2>From a response to a loop</h2><p>A typical single-turn LLM interaction looks like this:</p><pre><code>Input → LLM → Output</code></pre><p>One prompt. One response. An agent adds a cycle:</p><pre><code>Reason → Act → Observe
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="714" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Note · <b>02 / 03</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head reveal">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writing</a></nav>
+   <p class="eyebrow">Note 02 · <time datetime="2026-06-08">Jun 8, 2026</time> · 2 min read</p>
+   <h1 id="post-title">The agent loop: how AI agents get things done</h1>
+   <p class="lede">How reasoning, tools, and feedback turn a single model response into a sequence of actions.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">AI Agents</li><li class="chip">LLMs</li><li class="chip">Tool Use</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#from-a-response-to-a-loop">From a response to a loop</a></li><li><a href="#an-example-adding-authentication">An example: adding authentication</a></li><li><a href="#tools-give-the-model-capabilities">Tools give the model capabilities</a></li></ol></nav>
+   <div class="post-body">
+    <p>Agentic AI systems can carry out multi-step tasks with varying degrees of autonomy. One of the core ideas behind them is the agent loop.</p>
+    <h2 id="from-a-response-to-a-loop">From a response to a loop</h2>
+    <p>A typical single-turn LLM interaction looks like this:</p>
+    <pre><code>Input → LLM → Output</code></pre>
+    <p>One prompt. One response. An agent adds a cycle:</p>
+    <pre><code>Reason → Act → Observe
    ↑              │
-   └──────────────┘</code></pre><h2>An example: adding authentication</h2><p>Suppose you ask an agent: “Add JWT authentication to this codebase.” A single response might suggest an implementation. An agent with suitable tools can work through the task:</p><ol><li>Explore the repository.</li><li>Find authentication-related modules and identify the framework.</li><li>Write the implementation.</li><li>Run the relevant tests.</li><li>Inspect failures and read the error messages.</li><li>Modify the code and run the tests again.</li><li>Update affected files and assess whether the task is complete.</li></ol><p>After every action, it observes the result and decides what to do next. In simplified pseudocode:</p><pre><code>while not task_complete:
+   └──────────────┘</code></pre>
+    <h2 id="an-example-adding-authentication">An example: adding authentication</h2>
+    <p>Suppose you ask an agent: “Add JWT authentication to this codebase.” A single response might suggest an implementation. An agent with suitable tools can work through the task:</p>
+    <ol><li>Explore the repository.</li><li>Find authentication-related modules and identify the framework.</li><li>Write the implementation.</li><li>Run the relevant tests.</li><li>Inspect failures and read the error messages.</li><li>Modify the code and run the tests again.</li><li>Update affected files and assess whether the task is complete.</li></ol>
+    <p>After every action, it observes the result and decides what to do next. In simplified pseudocode:</p>
+    <pre><code>while not task_complete:
     think()
     act()
-    observe()</code></pre><p>In practice, the loop also needs stopping conditions, limits, and a way to ask for help. Passing tests alone does not guarantee that an implementation is correct or secure.</p><h2>Tools give the model capabilities</h2><p>The model typically interacts with its environment through tools. These can let it read and edit files, run tests, search a codebase, or execute commands.</p><p>At each step, the model selects a tool, supplies arguments, and uses the result to decide what to do next. The system controls which tools and permissions are available.</p><blockquote><p>LLM + Tools + Agent Loop</p></blockquote><p>The model chooses the next action. The tools provide the capabilities to carry it out. Together with feedback, they make it possible to move from describing a change to performing it.</p><footer class="article-source"><a href="https://x.com/BinaryCoder101/status/2063854953010266376" target="_blank" rel="noopener noreferrer">Originally published on X ↗</a></footer></article></main><footer><span>© <span id="year"></span> BinaryCoder101</span><span class="visitor-count" data-visitor-count>Visitors · —</span><span class="footer-links"><a href="/about/">About</a><a href="/projects/">Projects</a><a href="/posts/">Posts</a></span><a href="#main-content">Back to top ↑</a></footer>
-</div><script src="/skills.js"></script><script src="/routes.js"></script><script src="/activity.js"></script><script src="/app.js"></script></body></html>
+    observe()</code></pre>
+    <p>In practice, the loop also needs stopping conditions, limits, and a way to ask for help. Passing tests alone does not guarantee that an implementation is correct or secure.</p>
+    <h2 id="tools-give-the-model-capabilities">Tools give the model capabilities</h2>
+    <p>The model typically interacts with its environment through tools. These can let it read and edit files, run tests, search a codebase, or execute commands.</p>
+    <p>At each step, the model selects a tool, supplies arguments, and uses the result to decide what to do next. The system controls which tools and permissions are available.</p>
+    <blockquote><p>LLM + Tools + Agent Loop</p></blockquote>
+    <p>The model chooses the next action. The tools provide the capabilities to carry it out. Together with feedback, they make it possible to move from describing a change to performing it.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This note started as a post on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2063854953010266376" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/agentic-ai-coding-assistant/"><span class="label">Related project</span><span class="t">Coding agent</span><span class="d">A CLI coding assistant built on the Gemini API.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="prev" href="../tf-idf/"><span class="mono">← Newer · Note 03</span><span class="t">TF-IDF: Why rare words matter in search</span></a><a class="next" href="../inverted-index/"><span class="mono">Older · Note 01 →</span><span class="t">Inverted indexes: how search finds documents fast</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js"></script>
+</body>
+</html>

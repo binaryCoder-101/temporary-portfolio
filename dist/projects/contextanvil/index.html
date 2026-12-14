@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ContextAnvil · Misaq</title>
+<meta name="description" content="Fits LLM context into a hard token budget and reports every cut.">
+<link rel="canonical" href="https://misaque.dev/projects/contextanvil/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="website"><meta property="og:url" content="https://misaque.dev/projects/contextanvil/"><meta property="og:title" content="ContextAnvil · Misaq"><meta property="og:description" content="Fits LLM context into a hard token budget and reports every cut.">
+<meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@BinaryCoder101">
+<link rel="icon" href="../../favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+</div></header>
+<div class="p-ridge ridge" data-seed="301" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Project · <b>01 / 12</b></span></div>
+<main id="main">
+<section class="wrap p-hero ca-hero has-topo" aria-labelledby="ca-title">
+ <svg class="topo" data-seed="21" data-x="0.8" data-y="0.45" data-alt="2410" aria-hidden="true"></svg>
+ <div class="reveal">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
+  <p class="eyebrow">Project 01 · Python library · 2026</p>
+  <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
+  <p class="lede">A token-budgeted context assembler for LLM apps. When the system prompt, chat history, retrieved docs and tool schemas don’t all fit, it decides what goes in: <strong>ranked, compressed or dropped, never over the limit</strong>, with a report for every cut.</p>
+  <div class="links"><a class="btn primary" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a><a class="btn" href="#how">How it works ↓</a></div>
+  <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>3 of 12</b> milestones done · <a href="#route">see the route</a></span></p>
+ </div>
+ <figure class="demo reveal" aria-labelledby="demo-title">
+  <div class="demo-head"><span class="live"><i></i>Try it</span><span class="mono">allocator simulation · sample data</span></div>
+  <p class="demo-title" id="demo-title">Drag the budget. Watch what the model gets.</p>
+  <div class="scen" role="group" aria-label="Sample scenario"><button type="button" data-scen="support" aria-pressed="true">Support bot</button><button type="button" data-scen="tools" aria-pressed="false">Many-tools agent</button></div>
+  <label class="slider"><span>Budget</span><input type="range" id="budget" min="600" max="7000" step="100" value="3000"><output id="budget-out" class="mono" for="budget">3,000</output></label>
+  <p class="delta mono" id="demo-delta" aria-live="polite"></p>
+  <div class="meter" id="meter" aria-hidden="true"></div>
+  <ul class="items" id="items"></ul>
+  <figcaption class="mono"><span id="demo-sum"></span><span id="demo-counts"></span></figcaption>
+ </figure>
+</section>
+
+<section class="wrap p-sec" id="problem" aria-labelledby="problem-h">
+ <div class="sec-head reveal"><h2 id="problem-h">Too much context, <em>one hard limit.</em></h2>
+  <p>An LLM app gathers more context than a model will take. Most apps then truncate, which cuts whatever happens to come last: often the one document or tool that mattered. ContextAnvil treats it as a <strong>budgeting problem</strong>. Every piece gets a usefulness score and a few cheaper versions, and the assembler picks the best mix that fits.</p></div>
+ <ul class="cards c4">
+  <li class="card reveal"><div class="k"><span>System prompt</span><span>pinned</span></div><h3>Always sent.</h3><p>Pinned items are never dropped. If they alone don’t fit, the build says so instead of guessing.</p></li>
+  <li class="card reveal"><div class="k"><span>Chat history</span><span>recency</span></div><h3>Recent turns stay whole.</h3><p>Older turns move as one group: kept, summarized or dropped together. Tool calls stay paired with their results.</p></li>
+  <li class="card reveal"><div class="k"><span>Retrieved docs</span><span>relevance</span></div><h3>Ranked, then trimmed.</h3><p>Scored against the query. Weaker documents are truncated head-and-tail or left out.</p></li>
+  <li class="card reveal"><div class="k"><span>Tool schemas</span><span>retrieval</span></div><h3>Only the tools it needs.</h3><p>The relevant tools make it in, minified when space is tight: names, types and required fields kept.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="how" aria-labelledby="how-h">
+ <div class="sec-head reveal"><h2 id="how-h">Six steps, <em>one budget.</em></h2>
+  <p><code>build()</code> runs the same pipeline every time, and each stage is swappable: scorers, compressors and the ordering policy are all config. What comes back is the messages to send, the tools to send, and a report on every decision.</p></div>
+ <div class="how">
+  <ol class="cards stages">
+   <li class="card reveal"><div class="k"><span>01</span><span>normalize</span></div><h3>Everything becomes an item.</h3><p>System prompt, chat, docs, tools and the query, in whatever shape they arrive.</p></li>
+   <li class="card reveal"><div class="k"><span>02</span><span>count</span></div><h3>Exact token counts.</h3><p>The model’s own tokenizer, with per-message overhead. Unknown models get a cautious estimate and a warning.</p></li>
+   <li class="card reveal"><div class="k"><span>03</span><span>score</span></div><h3>How useful is each piece?</h3><p>Recency for history, keyword overlap for docs, similarity for tools. Every score lands in [0, 1].</p></li>
+   <li class="card reveal"><div class="k"><span>04</span><span>variants</span></div><h3>Cheaper versions.</h3><p>Full, truncated, minified, summarized or dropped, each with a token cost and a utility factor.</p></li>
+   <li class="card reveal"><div class="k"><span>05</span><span>allocate</span></div><h3>The best mix that fits.</h3><p>A greedy multiple-choice knapsack: one variant per item, best utility per token first, within every section’s limits.</p></li>
+   <li class="card reveal"><div class="k"><span>06</span><span>order</span></div><h3>Arranged to be read.</h3><p>A stable, cache-friendly order, with the strongest docs at the start and end of the docs block.</p></li>
+  </ol>
+  <figure class="code reveal"><figcaption class="bar"><span>quickstart.py</span><span>public API</span></figcaption><pre><code><span class="kw">from</span> contextanvil <span class="kw">import</span> Assembler, Budget, SectionLimit
+
+asm = Assembler(
+    model=<span class="st">"gpt-4o-mini"</span>,
+    budget=Budget(
+        total=<span class="nu">8000</span>,            <span class="cm"># max prompt tokens</span>
+        reserve_output=<span class="nu">1000</span>,   <span class="cm"># room for the answer</span>
+        sections={<span class="st">"tools"</span>: SectionLimit(max=<span class="nu">2000</span>)},
+    ),
+)
+
+result = asm.build(
+    query=question,
+    system=system_prompt,
+    history=messages,          <span class="cm"># OpenAI-format chat</span>
+    docs=retrieved_chunks,
+    tools=tool_schemas,
+)
+
+result.messages          <span class="cm"># ready to send</span>
+result.tools             <span class="cm"># just the tools it needs</span>
+result.report.summary()  <span class="cm"># every cut, and why</span></code></pre></figure>
+ </div>
+</section>
+
+<section class="wrap p-sec" id="guarantees" aria-labelledby="g-h">
+ <div class="sec-head reveal"><h2 id="g-h">What the tests <em>hold it to.</em></h2>
+  <p>Each of these is a test that fails the build in CI, on Python 3.11, 3.12 and 3.13.</p></div>
+ <ul class="cards c4">
+  <li class="card reveal"><div class="k"><span>Budget</span><span>property tests</span></div><h3>Never over the limit.</h3><p>Hypothesis throws random items, scores and budgets at it, 500+ examples per property. The prompt always fits, or <code>BudgetInfeasibleError</code> says the pinned items alone can’t.</p></li>
+  <li class="card reveal"><div class="k"><span>Pinned</span><span>property tests</span></div><h3>What’s pinned stays in.</h3><p>The system prompt and the query are never dropped. Grouped items, like a tool call and its result, share one decision.</p></li>
+  <li class="card reveal"><div class="k"><span>Determinism</span><span>property tests</span></div><h3>Same input, same prompt.</h3><p>Ties break by score, then by id, so a rebuild gives identical messages. Prompt caches stay warm and diffs stay readable.</p></li>
+  <li class="card reveal"><div class="k"><span>Speed</span><span>perf tests</span></div><h3>Fast enough to ignore.</h3><p>Allocating 200 items stays under 5 ms. A full build with 50 docs, 80 tools and 40 messages stays under 30 ms.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="stack" aria-labelledby="stack-h">
+ <div class="sec-head reveal"><h2 id="stack-h">The full <em>stack.</em></h2>
+  <p>Layer by layer: what’s in use today, what’s next, and what the rest of the route adds. <strong>In use</strong> means built and tested; dashed chips are planned.</p></div>
+ <ul class="layers">
+  <li class="reveal"><div><h3>Core library</h3><span class="why">what pip install gets you</span></div><ul class="chips"><li class="chip">Python 3.11–3.13</li><li class="chip">Pydantic v2</li><li class="chip">tiktoken</li><li class="chip">NumPy</li><li class="chip">PyYAML</li><li class="chip">Hugging Face tokenizers (extra)</li></ul><span class="state use">In use</span></li>
+  <li class="reveal"><div><h3>Tests &amp; tooling</h3><span class="why">how the guarantees are checked</span></div><ul class="chips"><li class="chip">pytest</li><li class="chip">Hypothesis</li><li class="chip">pytest-benchmark</li><li class="chip">Ruff</li><li class="chip">Pyright (strict)</li><li class="chip">uv</li><li class="chip">pre-commit</li><li class="chip">GitHub Actions</li></ul><span class="state use">In use</span></li>
+  <li class="reveal"><div><h3>Benchmarks</h3><span class="why">numbers, not claims</span></div><ul class="chips"><li class="chip">BFCL tool calls</li><li class="chip">HotpotQA</li><li class="chip">Synthetic long chats</li><li class="chip">LLM response cache</li><li class="chip">Parquet results</li><li class="chip">Charts</li></ul><span class="state next">Next up</span></li>
+  <li class="reveal planned"><div><h3>Optional extras</h3><span class="why">smarter scoring and compression</span></div><ul class="chips"><li class="chip">sentence-transformers</li><li class="chip">Cross-encoder reranker</li><li class="chip">ONNX Runtime</li><li class="chip">LLMLingua-2</li><li class="chip">LiteLLM</li><li class="chip">diskcache</li><li class="chip">Redis</li><li class="chip">OpenTelemetry</li><li class="chip">LangGraph</li></ul><span class="state plan">Planned</span></li>
+  <li class="reveal planned"><div><h3>Demo API</h3><span class="why">the playground’s backend</span></div><ul class="chips"><li class="chip">FastAPI</li><li class="chip">uvicorn</li><li class="chip">Server-sent events</li><li class="chip">slowapi</li><li class="chip">Upstash Redis</li><li class="chip">DuckDB</li><li class="chip">Docker</li></ul><span class="state plan">Planned</span></li>
+  <li class="reveal planned"><div><h3>Demo web</h3><span class="why">the playground itself</span></div><ul class="chips"><li class="chip">Next.js</li><li class="chip">TypeScript (strict)</li><li class="chip">Tailwind CSS</li><li class="chip">shadcn/ui</li><li class="chip">Motion</li><li class="chip">Recharts</li><li class="chip">TanStack Query</li><li class="chip">Zod</li><li class="chip">Vitest</li><li class="chip">Playwright</li></ul><span class="state plan">Planned</span></li>
+  <li class="reveal planned"><div><h3>Shipping</h3><span class="why">releases, docs and hosting</span></div><ul class="chips"><li class="chip">PyPI trusted publishing</li><li class="chip">MkDocs Material</li><li class="chip">GitHub Pages</li><li class="chip">Vercel</li><li class="chip">Hugging Face Spaces</li><li class="chip">GHCR</li></ul><span class="state plan">Planned</span></li>
+ </ul>
+ <figure class="arch reveal" aria-labelledby="arch-h">
+  <figcaption><span class="label" id="arch-h" style="margin:0">The live demo, as planned</span><span class="state plan">Planned · M8–M10</span></figcaption>
+  <div class="flow">
+   <div class="node"><b>Next.js app</b><span>on Vercel</span><span>playground · benchmarks · how it works</span></div>
+   <div class="arrow" aria-hidden="true"></div>
+   <div class="node"><b>FastAPI demo API</b><span>Docker on Hugging Face Spaces</span><span>/assemble · /answers · live answers over SSE</span></div>
+   <div class="arrow" aria-hidden="true"></div>
+   <div class="node"><b>Behind the API</b><ul><li>contextanvil, from PyPI</li><li>4 scenarios in YAML</li><li>Precomputed answers</li><li>LiteLLM → a small model</li><li>Upstash Redis: rate limits</li><li>A daily spend cap</li></ul></div>
+  </div>
+ </figure>
+</section>
+
+<section class="wrap p-sec" id="route" aria-labelledby="route-h">
+ <div class="sec-head reveal"><h2 id="route-h">The route <em>to v0.1.</em></h2>
+  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first three are done and the benchmark harness is next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
+ <div class="route reveal">
+  <svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="route-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.13"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path class="area" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999L450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5L1150 170L50 170Z"/><path class="todo" d="M350 118.99999999999999L450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5"/><path class="done" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999"/></svg>
+  <ol>
+   <li class="done" style="--y:0.9"><span class="pt" aria-hidden="true"></span><span class="m">M0</span><span class="nm">Scaffold</span><span class="sr-only">(done)</span></li>
+   <li class="done" style="--y:0.84"><span class="pt" aria-hidden="true"></span><span class="m">M1</span><span class="nm">Tokenizers &amp; inputs</span><span class="sr-only">(done)</span></li>
+   <li class="done" style="--y:0.75"><span class="pt" aria-hidden="true"></span><span class="m">M2</span><span class="nm">Allocator &amp; report</span><span class="sr-only">(done)</span></li>
+   <li class="now" style="--y:0.7"><span class="pt" aria-hidden="true"></span><span class="m">M3</span><span class="nm">Benchmarks</span><span class="sr-only">(in progress)</span></li>
+   <li class="" style="--y:0.61"><span class="pt" aria-hidden="true"></span><span class="m">M4</span><span class="nm">Model scorers</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.56"><span class="pt" aria-hidden="true"></span><span class="m">M5</span><span class="nm">Caching &amp; speed</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.48"><span class="pt" aria-hidden="true"></span><span class="m">M6</span><span class="nm">Integrations</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.42"><span class="pt" aria-hidden="true"></span><span class="m">M7</span><span class="nm">Tracing</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.34"><span class="pt" aria-hidden="true"></span><span class="m">M8</span><span class="nm">Demo API</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.26"><span class="pt" aria-hidden="true"></span><span class="m">M9</span><span class="nm">Demo web</span><span class="sr-only">(planned)</span></li>
+   <li class="" style="--y:0.17"><span class="pt" aria-hidden="true"></span><span class="m">M10</span><span class="nm">Deploy &amp; release</span><span class="sr-only">(planned)</span></li>
+   <li class=" summit" style="--y:0.05"><span class="pt" aria-hidden="true"></span><span class="m">M11</span><span class="nm">Docs &amp; launch</span><span class="sr-only">(planned)</span></li>
+  </ol>
+ </div>
+</section>
+
+<section class="wrap p-sec" id="decisions" aria-labelledby="dec-h">
+ <div class="sec-head reveal"><h2 id="dec-h">Design <em>decisions.</em></h2>
+  <p>The calls that shaped the library, and why I made them.</p></div>
+ <ul class="decisions">
+  <li class="reveal"><h3>Greedy, checked against exact.</h3><p>The allocator is greedy: best utility per token first. An exact solver stays in the test suite to measure the gap, and greedy has to reach 85% of optimal on small inputs. If it ever doesn’t, the gap gets reported, not hidden.</p></li>
+  <li class="reveal"><h3>Fail soft, and say so.</h3><p>Every model-based scorer gets a timeout, 2 seconds by default. On a timeout or an error it falls back to a lighter scorer and adds a warning to the report. The caller never gets an exception from a scorer.</p></li>
+  <li class="reveal"><h3>Order for the cache, and the reader.</h3><p>System prompt, then tools sorted by name, then history and docs: a stable prefix keeps provider prompt caches warm. Inside the docs block the best documents go first and last, so they don’t get lost in the middle.</p></li>
+  <li class="reveal"><h3>A report you can read.</h3><p>Every build returns a JSON report: a decision and a reason for every item, tokens before and after, per-section totals and stage timings. The demo renders it as-is.</p></li>
+ </ul>
+ <ul class="nots reveal"><li class="label">Not in scope</li><li>Retrieval: the app finds documents</li><li>Running tools</li><li>A hosted service</li><li>Training models</li></ul>
+</section>
+
+<div class="wrap"><nav class="p-next" aria-label="More projects"><a class="next" href="../neurograd/"><span class="mono">Next · 02 →</span><span class="t">NeuroGrad</span></a></nav></div>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js"></script>
+</body>
+</html>

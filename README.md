@@ -1,17 +1,23 @@
 # Misaq's portfolio
 
-A responsive, static multi-page portfolio. Run `node scripts/preview.cjs` to preview at http://127.0.0.1:4174.
+A static portfolio for misaque.dev. The host serves `dist/` as is; there are no package dependencies.
 
-- Homepage previews plus dedicated `/about/`, `/projects/`, and `/posts/` pages.
-- Searchable two-column project grid and individual `/projects/<slug>/` pages.
-- Two animated skills rows, pause control, and reduced-motion support.
-- GitHub contribution image for binaryCoder-101 (provided by ghchart.rshah.org), with an explicit unavailable state.
-- Projects use a saved public GitHub snapshot in `content/projects.json`, excluding forks and archives. Pages work without live API requests.
-- Posts are an honest coming-soon state until real articles are supplied.
-- Light/dark theme with local preference persistence.
+## Where things live
 
-Edit bio and homepage source in `content/home.html`, skills in `dist/app.js`, and styling in `dist/style.css`. Run `node scripts/build-pages.cjs` after content changes, then `node scripts/check-pages.cjs` to verify internal links and assets. No package dependencies.
+- `src/index.html`: the home page, with its styles and scripts inline (the trail banner, sections, skills, ContextAnvil demo, command palette).
+- `src/site.css` and `src/site.js`: the shared look and behaviour of the inner pages (theme, ridge header, project filters, the ContextAnvil playground, reading progress).
+- `scripts/build-pages.cjs`: the project data and page templates. It writes `dist/index.html`, `dist/projects/`, `dist/posts/`, the `/about/` redirect, `rss.xml`, `sitemap.xml` and `robots.txt`, and copies `site.css` and `site.js` into `dist/`.
+- `content/posts.json`: the writing. Each post has `title`, `slug`, `date`, `tags`, `source` (the original post on X), `excerpt` and `blocks` (`["p", text]`, `["h2", text]`, `["code", text]`, `["quote", text]`, `["ol", [items]]`).
+- `dist/images/` and `dist/icons/`: project illustrations, the profile photo and skill icons, used straight from `dist/`.
 
-To publish real posts, add objects to `content/posts.json` with `title`, `slug`, `date`, `excerpt`, and `paragraphs` (an array of plain text paragraphs). Building generates listing entries, homepage previews, and individual `/posts/<slug>/` article pages with reading time and back navigation. The collection is empty until articles are supplied.
+## Workflow
 
-Internal navigation now uses a small client-side router with a generated `dist/routes.js` content bundle (about 44 KB uncompressed). Clicking internal pages replaces the main content without a document request. Direct URLs and JavaScript-disabled browsing still use the generated HTML pages. Rebuild the route bundle with `node scripts/build-pages.cjs` after content changes.
+```
+node scripts/build-pages.cjs   # build dist/ from src/, the project data and content/posts.json
+node scripts/check-pages.cjs   # headings, every local link and asset, anchors, feeds
+node scripts/preview.cjs       # serve dist/ at http://127.0.0.1:4174
+```
+
+Edit `src/`, `content/` or the build script, never the generated pages in `dist/`: the next build overwrites them.
+
+When you add a post, also add it to the Writing list and the "Latest writing" tile in `src/index.html`; those are written by hand.

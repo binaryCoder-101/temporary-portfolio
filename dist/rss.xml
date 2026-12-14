@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Misaq · Writing</title>
+    <link>https://misaque.dev/posts/</link>
+    <atom:link href="https://misaque.dev/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Short notes on search, retrieval and AI agents.</description>
+    <language>en</language>
+    <lastBuildDate>Fri, 19 Jun 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>TF-IDF: Why rare words matter in search</title>
+      <link>https://misaque.dev/posts/tf-idf/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/tf-idf/</guid>
+      <pubDate>Fri, 19 Jun 2026 12:00:00 GMT</pubDate>
+      <category>TF-IDF</category>
+      <category>Retrieval</category>
+      <category>RAG</category>
+      <description>The intuition behind term frequency, document rarity, and their role in modern retrieval.</description>
+    </item>
+    <item>
+      <title>The agent loop: how AI agents get things done</title>
+      <link>https://misaque.dev/posts/agent-loop/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/agent-loop/</guid>
+      <pubDate>Mon, 08 Jun 2026 12:00:00 GMT</pubDate>
+      <category>AI Agents</category>
+      <category>LLMs</category>
+      <category>Tool Use</category>
+      <description>How reasoning, tools, and feedback turn a single model response into a sequence of actions.</description>
+    </item>
+    <item>
+      <title>Inverted indexes: how search finds documents fast</title>
+      <link>https://misaque.dev/posts/inverted-index/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/inverted-index/</guid>
+      <pubDate>Sun, 07 Jun 2026 12:00:00 GMT</pubDate>
+      <category>Inverted Index</category>
+      <category>Search</category>
+      <category>RAG</category>
+      <description>How flipping the relationship between documents and words makes keyword searches efficient.</description>
+    </item>
+  </channel>
+</rss>
