@@ -21,3 +21,25 @@ node scripts/preview.cjs       # serve dist/ at http://127.0.0.1:4174
 Edit `src/`, `content/` or the build script, never the generated pages in `dist/`: the next build overwrites them.
 
 When you add a post, also add it to the Writing list and the "Latest writing" tile in `src/index.html`; those are written by hand.
+
+## Visitor counter
+
+The "Around here" box on the home page counts real people, not page views. The server side is a Cloudflare Pages Function, `functions/api/visits.js`, served at `/api/visits`, with a D1 database behind it.
+
+A visit counts only when all of these hold:
+
+- the page had real attention: 10 seconds in view, or 3 seconds plus a scroll, tap or key press;
+- Cloudflare Turnstile (invisible) confirms a human, and the server checks that with Cloudflare;
+- this browser hasn't been counted before, and the server hasn't counted the same IP address + browser in the last 30 days. It keeps only a salted hash of those, never the address, and deletes it after 30 days.
+
+Your own visits never count: open `https://misaque.dev/?me` once on each of your devices (`?me=off` undoes it). Local previews never count. The box stays hidden until the count loads.
+
+### One-time setup in the Cloudflare dashboard
+
+1. **Database:** Storage & Databases → D1 → Create database (any name, e.g. `misaque-visits`). Open it → Console, paste the contents of `db/schema.sql`, and run it.
+2. **Turnstile:** Turnstile → Add widget. Hostname `misaque.dev`, widget mode **Invisible**. Keep the site key and the secret key.
+3. **Bind them to the site:** Workers & Pages → the site's Pages project → Settings.
+   - Bindings → Add → D1 database: variable name `DB`, the database from step 1.
+   - Variables and Secrets → Add → type Secret: name `TURNSTILE_SECRET`, value the Turnstile secret key.
+4. **Site key:** put the Turnstile site key (it's public) in `TURNSTILE_SITEKEY` in `src/index.html`, then build, commit and push. The push redeploys the site, which also picks up the new bindings.
+5. **Check:** `https://misaque.dev/api/visits` should answer `{"count":0}`. Then open `https://misaque.dev/?me` on your own devices.

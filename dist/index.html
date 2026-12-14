@@ -205,6 +205,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .counter-cell+.counter-cell{border-left:1px solid var(--line)}
 .counter-lbl{display:flex;align-items:center;gap:8px;font:10px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
 .counter-num{font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--text)}
+.counter-sub{font:10px/1.4 var(--mono);letter-spacing:.04em;color:var(--muted)}
 
 .site-foot{border-top:1px solid var(--line);padding-top:48px;padding-bottom:32px}
 .foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-bottom:40px}
@@ -473,7 +474,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
   </div>
   <h3 id="stamp-h" hidden>Around here</h3>
   <div class="counter" id="stamp" hidden>
-   <div class="counter-cell"><span class="counter-lbl">Visitors</span><span class="counter-num" id="visitors">—</span></div>
+   <div class="counter-cell"><span class="counter-lbl">Visitors</span><span class="counter-num" id="visitors">—</span><span class="counter-sub">people, not page views · since Dec 2026</span></div>
    <span class="sr-only" aria-live="polite" id="stamp-sr"></span>
   </div>
  </div>
@@ -678,21 +679,48 @@ budgetEl.addEventListener('input',assemble);mount();
  }catch{heat.remove();$('#contrib').textContent='—';$('#contrib-range').textContent='see GitHub'}
 })();
 
-// Visitor count. The block stays hidden unless a count loads.
-// counterapi.dev retired the v1 API the old site used (it answers 410), so COUNTER is empty until a v2 counter exists:
-// set it to the counter's URL (without /up). Each browser is counted once; local previews never count.
+// Visitor counter: real people only (the server side is functions/api/visits.js).
+// A visit counts once the page has had real attention and Cloudflare Turnstile confirms a human; each browser counts once.
+// My own browsers never count: open misaque.dev/?me once on a device to mark it as mine (?me=off undoes it). Local previews never count.
+// The box stays hidden until the count loads.
 (()=>{
- const COUNTER='';
- if(!COUNTER)return;
- const el=$('#visitors'),sr=$('#stamp-sr'),key='binarycoder101-visitor-counted-v1';
- let counted=/^(localhost|127\.|\[::1\])/.test(location.hostname);try{counted||=localStorage.getItem(key)==='1'}catch{}
- fetch(counted?COUNTER:COUNTER+'/up').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-  const n=Number(d.count??d.value??d.data?.up_count);if(!Number.isFinite(n))return;
-  if(!counted)try{localStorage.setItem(key,'1')}catch{}
-  $('#stamp-h').hidden=false;$('#stamp').hidden=false;
-  const countUp=(to,ms=1400)=>{const start=performance.now();const step=t=>{const p=Math.min(1,(t-start)/ms);el.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
-  new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();countUp(n);sr.textContent=`${fmt(n)} visitors so far`}).observe($('#stamp'));
- }).catch(()=>{});
+ const TURNSTILE_SITEKEY='';   // the Turnstile widget's site key (public), from the Cloudflare dashboard
+ const API='/api/visits',DONE='misaq-visit-counted',ME='misaq-me';
+ const el=$('#visitors'),sr=$('#stamp-sr');
+ const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+ const q=new URLSearchParams(location.search);
+ if(q.has('me')){put(ME,q.get('me')==='off'?null:'1');q.delete('me');const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
+
+ let target=null,played=false;
+ function countUp(ms=1400){played=true;const to=target,start=performance.now();const step=t=>{const p=Math.min(1,(t-start)/ms);el.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);else el.textContent=fmt(target)};requestAnimationFrame(step)}
+ function show(n){
+  if(!Number.isFinite(n))return;
+  const first=target==null;target=n;sr.textContent=`${fmt(n)} visitors so far`;
+  if(first){$('#stamp-h').hidden=false;$('#stamp').hidden=false;new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();countUp()}}).observe($('#stamp'))}
+  else if(played)el.textContent=fmt(n);
+ }
+ fetch(API).then(r=>r.ok?r.json():Promise.reject()).then(d=>show(Number(d.count))).catch(()=>{});
+
+ const local=/^(localhost|127\.|\[::1\])/.test(location.hostname);
+ if(!TURNSTILE_SITEKEY||local||get(ME)||get(DONE))return;
+ // Real attention: 10 seconds with the page in view, or 3 seconds plus a scroll, tap or key press
+ let seen=0,acted=false;
+ const act=()=>{acted=true};
+ for(const ev of ['scroll','pointerdown','keydown'])addEventListener(ev,act,{once:true,passive:true});
+ const timer=setInterval(()=>{if(document.hidden)return;seen+=500;if(seen>=10000||(acted&&seen>=3000)){clearInterval(timer);verify()}},500);
+ function verify(){
+  const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;
+  s.onload=()=>{
+   const box=document.createElement('div');document.body.append(box);let sent=false;
+   const done=()=>{try{turnstile.remove(box)}catch{}box.remove()};
+   turnstile.render(box,{sitekey:TURNSTILE_SITEKEY,action:'visit',appearance:'interaction-only','error-callback':done,callback:token=>{
+    if(sent)return;sent=true;
+    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})})
+     .then(r=>r.ok?r.json():Promise.reject()).then(d=>{put(DONE,'1');show(Number(d.count))}).catch(()=>{}).finally(done);
+   }});
+  };
+  document.head.append(s);
+ }
 })();
 
 

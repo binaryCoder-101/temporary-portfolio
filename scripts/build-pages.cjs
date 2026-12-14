@@ -420,5 +420,5 @@ write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map(([u,d])=>`  <url><loc>${SITE}${u}</loc>${d?`<lastmod>${d}</lastmod>`:''}</url>`).join('\n')}
 </urlset>
 `);
-write('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built the home page, ${P.length+1} project pages, ${POSTS.length+1} writing pages, /about/ redirect, rss.xml, sitemap.xml and robots.txt.`);
