@@ -77,7 +77,7 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website'}){
 <link rel="canonical" href="${SITE}${url}">
 <meta property="og:site_name" content="Misaq"><meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@BinaryCoder101">
-<link rel="icon" href="${root}favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="${root}favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="${root}favicon-180.png">
+<link rel="icon" href="${root}favicon.ico?v=2" sizes="32x32"><link rel="icon" href="${root}favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="${root}favicon-180.png?v=2">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
