@@ -684,7 +684,7 @@ budgetEl.addEventListener('input',assemble);mount();
 // My own browsers never count: open misaque.dev/?me once on a device to mark it as mine (?me=off undoes it). Local previews never count.
 // The box stays hidden until the count loads.
 (()=>{
- const TURNSTILE_SITEKEY='';   // the Turnstile widget's site key (public), from the Cloudflare dashboard
+ const TURNSTILE_SITEKEY='0x4AAAAAAGvmgLsm0meiQH8z';   // the Turnstile widget's site key (public), from the Cloudflare dashboard
  const API='/api/visits',DONE='misaq-visit-counted',ME='misaq-me';
  const el=$('#visitors'),sr=$('#stamp-sr');
  const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
