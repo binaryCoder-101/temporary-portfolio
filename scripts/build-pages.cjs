@@ -4,6 +4,8 @@
 const fs=require('fs'),path=require('path');
 const HERE=__dirname,ROOT=path.join(HERE,'..'),SRC=path.join(ROOT,'src'),DIST=path.join(ROOT,'dist'),SITE='https://misaque.dev',HOME=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
 const IMG_DIR=path.join(DIST,'images','Portfolio Project Images');
+// A fingerprint of each shared file in its URL (?v=), so a deploy that changes it never meets a stale cached copy
+const VER=Object.fromEntries(['site.css','site.js'].map(f=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(path.join(SRC,f))).digest('hex').slice(0,10)]));
 const GH='https://github.com/binaryCoder-101/';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -83,7 +85,7 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website'}){
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="${root}rss.xml">
-<link rel="stylesheet" href="${root}site.css">
+<link rel="stylesheet" href="${root}site.css?v=${VER['site.css']}">
 </head>
 <body>
 <header class="top-bar" id="top-bar"><div class="wrap top">
@@ -101,7 +103,7 @@ ${main}
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="${root}site.js"></script>
+<script src="${root}site.js?v=${VER['site.js']}"></script>
 </body>
 </html>
 `;
