@@ -311,6 +311,35 @@ section{scroll-margin-top:84px}
 @media (max-width:900px){.ng-body{grid-template-columns:minmax(0,1fr);gap:16px}.reel{grid-template-columns:1fr}.releases li{grid-template-columns:90px minmax(0,1fr);gap:4px 16px}.releases p{grid-column:1/-1}}
 @media (max-width:600px){.ng-controls .mono{font-size:11px}.bench{padding:14px 12px 12px}.bench-legend{gap:6px 14px;font-size:12px}}
 
+/* Inquira: a terminal that shows one answer as text or JSON */
+.iq-bar{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.term{background:#0d0d0c;color:#e6e5df;border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;font:12.5px/1.6 var(--mono);min-height:392px;overflow-x:auto}
+.term p{margin:0}
+.term .tl{margin-bottom:12px;color:#e6e5df}
+.term .pr{color:#5fd7d7}
+.term .tp{position:relative;border:1px solid;border-radius:6px;padding:10px 14px 12px;margin-top:16px}
+.term .tp .tt{position:absolute;top:-.85em;left:10px;padding:0 6px;background:#0d0d0c}
+.term .tp.q{border-color:#5f87ff;display:inline-block;padding:6px 14px}
+.term .tp.a{border-color:#5fd75f}
+.term .tw{color:#fbfbf7}
+.term .tm{border-collapse:separate;border-spacing:0;margin:12px 0;border:1px solid #4a4a46;border-radius:6px}
+.term .tm th,.term .tm td{padding:2px 16px;text-align:center;font-weight:400}
+.term .tm th{color:#5fd7d7;border-bottom:1px solid #4a4a46}
+.term .th{margin-top:10px;color:#d7afff;font-weight:600}
+.term .dim{color:#8f8e88}
+.term .fq{color:#5fd7d7;white-space:pre-wrap}
+.term .hi{color:#5fd75f;font-weight:600}.term .md{color:#ffd75f;font-weight:600}.term .lo{color:#ff6b6b;font-weight:600}
+.term .tj{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .jy{color:#f92672}.term .js{color:#e6db74}.term .jk{color:#66d9ef}
+.iq-demo figcaption{min-height:3em}
+.stages .card:last-child:nth-child(odd){grid-column:1/-1}
+.iq-steps{list-style:none}
+.iq-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.iq-shots .reel-shot{aspect-ratio:1036/603;display:flex;align-items:center;background:#0c0c0c}
+.iq-cmds{position:static;margin-top:14px}
+@media (max-width:900px){.iq-shots{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.term{font-size:11.5px;padding:12px;min-height:0}}
+
 /* Footer */
 .site-foot{border-top:1px solid var(--line);padding-top:48px;padding-bottom:32px}
 .foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-bottom:40px}

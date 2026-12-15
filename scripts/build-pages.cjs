@@ -16,7 +16,7 @@ const P=[
   about:['A lightweight scalar-valued autograd engine and neural network library, built from scratch in Python.','The live demo runs it in your browser.'],
   stack:['Python','NumPy','Jupyter','Autograd','Neural networks'],img:'(2)NeuroGrad.png'},
  {slug:'inquira',name:'Inquira',year:2026,updated:'Oct 2026',lang:'Python',tags:'llm',repo:GH+'Inquira',
-  line:'Q&A with structured answers, confidence scores and LangSmith tracing.',short:'LangChain · Pydantic',
+  line:'A terminal Q&A assistant where every answer comes back in one validated shape.',short:'LangChain · Pydantic · Rich',
   about:['A lightweight AI-powered Q&A app built with LangChain, with structured responses, confidence scoring, error handling and LangSmith observability.'],
   stack:['Python','LangChain','Pydantic','LangSmith','OpenAI API'],img:'(1)Inquira.png'},
  {slug:'cinexplore-ai',name:'CineXplore AI',year:2026,updated:'Aug 2026',lang:'Python',tags:'llm backend',repo:GH+'rag-search-engine',
@@ -473,6 +473,119 @@ logits.grad        <span class="cm"># [[-0.341  0.242  0.099]]</span>
 </main>`;
 }
 
+// Inquira: one answer shape, how a question flows, the terminal app, failures, and limits.
+// Facts come from the Inquira repo: README, main.py, tui.py, pyproject.toml (v0.1.0, Oct 2026).
+const IQ_VIDEO='https://youtu.be/Nw1y7b9PL40';
+function iqMain(){
+ const p=P[2],gh=p.repo,img='../../images/projects/inquira/';
+ return `<main id="main">
+<section class="wrap p-hero ca-hero has-topo" aria-labelledby="iq-title">
+ <svg class="topo" data-seed="61" data-x="0.8" data-y="0.45" data-alt="2240" aria-hidden="true"></svg>
+ <div class="reveal">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
+  <p class="eyebrow">Project 03 · AI &amp; LLMs · 2026</p>
+  <h1 id="iq-title">Inquira<span class="period">.</span></h1>
+  <p class="lede">A question-answering assistant for the terminal, built on LangChain. <strong>Every answer comes back in the same validated shape</strong>: the answer, a confidence level, the reasoning, follow-up questions, and whether it needs sources.</p>
+  <div class="links">${ext(IQ_VIDEO,'Watch the demo','btn primary')}${ext(gh,'Source on GitHub')}</div>
+  <p class="status"><i aria-hidden="true"></i><span><b>v0.1.0</b> · Oct 2026 · OpenAI and Anthropic · <a href="#shape">see the schema</a></span></p>
+ </div>
+ <figure class="demo iq-demo reveal" id="iq-demo" aria-labelledby="iq-demo-title">
+  <div class="demo-head"><span class="live"><i></i>Try it</span><span class="mono">the README’s example answer</span></div>
+  <p class="demo-title" id="iq-demo-title">One answer, two ways to read it.</p>
+  <div class="iq-bar">
+   <div class="scen" role="group" aria-label="Case"><button type="button" data-iq-case="ok" aria-pressed="true">Answer</button><button type="button" data-iq-case="fail" aria-pressed="false">The call fails</button></div>
+   <div class="scen" role="group" aria-label="Output"><button type="button" data-iq-view="text" aria-pressed="true">Text</button><button type="button" data-iq-view="json" aria-pressed="false">/json</button></div>
+  </div>
+  <div class="term" id="iq-term" aria-live="polite"></div>
+  <figcaption class="mono"><span id="iq-note"></span></figcaption>
+ </figure>
+</section>
+
+<section class="wrap p-sec" id="shape" aria-labelledby="shape-h">
+ <div class="sec-head reveal"><h2 id="shape-h">Every answer has <em>the same shape.</em></h2>
+  <p>The model isn’t asked for free text. LangChain’s <code>with_structured_output</code> binds it to a Pydantic model, so each reply is parsed and validated into a <code>QAResponse</code>. <strong>The terminal view, the JSON view and the error path all use that one object.</strong></p></div>
+ <div class="how">
+  <ul class="cards stages">
+   <li class="card reveal"><div class="k"><span>answer</span><span>str</span></div><h3>The answer itself.</h3><p>Short and direct. The system prompt asks for accurate, concise answers.</p></li>
+   <li class="card reveal"><div class="k"><span>confidence</span><span>str</span></div><h3>High, medium or low.</h3><p>The prompt tells the model to say <code>low</code> when it’s unsure. The terminal shows it as a green, yellow or red badge.</p></li>
+   <li class="card reveal"><div class="k"><span>reasoning</span><span>str</span></div><h3>Why it said that.</h3><p>A line of justification under every answer, so you can judge it rather than just trust it.</p></li>
+   <li class="card reveal"><div class="k"><span>follow_up_questions</span><span>list[str]</span></div><h3>Where to go next.</h3><p>Related questions to ask, listed under the answer. Empty by default.</p></li>
+   <li class="card reveal"><div class="k"><span>sources_needed</span><span>bool</span></div><h3>Check this elsewhere?</h3><p>The model flags answers that need outside sources or citations. Inquira doesn’t fetch any; it tells you.</p></li>
+  </ul>
+  <figure class="code reveal"><figcaption class="bar"><span>main.py</span><span>the chain</span></figcaption><pre><code><span class="kw">class</span> QAResponse(BaseModel):
+    answer: str
+    confidence: str          <span class="cm"># high, medium, low</span>
+    reasoning: str
+    follow_up_questions: List[str] = []
+    sources_needed: bool = <span class="kw">False</span>
+
+<span class="cm"># OpenAI or Anthropic, chosen at runtime</span>
+llm = ChatOpenAI(model=<span class="st">"gpt-4o-mini"</span>, temperature=<span class="nu">0.3</span>)
+
+model = llm.with_structured_output(QAResponse)
+chain = prompt | model
+
+<span class="kw">@traceable</span>(name=<span class="st">"ask_question"</span>)
+<span class="kw">def</span> ask(self, question):
+    <span class="kw">return</span> self.chain.invoke({<span class="st">"question"</span>: question})</code></pre></figure>
+ </div>
+</section>
+
+<section class="wrap p-sec" id="how" aria-labelledby="how-h">
+ <div class="sec-head reveal"><h2 id="how-h">From question <em>to answer.</em></h2>
+  <p>Six steps, the same whether the question comes from the interactive prompt, a command-line argument or a batch. <strong>Switching provider, model or temperature mid-session rebuilds the chain</strong>, so the next question uses the new settings.</p></div>
+ <ol class="cards c3 iq-steps">
+  <li class="card reveal"><div class="k"><span>01</span><span>input</span></div><h3>A question.</h3><p>Typed at the <code>Ask Inquira ❯</code> prompt, passed as an argument, or several at once with <code>-b</code>.</p></li>
+  <li class="card reveal"><div class="k"><span>02</span><span>settings</span></div><h3>Provider and model.</h3><p>Command-line flags first, then slash commands, then <code>.env</code> defaults: OpenAI <code>gpt-4o-mini</code> at temperature 0.3.</p></li>
+  <li class="card reveal"><div class="k"><span>03</span><span>LangChain</span></div><h3>Prompt, then model.</h3><p>A system prompt with five rules and the question go to the chosen chat model. Batches run in parallel with <code>chain.batch</code>.</p></li>
+  <li class="card reveal"><div class="k"><span>04</span><span>Pydantic</span></div><h3>Validated.</h3><p>The reply is parsed into a <code>QAResponse</code>. If the call fails, a fallback answer in the same shape takes its place.</p></li>
+  <li class="card reveal"><div class="k"><span>05</span><span>LangSmith</span></div><h3>Traced.</h3><p>With a LangSmith key set, every question, batch and demo run is logged to the <code>Inquira</code> project for debugging.</p></li>
+  <li class="card reveal"><div class="k"><span>06</span><span>Rich</span></div><h3>Shown.</h3><p>A question panel and an answer card with the confidence badge, or the raw object as highlighted JSON.</p></li>
+ </ol>
+</section>
+
+<section class="wrap p-sec" id="terminal" aria-labelledby="term-h">
+ <div class="sec-head reveal"><h2 id="term-h">A terminal app <em>that’s nice to use.</em></h2>
+  <p>The interface is built with Rich: a gradient logo, the session’s settings at a glance, styled answer cards, and spinners while the model thinks. <strong>Every setting can be changed without leaving the session.</strong></p></div>
+ <div class="iq-shots">
+  <figure class="reel-item reveal"><div class="reel-shot"><img src="${img}inquira-banner.png" alt="Inquira starting up in a terminal: a gradient INQUIRA logo, the provider, model, temperature and LangSmith status, and the list of slash commands" width="1024" height="591" loading="lazy" decoding="async"></div><figcaption><b>Starting a session.</b> Settings, tracing status and commands up front.</figcaption></figure>
+  <figure class="reel-item reveal"><div class="reel-shot"><img src="${img}inquira-menu.png" alt="Inquira's quick actions menu: eight numbered actions such as switching provider or model, with arrow-key selection" width="1024" height="496" loading="lazy" decoding="async"></div><figcaption><b>The actions menu.</b> Press Enter on an empty line, then pick with the arrow keys.</figcaption></figure>
+ </div>
+ <ul class="cards c4 ng-gap">
+  <li class="card reveal"><div class="k"><span>Commands</span><span>slash</span></div><h3>Change anything live.</h3><p><code>/provider</code>, <code>/model</code>, <code>/temp</code>, <code>/json</code> and <code>/info</code>. Without an argument, each opens a picker.</p></li>
+  <li class="card reveal"><div class="k"><span>Menu</span><span>keyboard</span></div><h3>No typing needed.</h3><p>Arrow keys or <code>j</code>/<code>k</code> to move, number keys to jump, Enter to choose, Esc to back out.</p></li>
+  <li class="card reveal"><div class="k"><span>History</span><span>readline</span></div><h3>Your past questions.</h3><p>Up and down arrows browse earlier questions, Tab completes from them, and history is kept between sessions.</p></li>
+  <li class="card reveal"><div class="k"><span>Scripts</span><span>flags</span></div><h3>Or skip the session.</h3><p>Ask one question from the command line, run a batch, or add <code>--json</code> to get output a script can read.</p></li>
+ </ul>
+ <figure class="code iq-cmds reveal"><figcaption class="bar"><span>terminal</span><span>uv run main.py</span></figcaption><pre><code><span class="cm"># interactive session (the default)</span>
+uv run main.py
+
+<span class="cm"># one question, any provider and model</span>
+uv run main.py -p anthropic <span class="st">"What is LangChain?"</span>
+
+<span class="cm"># several questions in parallel, as JSON</span>
+uv run main.py -b <span class="st">"What is Docker?"</span> <span class="st">"What is Kubernetes?"</span> --json
+
+<span class="cm"># the built-in demos: qa, batch, error, or all</span>
+uv run main.py --demo</code></pre></figure>
+</section>
+
+<section class="wrap p-sec" id="scope" aria-labelledby="scope-h">
+ <div class="sec-head reveal"><h2 id="scope-h">Failures and <em>limits.</em></h2>
+  <p>A small project for learning structured output, providers and tracing in LangChain, and honest about what it doesn’t do.</p></div>
+ <ul class="decisions">
+  <li class="reveal"><h3>Failures keep the shape.</h3><p>If the model call raises, <code>ask</code> returns a <code>QAResponse</code> anyway: a polite answer, <code>low</code> confidence, and the error in <code>reasoning</code>. In a batch, every question gets that fallback. Nothing downstream needs a special case, and the error is still visible.</p></li>
+  <li class="reveal"><h3>Confidence is self-reported.</h3><p>The confidence level is the model’s own judgement, guided by the prompt. It’s a useful hint, not a measured probability, and the reasoning line is there so you can check it.</p></li>
+  <li class="reveal"><h3>It flags sources; it doesn’t fetch them.</h3><p>There’s no retrieval. <code>sources_needed</code> tells you when an answer should be checked against real sources. Retrieval is what <a class="ul" href="../cinexplore-ai/">CineXplore AI</a> is about.</p></li>
+  <li class="reveal"><h3>Each question stands alone.</h3><p>No conversation memory: every question is answered on its own, which keeps each LangSmith trace small and easy to read.</p></li>
+ </ul>
+ <ul class="nots reveal"><li class="label">Not in scope</li><li>Retrieval</li><li>Chat memory</li><li>A web interface</li><li>Calibrated confidence</li></ul>
+</section>
+
+<div class="wrap">${prevNext(2)}</div>
+</main>`;
+}
+
 // All projects
 function indexMain(){
  return `<main id="main" class="wrap">
@@ -496,7 +609,7 @@ function indexMain(){
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain}[p.slug]||(()=>projectMain(p,i)))()})));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))()})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------

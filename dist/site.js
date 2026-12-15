@@ -309,6 +309,38 @@ if(bench){
  let rw=0;new ResizeObserver(()=>{const w=svg.parentNode.clientWidth;if(w&&w!==rw){rw=w;render()}}).observe(svg.parentNode);
 }
 
+// Inquira: one QAResponse shown the way the terminal shows it, or as /json. The answer is the README's example;
+// the failure case is the fallback ask() returns when the model call raises.
+const iqDemo=$('#iq-demo');
+if(iqDemo){
+ const Q='What is retrieval-augmented generation?';
+ const R={
+  ok:{answer:'Retrieval-augmented generation (RAG) is a technique that enhances language model responses by incorporating information retrieved from external knowledge sources.',confidence:'high',reasoning:'RAG combines search retrieval with generative models to ground responses in factual data.',follow_up_questions:['What are common vector databases used in RAG?','How does RAG differ from fine-tuning a model?'],sources_needed:false},
+  fail:{answer:'I am sorry, I am not able to answer your question at the moment.',confidence:'low',reasoning:'Error: <the exception message>',follow_up_questions:['Could you please try again later?'],sources_needed:false},
+ };
+ const NOTE={ok:'The example answer from the README, drawn the way the terminal draws it.',fail:'What ask() returns when the model call raises: the same shape, low confidence, the error in reasoning.'};
+ const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ let cs='ok',view='text';
+ function text(r){
+  const badge={high:'hi',medium:'md',low:'lo'}[r.confidence];
+  return `<div class="tl"><span class="pr">Ask Inquira ❯</span> ${h(Q)}</div>
+<div class="tp q"><span class="tt">🔍 Question</span><b>${h(Q)}</b></div>
+<div class="tp a"><span class="tt">💡 Answer</span><p class="tw">${h(r.answer)}</p>
+<table class="tm"><tr><th>Confidence</th><th>Sources Needed</th></tr><tr><td class="${badge}">● ${r.confidence.toUpperCase()}</td><td class="${r.sources_needed?'md':'dim'}">${r.sources_needed?'✓ Yes':'✗ No'}</td></tr></table>
+<p class="th">Reasoning</p><p class="dim">${h(r.reasoning)}</p>
+${r.follow_up_questions.length?`<p class="th">Follow-up Questions</p>${r.follow_up_questions.map(f=>`<p class="fq">  ❯ ${h(f)}</p>`).join('')}`:''}</div>`;
+ }
+ function json(r){
+  const v=x=>typeof x==='string'?`<span class="js">"${h(x)}"</span>`:`<span class="jk">${x}</span>`;
+  const rows=Object.entries(r).map(([k,x])=>`  <span class="jy">"${k}"</span>: ${Array.isArray(x)?`[\n${x.map(i=>`    ${v(i)}`).join(',\n')}\n  ]`:v(x)}`);
+  return `<div class="tl"><span class="pr">Ask Inquira ❯</span> ${h(Q)}</div><pre class="tj">{\n${rows.join(',\n')}\n}</pre>`;
+ }
+ function render(){$('#iq-term').innerHTML=view==='text'?text(R[cs]):json(R[cs]);$('#iq-note').textContent=NOTE[cs]}
+ const pick=(attr,set)=>iqDemo.querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{iqDemo.querySelectorAll(`[${attr}]`).forEach(o=>o.setAttribute('aria-pressed',o===b));set(b.getAttribute(attr));render()}));
+ pick('data-iq-case',v=>cs=v);pick('data-iq-view',v=>view=v);
+ render();
+}
+
 // A note: a reading-progress line under the header, and the contents list follows the section on screen
 const postBody=$('.post-body');
 if(postBody){
