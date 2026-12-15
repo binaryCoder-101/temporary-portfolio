@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1014;--surface:#14181d;--surface-2:#1c2128;--text:#e8ecf1;--muted:#8b95a3;--line:#252b33;--accent:#6cc4dc;--accent-soft:rgba(108,196,220,.13);--brand:#e8955a;--live:#39d353;
+:root{--bg:#0d1014;--surface:#14181d;--surface-2:#1c2128;--text:#e8ecf1;--muted:#8b95a3;--line:#252b33;--accent:#6cc4dc;--accent-soft:rgba(108,196,220,.13);--brand:#e8955a;--c-green:#6fd08c;--c-violet:#a99cf5;--c-rose:#f28cb3;--c-gold:#e3bd5c;--flag:#e5484d;--live:#39d353;
 --g0:#1c2128;--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353;
 --icon-blue:#69b5ff;--icon-cyan:#54d7e5;--icon-gold:#f3cc64;--icon-purple:#bca0ff;--icon-coral:#ff9589;--icon-green:#75d6a2;
 --serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark}
-.light{--bg:#f7f6f2;--surface:#efeee8;--surface-2:#e4e3dc;--text:#1d1d1b;--muted:#5f5e59;--line:#dcdbd3;--accent:#a9501f;--accent-soft:rgba(169,80,31,.1);--brand:#a9501f;--live:#1f9d3a;
+.light{--bg:#f7f6f2;--surface:#efeee8;--surface-2:#e4e3dc;--text:#1d1d1b;--muted:#5f5e59;--line:#dcdbd3;--accent:#a9501f;--accent-soft:rgba(169,80,31,.1);--brand:#a9501f;--c-green:#2c7a3d;--c-violet:#6448d6;--c-rose:#b4316a;--c-gold:#8a6200;--flag:#c4302b;--live:#1f9d3a;
 --g0:#e4e3dc;--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39;
 --icon-blue:#1764ad;--icon-cyan:#087c89;--icon-gold:#956600;--icon-purple:#7041bc;--icon-coral:#bc4437;--icon-green:#237b4b;color-scheme:light}
 *{box-sizing:border-box}
@@ -124,9 +124,9 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:5px;pad
 .light .demo{--s-system:#257de0;--s-history:#f47230;--s-docs:#6a4ce2;--s-tools:#f2a600;--s-query:#ee7fac}
 .demo .s-system{--c:var(--s-system)}.demo .s-history{--c:var(--s-history)}.demo .s-docs{--c:var(--s-docs)}.demo .s-tools{--c:var(--s-tools)}.demo .s-query{--c:var(--s-query)}
 .demo-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.live{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent-soft)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.live{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--c-green);text-transform:uppercase;letter-spacing:.1em}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pulse,var(--accent-soft))}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .demo-title{font:400 24px/1.2 var(--serif);margin:0 0 16px}
 .slider{display:grid;grid-template-columns:auto minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px}
 .slider input{accent-color:var(--accent);width:100%}
@@ -161,7 +161,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .tile h3{font:400 24px/1.15 var(--serif);margin:6px 0 0}
 .tile p{margin:0;font-size:14px;color:var(--muted)}
 .tile .big{font:400 40px/1 var(--serif);color:var(--text)}
-.tile .progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.tile .progress i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.tile .progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.tile .progress i{display:block;height:100%;background:var(--c-green);border-radius:inherit}
 .demo-more{display:inline-block;margin-top:14px;font-size:14px;color:var(--text);text-decoration:underline;text-underline-offset:3px;transition:color .2s}.demo-more:hover{color:var(--accent)}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,7px);gap:3px;justify-content:end;overflow:hidden}
 .heat i{width:7px;height:7px;border-radius:2px;background:var(--g0)}
@@ -177,7 +177,8 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .index .d{font-size:14px;color:var(--muted)}
 .index .s{font:12px var(--mono);color:var(--muted)}
 .index a:hover .t{transform:translateX(8px);color:var(--accent)}
-.badge{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 7px;margin-left:10px;vertical-align:middle;white-space:nowrap}
+.c-green{color:var(--c-green)}.c-violet{color:var(--c-violet)}.c-rose{color:var(--c-rose)}.c-gold{color:var(--c-gold)}
+.badge{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--c-green);background:color-mix(in srgb,var(--c-green) 14%,transparent);border-radius:999px;padding:2px 7px;margin-left:10px;vertical-align:middle;white-space:nowrap}
 .posts{list-style:none;margin:0 0 64px;padding:0;border-bottom:1px solid var(--line)}
 .posts a{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:20px;align-items:baseline;padding:20px 0;border-top:1px solid var(--line)}
 .posts .ttl{font:400 25px/1.15 var(--serif);transition:color .2s}.posts a:hover .ttl{color:var(--accent)}
@@ -271,7 +272,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .light .ridge{--ridge-far:#e4ded2;--ridge-mid:#d1cabc;--ridge-near:#b7af9f;--ridge-rim:rgba(214,122,62,.6);--mist:rgba(255,253,247,.85);--ridge-glow:rgba(232,149,90,.12)}
 .ridge svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .ridge .rim{fill:none;stroke:var(--ridge-rim);stroke-width:1}
-.ridge .pole{stroke:var(--muted);stroke-width:1}.ridge .flag{fill:var(--accent)}
+.ridge .pole{stroke:var(--muted);stroke-width:1}.ridge .flag{fill:var(--flag)}
 .ridge-mist{position:absolute;left:-10%;right:-10%;bottom:0;height:70%;background:radial-gradient(30% 55% at 18% 75%,var(--mist),transparent 70%),radial-gradient(26% 45% at 52% 85%,var(--mist),transparent 70%),radial-gradient(32% 50% at 84% 72%,var(--mist),transparent 70%);animation:mist-drift 48s ease-in-out infinite alternate}
 @keyframes mist-drift{to{transform:translateX(7%)}}
 .ridge-tag{position:absolute;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
@@ -286,7 +287,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .trail-mark::after{background:linear-gradient(90deg,var(--line),transparent)}
 .trail-mark span{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
 .trail-mark i{position:relative;width:9px;height:13px;border-left:1px solid var(--muted)}
-.trail-mark i::after{content:'';position:absolute;left:0;top:0;width:8px;height:6px;background:var(--accent);clip-path:polygon(0 0,100% 50%,0 100%)}
+.trail-mark i::after{content:'';position:absolute;left:0;top:0;width:8px;height:6px;background:var(--flag);clip-path:polygon(0 0,100% 50%,0 100%)}
 .trail-mark b{font-weight:500;color:var(--text);text-transform:none;letter-spacing:.02em}
 /* Trail, lower half */
 .has-topo{position:relative;isolation:isolate}
@@ -372,7 +373,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 
 <main>
 <section class="wrap about-hero" id="about">
- <p class="eyebrow-o">AI · LLM · BACKEND · INFERENCE</p>
+ <p class="eyebrow-o c-gold">AI · LLM · BACKEND · INFERENCE</p>
  <div class="hero-o">
   <div>
    <h1>Hey, I'm Misaq<span class="period">.</span></h1>
@@ -393,7 +394,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 
 <section class="wrap statement has-topo" aria-labelledby="statement-title">
  <div class="reveal">
-  <p class="eyebrow">Now building · ContextAnvil</p>
+  <p class="eyebrow c-green">Now building · ContextAnvil</p>
   <h2 id="statement-title">When a prompt doesn’t fit, <em>most apps just cut the end.</em></h2>
   <p class="lede"><strong>ContextAnvil</strong> is a Python library I’m building for LLM apps. When the chat history, documents and tools don’t all fit the model’s token budget, it scores every piece, keeps what matters, compresses the rest, and reports every cut.</p>
   <div class="links"><a class="btn primary" href="projects/contextanvil/">Explore ContextAnvil</a><a class="btn" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
@@ -413,22 +414,22 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 
 <section class="wrap bento" aria-label="At a glance">
  <a class="tile now reveal" href="projects/contextanvil/#route">
-  <div><span class="mono">On the route</span><h3>ContextAnvil v0.1</h3></div>
+  <div><span class="mono c-green">On the route</span><h3>ContextAnvil v0.1</h3></div>
   <div class="progress" role="img" aria-label="3 of 12 milestones done"><i style="width:25%"></i></div>
   <p><span class="big">3</span> of 12 milestones · next: benchmarks</p>
  </a>
  <a class="tile reveal" href="posts/tf-idf/">
-  <span class="mono">Latest writing</span>
+  <span class="mono c-rose">Latest writing</span>
   <h3>TF-IDF: why rare words matter in search</h3>
   <span class="mono">Jun 19 · 2 min</span>
  </a>
  <a class="tile reveal" href="https://github.com/binaryCoder-101" target="_blank" rel="noopener" aria-label="GitHub activity">
-  <span class="mono">Shipping lately</span>
+  <span class="mono c-gold">Shipping lately</span>
   <div class="heat" id="heat" aria-hidden="true"></div>
   <p><span class="big" id="contrib">—</span> contributions · <span id="contrib-range">last 17 weeks</span></p>
  </a>
  <a class="tile reveal" href="https://neurograd.netlify.app/" target="_blank" rel="noopener">
-  <span class="mono">Play with</span>
+  <span class="mono c-violet">Play with</span>
   <h3>NeuroGrad, live ↗</h3>
   <p>Autograd from scratch, running in your browser.</p>
  </a>
@@ -443,7 +444,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
   <li class="reveal"><a href="projects/neurograd/"><span class="n">02</span><span class="t">NeuroGrad<span class="badge">Live demo</span></span><span class="d">An autograd engine built from scratch, with a playground that runs it in your browser.</span><span class="s">Python · NumPy</span><span class="y">2026</span></a></li>
   <li class="reveal"><a href="projects/inquira/"><span class="n">03</span><span class="t">Inquira<span class="badge">Video</span></span><span class="d">A terminal Q&amp;A assistant where every answer comes back in one validated shape.</span><span class="s">LangChain · Pydantic</span><span class="y">2026</span></a></li>
  </ol>
- <div class="also reveal"><p class="eyebrow">Also built</p><p class="also-note">Cairns left along the trail: smaller builds, still standing.</p></div>
+ <div class="also reveal"><p class="eyebrow c-violet">Also built</p><p class="also-note">Cairns left along the trail: smaller builds, still standing.</p></div>
  <ul class="cairns">
   <li class="reveal"><a href="projects/cinexplore-ai/"><svg class="cairn" viewBox="0 0 120 100" data-seed="4" aria-hidden="true"></svg><span class="c-text"><span class="n">04</span><span class="t">CineXplore AI</span><span class="d">RAG search microservice for movie streaming catalogues.</span><span class="s">RAG · Vector search</span></span></a></li>
   <li class="reveal"><a href="projects/aetherx/"><svg class="cairn" viewBox="0 0 120 100" data-seed="5" aria-hidden="true"></svg><span class="c-text"><span class="n">05</span><span class="t">AetherX</span><span class="d">Microblogging platform with JWT auth, profiles and image uploads.</span><span class="s">FastAPI · JWT</span></span></a></li>
@@ -788,7 +789,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
   for(let x=0;x<n;x++)out[x]/=norm;return out;
  }
  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const g=c.getContext('2d');g.scale(dpr,dpr);return[c,g]};
- function pine(g,x,y,h){const w=h*.42;for(let k=0;k<3;k++){const top=y-h+k*h*.24,bw=w*(.55+k*.28);g.moveTo(x,top);g.lineTo(x-bw/2,top+h*.42);g.lineTo(x+bw/2,top+h*.42);g.closePath()}g.rect(x-h*.03,y-h*.2,h*.06,h*.2)}
+ function pine(g,x,y,h){const w=h*.42;for(let k=0;k<3;k++){const top=y-h+k*h*.24,bw=w*(.55+k*.28);g.moveTo(x,top);g.lineTo(x-bw/2,top+h*.42);g.lineTo(x+bw/2,top+h*.42);g.closePath()}g.moveTo(x-h*.03,y-h*.2);g.lineTo(x-h*.03,y);g.lineTo(x+h*.03,y);g.lineTo(x+h*.03,y-h*.2);g.closePath()}
  function build(){
   P=THEMES[document.documentElement.classList.contains('light')?'light':'dark'];
   const r=mulberry(seed),LW=W+PAD*2,s=Math.min(1.4,H/220);s0=s;
@@ -823,7 +824,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
    if(a.i===b.i){routes[a.i].push([[a.x,a.y],[b.x,b.y]]);continue}
    const cx=a.x+(b.x-a.x)*.5,cy=ridge(a.i,cx);routes[a.i].push([[a.x,a.y],[cx,cy]]);routes[b.i].push([[cx,cy+2],[b.x,b.y]])}
   const zig=(g,a,b,amp)=>{const n=Math.max(1,Math.round(Math.abs(a[1]-b[1])/(12*s)));g.moveTo(a[0],a[1]);for(let k=1;k<=n;k++){const t=k/n;g.lineTo(a[0]+(b[0]-a[0])*t+(k<n?(k%2?1:-1)*amp:0),a[1]+(b[1]-a[1])*t)}};
-  const flagC=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#6cc4dc';
+  const flagC=getComputedStyle(document.documentElement).getPropertyValue('--flag').trim()||'#e5484d';
   function marker(g,w,z){
    if(w.k===0){ // trailhead signpost
     g.strokeStyle=P.post;g.lineWidth=1.6*z;g.beginPath();g.moveTo(w.x,w.y);g.lineTo(w.x,w.y-13*z);g.stroke();g.fillStyle=P.post;
@@ -955,7 +956,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
    for(let q=Math.round(left+2);q<=Math.min(W-170,left+(W<=600?50:80));q+=2)if(ny(q)<top){top=ny(q);fx=q}
    let paths='',defs='',rim='';
    L.forEach((l,i)=>{let d=`M0 ${H}`;for(let x=0;x<=W;x+=4)d+=`L${x} ${ly(l,x).toFixed(1)}`;d+=`L${W} ${H}Z`;
-    if(i===2){let x=0;while(x<W){const xi=Math.round(x),on=grove[xi]>.1&&(x<fx-8||x>fx+175);if(on){const h=(6+r()*10)*s,y=ny(xi)+h*.2,w=h*.46;d+=`M${x.toFixed(1)} ${(y-h).toFixed(1)}l${(-w/2).toFixed(1)} ${h.toFixed(1)}h${w.toFixed(1)}Z`}x+=on?(3+r()*6)*s:8}
+    if(i===2){let x=0;while(x<W){const xi=Math.round(x),on=grove[xi]>.1&&(x<fx-8||x>fx+175);if(on){const h=(6+r()*10)*s,y=ny(xi)+h*.2,w=h*.46;d+=`M${x.toFixed(1)} ${(y-h).toFixed(1)}l${(w/2).toFixed(1)} ${h.toFixed(1)}h${(-w).toFixed(1)}Z`}x+=on?(3+r()*6)*s:8}
      for(let x=0;x<=W;x+=4)rim+=`${x?'L':'M'}${x} ${ny(x).toFixed(1)}`}
     const top=(H*(l.base-l.amp*.45)).toFixed(1);
     defs+=`<linearGradient id="rg${k}${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${H}"><stop offset="0" style="stop-color:var(--ridge-${l.v})"/><stop offset=".6" style="stop-color:var(--ridge-${l.v});stop-opacity:.85"/><stop offset="1" style="stop-color:var(--ridge-${l.v});stop-opacity:0"/></linearGradient>`;
@@ -1000,9 +1001,9 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
  // Landmarks: one per stage of the climb, drawn once; campfires sit on them at night
  const marks=[...document.querySelectorAll('.trail-mark')],contactEl=document.getElementById('contact');
  let lms=[],BP=null;
- const pinePath=(c,x,y,h)=>{const w=h*.42;for(let k=0;k<3;k++){const top=y-h+k*h*.24,bw=w*(.55+k*.28);c.moveTo(x,top);c.lineTo(x-bw/2,top+h*.42);c.lineTo(x+bw/2,top+h*.42);c.closePath()}c.rect(x-h*.03,y-h*.2,h*.06,h*.2)};
- const pal=()=>isLight()?{far:'#e2dccf',mid:'#d0c9bb',near:'#bbb3a4',rim:'rgba(214,122,62,.45)',water:'rgba(255,255,255,.75)',cloud:'rgba(255,253,248,.92)',shade:'rgba(228,221,209,.95)',mist:'rgba(255,253,247,.55)',mist0:'rgba(255,253,247,0)',stone:'#d6cfc1',stoneLine:'rgba(120,110,98,.3)',pole:'#9a9183',wire:'rgba(90,84,76,.42)',stream:'#ebe6db',hiker:'#4a453e',cabin:'#8f877a',win:'rgba(255,255,255,.75)',flags:['#c98a55','#8e9aa4','#bba679','#a86e5f','#7f8f77']}
-  :{far:'#22262b',mid:'#1b1e22',near:'#151719',rim:'rgba(218,226,236,.13)',water:'rgba(218,226,236,.08)',cloud:'rgba(138,148,160,.17)',shade:'rgba(59,64,70,.1)',mist:'rgba(128,138,150,.06)',mist0:'rgba(128,138,150,0)',stone:'#25292d',stoneLine:'rgba(218,226,236,.08)',pole:'#30353b',wire:'rgba(218,226,236,.16)',stream:'#121315',hiker:'#090a0b',cabin:'#24282c',win:'#ffc98a',flags:['#7a4f34','#3f474d','#5f5638','#5e3a30','#3f4a3a']};
+ const pinePath=(c,x,y,h)=>{const w=h*.42;for(let k=0;k<3;k++){const top=y-h+k*h*.24,bw=w*(.55+k*.28);c.moveTo(x,top);c.lineTo(x-bw/2,top+h*.42);c.lineTo(x+bw/2,top+h*.42);c.closePath()}c.moveTo(x-h*.03,y-h*.2);c.lineTo(x-h*.03,y);c.lineTo(x+h*.03,y);c.lineTo(x+h*.03,y-h*.2);c.closePath()};
+ const pal=()=>isLight()?{far:'#e2dccf',mid:'#d0c9bb',near:'#bbb3a4',rim:'rgba(214,122,62,.45)',water:'rgba(255,255,255,.75)',cloud:'rgba(255,253,248,.92)',shade:'rgba(228,221,209,.95)',mist:'rgba(255,253,247,.55)',mist0:'rgba(255,253,247,0)',stone:'#d6cfc1',stoneLine:'rgba(120,110,98,.3)',pole:'#9a9183',wire:'rgba(90,84,76,.42)',stream:'#ebe6db',hiker:'#4a453e',cabin:'#8f877a',win:'rgba(255,255,255,.75)',flags:['#5b7fb0','#fbf9f4','#c4524a','#5f8f5a','#d6b04a']}
+  :{far:'#22262b',mid:'#1b1e22',near:'#151719',rim:'rgba(218,226,236,.13)',water:'rgba(218,226,236,.08)',cloud:'rgba(138,148,160,.17)',shade:'rgba(59,64,70,.1)',mist:'rgba(128,138,150,.06)',mist0:'rgba(128,138,150,0)',stone:'#25292d',stoneLine:'rgba(218,226,236,.08)',pole:'#30353b',wire:'rgba(218,226,236,.16)',stream:'#121315',hiker:'#090a0b',cabin:'#24282c',win:'#ffc98a',flags:['#2f4a6e','#7a7f86','#7a3833','#35583f','#7a6630']};
  const off=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);return[c,x]};
  function fade(x,w,h,from,dir){const gr=dir==='x'?x.createLinearGradient(w*from,0,0,0):dir==='xr'?x.createLinearGradient(w*from,0,w,0):x.createLinearGradient(0,h*from,0,h);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=gr;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'}
  // Camp I: a pine forest on a slope, a fire in a clearing

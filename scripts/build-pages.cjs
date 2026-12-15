@@ -130,7 +130,7 @@ function projectMain(p,i){
  return `<main id="main" class="wrap">
  <header class="p-hero reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
-  <p class="eyebrow">Project ${num(i)} · ${esc(kind)} · ${p.year}</p>
+  <p class="eyebrow c-violet">Project ${num(i)} · ${esc(kind)} · ${p.year}</p>
   <h1>${esc(p.name)}<span class="period">.</span></h1>
   <p class="lede">${esc(p.line)}</p>
   <div class="links">${links}</div>
@@ -174,7 +174,7 @@ function caMain(){
  <svg class="topo" data-seed="21" data-x="0.8" data-y="0.45" data-alt="2410" aria-hidden="true"></svg>
  <div class="reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
-  <p class="eyebrow">Project 01 · Python library · 2026</p>
+  <p class="eyebrow c-violet">Project 01 · Python library · 2026</p>
   <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
   <p class="lede">A token-budgeted context assembler for LLM apps. When the system prompt, chat history, retrieved docs and tool schemas don’t all fit, it decides what goes in: <strong>ranked, compressed or dropped, never over the limit</strong>, with a report for every cut.</p>
   <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a>${ext(p.repo,'Source on GitHub')}<a class="btn" href="#how">How it works ↓</a></div>
@@ -352,7 +352,7 @@ function ngMain(){
  <svg class="topo" data-seed="34" data-x="0.78" data-y="0.5" data-alt="2380" aria-hidden="true"></svg>
  <div class="reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
-  <p class="eyebrow">Project 02 · Machine learning · 2026</p>
+  <p class="eyebrow c-violet">Project 02 · Machine learning · 2026</p>
   <h1 id="ng-title">NeuroGrad<span class="period">.</span></h1>
   <p class="lede">An autograd engine and neural network library, written from scratch in Python, with a playground that runs the real engine in your browser. <strong>Watch backpropagation happen, one node at a time.</strong></p>
   <div class="links">${ext(p.demo,'Open the playground','btn primary')}${ext(gh,'Source on GitHub')}</div>
@@ -515,7 +515,7 @@ function iqMain(){
  <svg class="topo" data-seed="61" data-x="0.8" data-y="0.45" data-alt="2240" aria-hidden="true"></svg>
  <div class="reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
-  <p class="eyebrow">Project 03 · AI &amp; LLMs · 2026</p>
+  <p class="eyebrow c-violet">Project 03 · AI &amp; LLMs · 2026</p>
   <h1 id="iq-title">Inquira<span class="period">.</span></h1>
   <p class="lede">A question-answering assistant for the terminal, built on LangChain. <strong>Every answer comes back in the same validated shape</strong>: the answer, a confidence level, the reasoning, follow-up questions, and whether it needs sources.</p>
   <div class="links">${ext(IQ_VIDEO,'Watch the demo','btn primary')}${ext(gh,'Source on GitHub')}</div>
@@ -623,7 +623,7 @@ function indexMain(){
  return `<main id="main" class="wrap">
  <header class="p-hero reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
-  <p class="eyebrow">Projects · ${P.length}</p>
+  <p class="eyebrow c-violet">Projects · ${P.length}</p>
   <h1>Things I’ve built<span class="period">.</span></h1>
   <p class="lede">Libraries, apps and small tools, newest first. <strong>ContextAnvil</strong> is the one I’m building now; the rest are earlier builds, big and small.</p>
  </header>
@@ -668,7 +668,7 @@ function postMain(p,i){
  <article class="post" aria-labelledby="post-title">
   <header class="post-head reveal">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writing</a></nav>
-   <p class="eyebrow">Note ${noteNo(i)} · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</p>
+   <p class="eyebrow c-rose">Note ${noteNo(i)} · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</p>
    <h1 id="post-title">${esc(titleOf(p))}</h1>
    <p class="lede">${esc(p.excerpt)}</p>
    <ul class="chips" aria-label="Topics">${p.tags.map(t=>`<li class="chip">${esc(t)}</li>`).join('')}</ul>
@@ -691,7 +691,7 @@ function postsIndex(){
  return `<main id="main" class="wrap">
  <header class="p-hero reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
-  <p class="eyebrow">Writing · ${POSTS.length} notes</p>
+  <p class="eyebrow c-rose">Writing · ${POSTS.length} notes</p>
   <h1>What I’ve been learning<span class="period">.</span></h1>
   <p class="lede">Short notes on search, retrieval and AI agents: ideas I keep running into while building. Each one started as a post on X.</p>
   <div class="links"><a class="btn" href="../rss.xml">RSS feed</a><a class="btn" href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">Follow on X ↗</a></div>
