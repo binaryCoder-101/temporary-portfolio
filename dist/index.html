@@ -158,6 +158,8 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .tile h3{font:400 24px/1.15 var(--serif);margin:6px 0 0}
 .tile p{margin:0;font-size:14px;color:var(--muted)}
 .tile .big{font:400 40px/1 var(--serif);color:var(--text)}
+.tile .progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.tile .progress i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.demo-more{display:inline-block;margin-top:14px;font-size:14px;color:var(--text);text-decoration:underline;text-underline-offset:3px;transition:color .2s}.demo-more:hover{color:var(--accent)}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,7px);gap:3px;justify-content:end;overflow:hidden}
 .heat i{width:7px;height:7px;border-radius:2px;background:var(--g0)}
 .heat i[data-l="1"]{background:var(--g1)}.heat i[data-l="2"]{background:var(--g2)}.heat i[data-l="3"]{background:var(--g3)}.heat i[data-l="4"]{background:var(--g4)}
@@ -388,28 +390,29 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 
 <section class="wrap statement has-topo" aria-labelledby="statement-title">
  <div class="reveal">
-  <p class="eyebrow">What I'm building</p>
-  <h2 id="statement-title">I build tools for LLM apps, <em>and write down what I learn.</em></h2>
-  <p class="lede">Mostly Python, sometimes Go and TypeScript. Right now I'm building <strong>ContextAnvil</strong>, which keeps prompts under a hard token budget without losing what matters.</p>
-  <div class="links"><a class="btn primary" href="#work">See the work</a><a class="btn" href="#writing">Read the notes</a></div>
+  <p class="eyebrow">Now building · ContextAnvil</p>
+  <h2 id="statement-title">When a prompt doesn’t fit, <em>most apps just cut the end.</em></h2>
+  <p class="lede"><strong>ContextAnvil</strong> is a Python library I’m building for LLM apps. When the chat history, documents and tools don’t all fit the model’s token budget, it scores every piece, keeps what matters, compresses the rest, and reports every cut.</p>
+  <div class="links"><a class="btn primary" href="projects/contextanvil/">Explore ContextAnvil</a><a class="btn" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
  </div>
  <figure class="demo reveal" aria-labelledby="demo-title">
-  <div class="demo-head"><span class="live"><i></i>Try it</span><span class="mono">allocator simulation · sample data</span></div>
-  <p class="demo-title" id="demo-title">Drag the budget. Watch what the model gets.</p>
+  <div class="demo-head"><span class="live"><i></i>ContextAnvil</span><span class="mono">a quick sketch · sample data</span></div>
+  <p class="demo-title" id="demo-title">Drag the budget. See what ContextAnvil keeps.</p>
   <div class="scen" role="group" aria-label="Sample scenario"><button type="button" data-scen="support" aria-pressed="true">Support bot</button><button type="button" data-scen="tools" aria-pressed="false">Many-tools agent</button></div>
   <label class="slider"><span>Budget</span><input type="range" id="budget" min="600" max="7000" step="100" value="3000"><output id="budget-out" class="mono" for="budget">3,000</output></label>
   <p class="delta mono" id="demo-delta" aria-live="polite"></p>
   <div class="meter" id="meter" aria-hidden="true"></div>
   <ul class="items" id="items"></ul>
   <figcaption class="mono"><span id="demo-sum"></span><span id="demo-counts"></span></figcaption>
+  <a class="demo-more" href="projects/contextanvil/#playground">The full playground runs the real allocator, step by step <span aria-hidden="true">→</span></a>
  </figure>
 </section>
 
 <section class="wrap bento" aria-label="At a glance">
- <a class="tile now reveal" href="projects/contextanvil/">
-  <div><span class="mono">Now building</span><h3>ContextAnvil</h3></div>
-  <p>Scores every piece of context, keeps what matters whole, compresses the rest, and reports every cut.</p>
-  <span class="mono">Python · tests + CI · MIT</span>
+ <a class="tile now reveal" href="projects/contextanvil/#route">
+  <div><span class="mono">On the route</span><h3>ContextAnvil v0.1</h3></div>
+  <div class="progress" role="img" aria-label="3 of 12 milestones done"><i style="width:25%"></i></div>
+  <p><span class="big">3</span> of 12 milestones · next: benchmarks</p>
  </a>
  <a class="tile reveal" href="posts/tf-idf/">
   <span class="mono">Latest writing</span>

@@ -5,7 +5,8 @@ const fs=require('fs'),path=require('path');
 const HERE=__dirname,ROOT=path.join(HERE,'..'),SRC=path.join(ROOT,'src'),DIST=path.join(ROOT,'dist'),SITE='https://misaque.dev',HOME=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
 const IMG_DIR=path.join(DIST,'images','Portfolio Project Images');
 // A fingerprint of each shared file in its URL (?v=), so a deploy that changes it never meets a stale cached copy
-const VER=Object.fromEntries(['site.css','site.js'].map(f=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(path.join(SRC,f))).digest('hex').slice(0,10)]));
+const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
+const VER=Object.fromEntries(Object.entries(SHARED).map(([f,src])=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,10)]));
 const GH='https://github.com/binaryCoder-101/';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -67,7 +68,7 @@ const mark=HOME.match(/<a class="mark"[\s\S]*?<\/a>/)[0];
 const elsewhere=HOME.match(/<nav class="foot-col" aria-labelledby="foot-else">[\s\S]*?<\/nav>/)[0];
 const follow=HOME.match(/<nav class="foot-col" aria-labelledby="foot-follow">[\s\S]*?<\/nav>/)[0];
 
-function page({title,desc,root,url,sec,seed,tag,main,progress,type='website'}){
+function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[]}){
  const cur=s=>sec===s?' aria-current="page"':'';
  return `<!doctype html>
 <html lang="en">
@@ -103,7 +104,7 @@ ${main}
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="${root}site.js?v=${VER['site.js']}"></script>
+<script src="${root}site.js?v=${VER['site.js']}"></script>${scripts.map(f=>`\n<script src="${root}${f}?v=${VER[f]}"></script>`).join('')}
 </body>
 </html>
 `;
@@ -169,25 +170,54 @@ function routeSvg(){
 function caMain(){
  const p=P[0];
  return `<main id="main">
-<section class="wrap p-hero ca-hero has-topo" aria-labelledby="ca-title">
+<section class="wrap p-hero ca-hero ng-hero has-topo" aria-labelledby="ca-title">
  <svg class="topo" data-seed="21" data-x="0.8" data-y="0.45" data-alt="2410" aria-hidden="true"></svg>
  <div class="reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow">Project 01 · Python library · 2026</p>
   <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
   <p class="lede">A token-budgeted context assembler for LLM apps. When the system prompt, chat history, retrieved docs and tool schemas don’t all fit, it decides what goes in: <strong>ranked, compressed or dropped, never over the limit</strong>, with a report for every cut.</p>
-  <div class="links">${ext(p.repo,'Source on GitHub','btn primary')}<a class="btn" href="#how">How it works ↓</a></div>
+  <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a>${ext(p.repo,'Source on GitHub')}<a class="btn" href="#how">How it works ↓</a></div>
   <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>${DONE} of ${MILESTONES.length}</b> milestones done · <a href="#route">see the route</a></span></p>
  </div>
- <figure class="demo reveal" aria-labelledby="demo-title">
-  <div class="demo-head"><span class="live"><i></i>Try it</span><span class="mono">allocator simulation · sample data</span></div>
-  <p class="demo-title" id="demo-title">Drag the budget. Watch what the model gets.</p>
-  <div class="scen" role="group" aria-label="Sample scenario"><button type="button" data-scen="support" aria-pressed="true">Support bot</button><button type="button" data-scen="tools" aria-pressed="false">Many-tools agent</button></div>
-  <label class="slider"><span>Budget</span><input type="range" id="budget" min="600" max="7000" step="100" value="3000"><output id="budget-out" class="mono" for="budget">3,000</output></label>
-  <p class="delta mono" id="demo-delta" aria-live="polite"></p>
-  <div class="meter" id="meter" aria-hidden="true"></div>
-  <ul class="items" id="items"></ul>
-  <figcaption class="mono"><span id="demo-sum"></span><span id="demo-counts"></span></figcaption>
+</section>
+
+<section class="wrap cap" id="playground" aria-labelledby="cap-title" data-src="../../ca-playground.json?v=${VER['ca-playground.json']}">
+ <div class="sec-head reveal"><h2 id="cap-title">The playground: <em>every decision, step by step.</em></h2>
+  <p>This is the real allocator, ported line for line to JavaScript and checked against the library: <strong>the same decisions in all 1,136 test builds</strong>. The scores, token counts and cheaper versions come from running ContextAnvil itself on <span id="cap-src">the repo’s own example</span>.</p></div>
+ <figure class="cap-box reveal" aria-labelledby="cap-title">
+  <div class="cap-bar">
+   <div class="scen" role="group" aria-label="Scenario"><button type="button" data-cap-scen="support" aria-pressed="true">Support bot</button><button type="button" data-cap-scen="travel" aria-pressed="false">Many-tools agent</button></div>
+   <div class="scen" role="group" aria-label="Method"><button type="button" data-cap-mode="ca" aria-pressed="true">ContextAnvil</button><button type="button" data-cap-mode="trunc" aria-pressed="false">Plain truncation</button></div>
+  </div>
+  <label class="slider cap-slider"><span>Budget</span><input type="range" id="cap-budget" min="300" max="4000" step="10" value="1200"><output id="cap-budget-out" class="mono" for="cap-budget">1,200</output><small class="mono">tokens · <span id="cap-reserve">300</span> kept back for the answer</small></label>
+  <div class="cap-meter" id="cap-meter" aria-hidden="true"></div>
+  <ul class="cap-legend mono" id="cap-legend"></ul>
+  <div class="cap-opts">
+   <label class="chk"><input type="checkbox" id="cap-limits" checked> Section limits <small class="mono">min and max tokens per section, as in the example</small></label>
+   <label class="chk" id="cap-sum-label"><input type="checkbox" id="cap-sum" checked> Summarize older turns <i class="tag plan">planned · M4</i></label>
+   <div class="scen" role="group" aria-label="Ordering"><button type="button" data-cap-order="cache_friendly" aria-pressed="true">Cache-friendly</button><button type="button" data-cap-order="relevance" aria-pressed="false">Relevance</button></div>
+  </div>
+  <div class="cap-stages" role="group" aria-label="Pipeline stage">
+   <button type="button" class="cap-step" id="cap-prev" aria-label="Previous stage">←</button>
+   <ol>${['Normalize','Count','Score','Variants','Allocate','Order'].map((n,i)=>`<li><button type="button" data-cap-stage="${i}" aria-pressed="${i===5}"><span class="mono">${i+1}</span>${n}</button></li>`).join('')}</ol>
+   <button type="button" class="cap-step" id="cap-next" aria-label="Next stage">→</button>
+  </div>
+  <p class="cap-note" id="cap-note" aria-live="polite">Loading the playground…</p>
+  <div class="cap-cmp" id="cap-cmp" hidden></div>
+  <div class="cap-body">
+   <div class="cap-left">
+    <div class="cap-filters" role="group" aria-label="Show"><button type="button" data-cap-filter="all" aria-pressed="true">All <b></b></button><button type="button" data-cap-filter="kept" aria-pressed="false">Kept <b></b></button><button type="button" data-cap-filter="compressed" aria-pressed="false">Compressed <b></b></button><button type="button" data-cap-filter="dropped" aria-pressed="false">Dropped <b></b></button><span class="mono cap-cols"><span class="st2">tokens</span><span class="st3">score</span><span class="st4">versions</span><span class="st5">decision</span></span></div>
+    <div class="cap-table" id="cap-table"></div>
+   </div>
+   <div class="cap-right" id="cap-right">
+    <div class="cap-tabs" role="tablist" aria-label="Details"><button type="button" role="tab" data-cap-tab="item" aria-selected="true">Item</button><button type="button" role="tab" data-cap-tab="prompt" aria-selected="false">Prompt</button><button type="button" role="tab" data-cap-tab="report" aria-selected="false">Report</button></div>
+    <div class="cap-panel" id="cap-p-item"></div>
+    <div class="cap-panel" id="cap-p-prompt" hidden></div>
+    <div class="cap-panel" id="cap-p-report" hidden><div class="scen" role="group" aria-label="Report format"><button type="button" data-cap-rep="text" aria-pressed="true">summary()</button><button type="button" data-cap-rep="json" aria-pressed="false">to_json()</button></div><pre class="cap-rep" id="cap-rep-out"></pre></div>
+   </div>
+  </div>
+  <figcaption class="mono"><span>Simulates the v0.1 design: ${DONE} of ${MILESTONES.length} milestones are built, and the older-turn summarizer arrives in M4. <a href="#route">See the route</a></span><a href="${P[0].repo}" target="_blank" rel="noopener">Source on GitHub ↗</a></figcaption>
  </figure>
 </section>
 
@@ -611,7 +641,7 @@ function indexMain(){
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))()})));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------
@@ -676,8 +706,13 @@ write('posts/index.html',page({title:'Writing · Misaq',desc:'Short notes on sea
 POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,tag:`Note · <b>${noteNo(i)} / ${NOTES}</b>`,main:postMain(p,i)})));
 
 // ---------- Home, shared files, the old /about/ address, feeds ----------
-write('index.html',HOME);
-for(const f of ['site.css','site.js'])fs.copyFileSync(path.join(SRC,f),path.join(DIST,f));
+// The home page's progress tile shows the same milestone count as the ContextAnvil page
+const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
+write('index.html',HOME.replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
+ .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
+ .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
+ .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`)));
+for(const[f,src]of Object.entries(SHARED))fs.copyFileSync(src,path.join(DIST,f));
 write('about/index.html',`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>About · Misaq</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/#about"><meta http-equiv="refresh" content="0; url=../#about"></head>
 <body><p>About moved to the <a href="../#about">home page</a>.</p></body></html>
