@@ -218,6 +218,99 @@ section{scroll-margin-top:84px}
 .nots li:not(.label)::before{content:'×';margin-right:8px;color:var(--accent)}
 .nots .label{margin:0 8px 0 0;align-self:center}
 
+/* NeuroGrad: the backprop stepper */
+.ng-hero{grid-template-columns:minmax(0,1fr);gap:36px}
+.ng-hero .lede{max-width:40em}
+.ng-top{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
+.ng-top .demo-title,.ng-top .scen{margin:0}
+.ng-body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+.ng-side{display:flex;flex-direction:column;gap:12px}
+.ng-side .ng-controls{margin:0}
+.ng-side figcaption{margin-top:0}
+.ng-expr{margin:0 0 10px;color:var(--text)}
+.ng-graph{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.ng-graph svg{display:block;width:100%;min-width:540px;height:auto}
+.ng-e{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.45;transition:stroke .25s,opacity .25s}
+.ng-e.hot{stroke:var(--accent);stroke-width:2;opacity:1}
+.ng-n rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1;transition:stroke .25s,fill .25s}
+.ng-n text{font:11.5px var(--mono);fill:var(--muted)}
+.ng-n .nm{font-size:12.5px;font-weight:500;fill:var(--text)}
+.ng-n .op{fill:var(--accent)}
+.ng-n.done .gv{fill:var(--text)}
+.ng-n.cur rect{stroke:var(--accent);stroke-width:2;fill:var(--accent-soft)}
+.ng-n.cur .gv{fill:var(--accent);font-weight:500}
+.ng-controls{display:flex;align-items:center;gap:6px;margin:12px 0 10px}
+.ng-controls .mono{margin-left:auto}
+.ng-btn{min-width:36px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);font:13px var(--sans);transition:border-color .2s,background .2s}
+.ng-btn:hover:not(:disabled){border-color:var(--muted)}
+.ng-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ng-btn:disabled{opacity:.4;cursor:default}
+.ng-step{min-height:132px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:12.5px/1.65 var(--mono)}
+.ng-step p{margin:0;overflow-wrap:anywhere}
+.ng-step .why{margin-top:4px;font-family:var(--sans);font-size:13px;color:var(--accent)}
+.ng-step .hint{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.ng-demo figcaption a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.ng-note{margin:22px 0 0;font-size:14px;color:var(--muted)}
+.ng-note code,.releases code{font:12.5px var(--mono);color:var(--text);background:var(--surface-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.ng-note a,a.ul{text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.ng-gap{margin-top:14px}
+
+/* NeuroGrad: the playground, recorded */
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.reel-item{margin:0}
+.reel-shot{background:#171717;border:1px solid var(--line);border-radius:12px;padding:6px;overflow:hidden}
+.reel-shot img{display:block;width:100%;height:auto;border-radius:7px}
+.reel-item figcaption{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.reel-item figcaption b{color:var(--text);font-weight:500}
+
+/* NeuroGrad: the benchmark chart */
+.bench{--s-tensor:#338ced;--s-torch:#e76624;--s-scalar:#00a888;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+.light .bench{--s-tensor:#257de0;--s-torch:#f47230;--s-scalar:#00b894}
+.bench-bar{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:6px}
+.bench-bar .scen{margin:0}
+.bench-legend{display:flex;gap:18px;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-size:13px}
+.bench-legend li{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:16px;height:2px;border-radius:2px;position:relative;flex:none}
+.sw::after{content:'';position:absolute;left:4px;top:-3px;width:8px;height:8px;border-radius:50%;background:inherit}
+.sw.tensor{background:var(--s-tensor)}.sw.torch{background:var(--s-torch)}.sw.scalar{background:var(--s-scalar)}
+.bench-plot{position:relative}
+.bench-plot svg{display:block;width:100%;height:auto;overflow:visible}
+.bench .grid{stroke:var(--line);stroke-width:1}
+.bench .tick{stroke:var(--muted);opacity:.6}
+.bench .ax{font:11px var(--mono);fill:var(--muted)}
+.bench .ttl{letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+.bench .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.bench .pt{stroke:var(--surface);stroke-width:2}
+.bench .ln.tensor{stroke:var(--s-tensor)}.bench .pt.tensor{fill:var(--s-tensor)}
+.bench .ln.torch{stroke:var(--s-torch)}.bench .pt.torch{fill:var(--s-torch)}
+.bench .ln.scalar{stroke:var(--s-scalar)}.bench .pt.scalar{fill:var(--s-scalar)}
+.bench .lbl{font:12px var(--sans);fill:var(--text)}
+.bench .xh{stroke:var(--muted);stroke-dasharray:3 4}
+.bench .hit{fill:transparent;cursor:crosshair}
+.bench-tip{position:absolute;z-index:2;min-width:200px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.bench-tip b{display:block;font-weight:500}
+.bench-tip .mono{display:block;margin-bottom:6px;font-size:11px}
+.bench-tip div{display:flex;align-items:center;gap:8px;margin-top:3px}
+.bench-tip div span{margin-left:auto;padding-left:14px;font:12px var(--mono)}
+.bench figcaption{margin-top:6px;line-height:1.6}
+.bench-table{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.bench-table summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.bench-table summary:hover{color:var(--text)}
+.tbl{overflow-x:auto;margin-top:10px}
+.tbl table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+.tbl th{text-align:right;font-weight:500;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+
+/* NeuroGrad: release notes */
+.releases{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.releases li{display:grid;grid-template-columns:120px 140px minmax(0,1fr);gap:20px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line)}
+.releases .v{font:400 26px/1 var(--serif)}
+.releases .latest .v{color:var(--accent)}
+.releases p{margin:0;font-size:15px;color:var(--muted);line-height:1.7}
+@media (max-width:900px){.ng-body{grid-template-columns:minmax(0,1fr);gap:16px}.reel{grid-template-columns:1fr}.releases li{grid-template-columns:90px minmax(0,1fr);gap:4px 16px}.releases p{grid-column:1/-1}}
+@media (max-width:600px){.ng-controls .mono{font-size:11px}.bench{padding:14px 12px 12px}.bench-legend{gap:6px 14px;font-size:12px}}
+
 /* Footer */
 .site-foot{border-top:1px solid var(--line);padding-top:48px;padding-bottom:32px}
 .foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-bottom:40px}

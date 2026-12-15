@@ -11,8 +11,8 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const P=[
  {slug:'contextanvil',name:'ContextAnvil',badge:'Now',year:2026,tags:'llm backend',repo:GH+'contextanvil',
   line:'Fits LLM context into a hard token budget and reports every cut.',short:'Python · tiktoken · LiteLLM'},
- {slug:'neurograd',name:'NeuroGrad',badge:'Live demo',year:2026,updated:'Oct 2026',lang:'Python',tags:'ml',repo:GH+'NeuroGrad',demo:'https://neurograd.netlify.app/',
-  line:'A scalar autograd engine and neural net library, built from scratch.',short:'Python · NumPy',
+ {slug:'neurograd',name:'NeuroGrad',badge:'Live demo',year:2026,updated:'Dec 2026',lang:'Python',tags:'ml',repo:GH+'NeuroGrad',demo:'https://neurograd.netlify.app/',
+  line:'An autograd engine built from scratch, with a playground that runs it in your browser.',short:'Python · NumPy · Pyodide',
   about:['A lightweight scalar-valued autograd engine and neural network library, built from scratch in Python.','The live demo runs it in your browser.'],
   stack:['Python','NumPy','Jupyter','Autograd','Neural networks'],img:'(2)NeuroGrad.png'},
  {slug:'inquira',name:'Inquira',year:2026,updated:'Oct 2026',lang:'Python',tags:'llm',repo:GH+'Inquira',
@@ -293,6 +293,186 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
 </main>`;
 }
 
+// NeuroGrad: a backprop stepper, the playground, two engines, how it runs, benchmarks, tests, releases.
+// Facts and numbers come from the NeuroGrad repo: README, CHANGELOG, bench/results/results.csv (v1.0.0, Dec 2026).
+const NG_BENCH={ // one-thread training step, median µs; params 47 → 1,055,747 (h = 4, 16, 64, 256, 1024)
+ params:[47,371,4547,67331,1055747],hidden:[4,16,64,256,1024],
+ batches:{
+  1:{tensor:[139.4,141.4,153.8,365.7,4472.4],torch:[158.5,164.0,171.3,287.1,1363.0],scalar:[199.8,1417.8,71499.8,840896.5,null]},
+  32:{tensor:[149.9,169.2,235.6,750.1,9136.4],torch:[171.9,186.1,224.4,493.2,5101.8],scalar:[5210.1,181738.7,2942703.4,null,null]},
+  256:{tensor:[209.5,321.1,673.9,3811.2,35901.9],torch:[205.1,244.0,424.0,2343.7,28188.9],scalar:[212802.7,2021186.1,null,null,null]},
+ }};
+const NG_SERIES=[['tensor','NeuroGrad tensor'],['torch','PyTorch'],['scalar','NeuroGrad scalar']];
+const usFmt=v=>v==null?'–':v<1000?`${Math.round(v)} µs`:v<1e6?`${(v/1000).toFixed(v<1e4?2:1)} ms`:`${(v/1e6).toFixed(2)} s`;
+const NG_RELEASES=[
+ ['1.0.0','Dec 7, 2026','Benchmarks against PyTorch, with a write-up of every number. README recordings, this changelog and an MIT license. A fix for Training mode at half-width windows.'],
+ ['0.4.0','Dec 7, 2026','The gradient health panel, the “break it” presets with one-click fixes, and the optimizer race.'],
+ ['0.3.0','Dec 7, 2026','The NumPy tensor engine, tensor networks with Xavier and He initialization, diagnostics, and Training mode.'],
+ ['0.2.0','Dec 6, 2026','The playground: Expression mode, the safe formula parser, and the backward-pass tracer.'],
+ ['0.1.0','Dec 6, 2026','The scalar engine, MLPs, losses, SGD and Adam, seeded datasets, and tests against PyTorch.'],
+];
+function ngMain(){
+ const p=P[1],gh=p.repo,raw='../../images/projects/neurograd/';
+ const gif=(f,alt,cap)=>`<figure class="reel-item reveal"><div class="reel-shot"><img src="${raw}${f}.gif" alt="${esc(alt)}" width="960" height="600" loading="lazy" decoding="async"></div><figcaption>${cap}</figcaption></figure>`;
+ const b=NG_BENCH,rows=Object.entries(b.batches).flatMap(([bt,s])=>b.params.map((pp,i)=>`<tr><td>${bt}</td><td>${pp.toLocaleString('en-US')}</td><td>${b.hidden[i]}</td>${NG_SERIES.map(([k])=>`<td>${usFmt(s[k][i])}</td>`).join('')}</tr>`)).join('');
+ return `<main id="main">
+<section class="wrap p-hero ca-hero ng-hero has-topo" aria-labelledby="ng-title">
+ <svg class="topo" data-seed="34" data-x="0.78" data-y="0.5" data-alt="2380" aria-hidden="true"></svg>
+ <div class="reveal">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
+  <p class="eyebrow">Project 02 · Machine learning · 2026</p>
+  <h1 id="ng-title">NeuroGrad<span class="period">.</span></h1>
+  <p class="lede">An autograd engine and neural network library, written from scratch in Python, with a playground that runs the real engine in your browser. <strong>Watch backpropagation happen, one node at a time.</strong></p>
+  <div class="links">${ext(p.demo,'Open the playground','btn primary')}${ext(gh,'Source on GitHub')}</div>
+  <p class="status"><i aria-hidden="true"></i><span><b>v1.0.0</b> · Dec 2026 · MIT · <a href="#tests">checked against PyTorch to 1e-9</a></span></p>
+ </div>
+ <figure class="demo ng-demo reveal" id="ng-demo" aria-labelledby="ng-demo-title">
+  <div class="demo-head"><span class="live"><i></i>Try it</span><span class="mono">a sketch of Expression mode</span></div>
+  <div class="ng-top"><p class="demo-title" id="ng-demo-title">Step backward through the graph.</p>
+  <div class="scen" role="group" aria-label="Example"><button type="button" data-ng="neuron" aria-pressed="true">One neuron</button><button type="button" data-ng="reuse" aria-pressed="false">A value used twice</button></div></div>
+  <div class="ng-body">
+  <div class="ng-left"><p class="ng-expr mono" id="ng-expr"></p>
+  <div class="ng-graph" id="ng-graph"></div></div>
+  <div class="ng-side">
+  <div class="ng-controls">
+   <button type="button" class="ng-btn" id="ng-back" aria-label="Step back">←</button>
+   <button type="button" class="ng-btn primary" id="ng-next">Step →</button>
+   <button type="button" class="ng-btn" id="ng-play" aria-label="Play">▶</button>
+   <button type="button" class="ng-btn" id="ng-reset" aria-label="Start over">↺</button>
+   <span class="mono" id="ng-count"></span>
+  </div>
+  <div class="ng-step" id="ng-step" aria-live="polite"></div>
+  <figcaption class="mono"><span>Keys: ← → and Space</span><a href="${p.demo}" target="_blank" rel="noopener">The real one runs the Python engine ↗</a></figcaption>
+  </div>
+  </div>
+ </figure>
+</section>
+
+<section class="wrap p-sec" id="playground" aria-labelledby="pg-h">
+ <div class="sec-head reveal"><h2 id="pg-h">A playground, <em>not a slideshow.</em></h2>
+  <p>Everything on screen is computed by the Python package itself, compiled to WebAssembly with Pyodide and running in your browser. <strong>It’s the same package you can pip install</strong>, not a JavaScript copy of it.</p></div>
+ <ul class="cards c4">
+  <li class="card reveal"><div class="k"><span>Expression mode</span><span>scalar engine</span></div><h3>See the chain rule.</h3><p>Type a formula and get its graph. Step back through it and every gradient fills in with its arithmetic, flagged when it accumulates. Six worked examples, from one neuron to attention.</p></li>
+  <li class="card reveal"><div class="k"><span>Training mode</span><span>tensor engine</span></div><h3>Watch it learn.</h3><p>Train a small network on spirals, moons, circles or XOR. The decision boundary redraws as it learns. Dataset, layers, activation, initialization, loss and optimizer are all settings.</p></li>
+  <li class="card reveal"><div class="k"><span>Gradient health</span><span>diagnostics</span></div><h3>Break it, then fix it.</h3><p>Each layer’s gradient norm on a log scale, with dead and saturated units. Presets cause exploding or vanishing gradients and dead ReLUs. Each warning comes with a one-click fix.</p></li>
+  <li class="card reveal"><div class="k"><span>Optimizer race</span><span>side by side</span></div><h3>SGD, Momentum, Adam.</h3><p>Three copies of one network, same weights, same data. At the suggested learning rates Adam reaches 95% accuracy in about 140 steps, Momentum in about 200, SGD in about 600.</p></li>
+ </ul>
+ <div class="reel">
+  ${gif('expression-backward','Stepping through the backward pass of a single neuron: each step highlights one node and shows the chain-rule arithmetic that fills in its gradient','<b>Expression mode.</b> One neuron, one node per step.')}
+  ${gif('training-spiral','Training on the 3-class spiral: the decision boundary forms over the first hundred steps while the loss falls and accuracy climbs past 95%','<b>Training mode.</b> The 3-class spiral, past 95% in seconds.')}
+  ${gif('fix-exploding','The Exploding gradients preset: a warning card appears, one giant training step kills every ReLU, and the suggested fix gets training to 95%','<b>Gradient health.</b> Exploding gradients, then the fix.')}
+ </div>
+</section>
+
+<section class="wrap p-sec" id="engines" aria-labelledby="eng-h">
+ <div class="sec-head reveal"><h2 id="eng-h">Two engines, <em>two jobs.</em></h2>
+  <p>The scalar engine makes one node per number, which is what makes its graph worth looking at. The tensor engine works on whole NumPy arrays and is fast enough to train live in the browser. <strong>The optimizers are written once and work with both.</strong></p></div>
+ <div class="how">
+  <ul class="cards stages">
+   <li class="card reveal"><div class="k"><span>Value</span><span>pure Python</span></div><h3>One node per number.</h3><p><code>+ - * / **</code>, <code>tanh</code>, <code>exp</code>, <code>log</code>, <code>relu</code>, <code>sigmoid</code>. The backward pass is iterative, so very deep graphs don’t hit Python’s recursion limit. Standard library only.</p></li>
+   <li class="card reveal"><div class="k"><span>Tensor</span><span>NumPy</span></div><h3>Whole arrays at once.</h3><p>Broadcasting, <code>@</code>, reductions over axes, indexing, <code>softmax</code> and <code>cross_entropy</code> via log-sum-exp, stable for logits in the thousands.</p></li>
+   <li class="card reveal"><div class="k"><span>Networks</span><span>both engines</span></div><h3>Layers and MLPs.</h3><p><code>Linear</code>, <code>Sequential</code> and a seeded <code>MLP</code>, with PyTorch-default, Xavier and He initialization, plus two deliberately broken ones for showing failures.</p></li>
+   <li class="card reveal"><div class="k"><span>Training</span><span>both engines</span></div><h3>Optimizers and checks.</h3><p>SGD with momentum, Adam and AdamW, gradient clipping, and diagnostics: per-layer gradient norms, dead and saturated units, and warnings.</p></li>
+  </ul>
+  <figure class="code reveal"><figcaption class="bar"><span>quickstart.py</span><span>pip install git+…/NeuroGrad</span></figcaption><pre><code><span class="kw">from</span> neurograd <span class="kw">import</span> Value
+
+a, b = Value(<span class="nu">2.0</span>), Value(<span class="nu">3.0</span>)
+c = a * b + a      <span class="cm"># a is used twice</span>
+c.backward()
+a.grad             <span class="cm"># 4.0  (b + 1)</span>
+b.grad             <span class="cm"># 2.0  (a)</span>
+
+<span class="kw">from</span> neurograd.tensor <span class="kw">import</span> Tensor
+<span class="kw">from</span> neurograd.tensor <span class="kw">import</span> functional <span class="kw">as</span> F
+
+<span class="cm"># scores for 3 candidate tokens; token 0 is right</span>
+logits = Tensor([[<span class="nu">2.0</span>, <span class="nu">1.0</span>, <span class="nu">0.1</span>]], requires_grad=<span class="kw">True</span>)
+loss = F.cross_entropy(logits, [<span class="nu">0</span>])
+loss.backward()
+loss.item()        <span class="cm"># 0.417</span>
+logits.grad        <span class="cm"># [[-0.341  0.242  0.099]]</span>
+                   <span class="cm"># = probability − target</span></code></pre></figure>
+ </div>
+ <p class="ng-note reveal">Not on PyPI: a different package called <code>neurograd</code> lives there, so install from GitHub with <code>pip install git+https://github.com/binaryCoder-101/NeuroGrad.git</code>.</p>
+</section>
+
+<section class="wrap p-sec" id="how" aria-labelledby="how-h">
+ <div class="sec-head reveal"><h2 id="how-h">The whole app is <em>static files.</em></h2>
+  <p>The page installs the <code>neurograd</code> wheel into Pyodide inside a web worker. <strong>All the math is in Python</strong>: one module takes JSON in and gives JSON back, and the interface only draws what it receives. Nothing you type leaves your browser.</p></div>
+ <figure class="arch reveal" aria-labelledby="ng-arch-h">
+  <figcaption><span class="label" id="ng-arch-h" style="margin:0">Inside the browser tab</span><span class="mono">Static files on Netlify · no backend, no database</span></figcaption>
+  <div class="flow">
+   <div class="node"><b>Svelte interface</b><span>graph view · decision boundary</span><span>loss curves · controls</span></div>
+   <div class="arrow" aria-hidden="true"></div>
+   <div class="node"><b>JSON</b><span>neurograd.web_api</span><span>the only entry point the UI calls</span></div>
+   <div class="arrow" aria-hidden="true"></div>
+   <div class="node"><b>Web worker</b><ul><li>Pyodide: Python in WASM</li><li>The neurograd wheel</li><li>NumPy, on first use</li><li>The same code as pip</li></ul></div>
+  </div>
+ </figure>
+ <ul class="cards c4 ng-gap">
+  <li class="card reveal"><div class="k"><span>Safety</span><span>parser</span></div><h3>Parsed, never run.</h3><p>Formulas go through Python’s <code>ast</code> against an allow-list: numbers, names, five operators, five functions. Anything else is rejected with its line and column. <code>eval</code> is never used.</p></li>
+  <li class="card reveal"><div class="k"><span>Stepping</span><span>tracer</span></div><h3>Backprop as data.</h3><p>The tracer records every step: the local derivative, its formula, each gradient before and after. That’s what lets the interface step backward as well as forward.</p></li>
+  <li class="card reveal"><div class="k"><span>Start-up</span><span>lazy NumPy</span></div><h3>Only what’s needed.</h3><p>The scalar engine uses only the standard library, so Expression mode starts without NumPy. A test checks that importing the web API never pulls it in.</p></li>
+  <li class="card reveal"><div class="k"><span>Training</span><span>~30 ms batches</span></div><h3>Never blocks the page.</h3><p>The interface asks the worker for a batch of steps sized to take about 30 ms, then redraws the boundary between batches.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="bench" aria-labelledby="bench-h">
+ <div class="sec-head reveal"><h2 id="bench-h">Where the time <em>goes.</em></h2>
+  <p>One training step of a <code>2 → h → h → 3</code> tanh network, timed against PyTorch on one CPU thread in <code>float64</code>, median of 30 runs. Every engine starts from the same weights, and the losses must match to <code>1e-9</code> before anything is timed.</p></div>
+ <figure class="bench reveal" id="ng-bench" aria-labelledby="bench-cap">
+  <div class="bench-bar">
+   <div class="scen" role="group" aria-label="Batch size"><button type="button" data-batch="1" aria-pressed="false">Batch 1</button><button type="button" data-batch="32" aria-pressed="true">Batch 32</button><button type="button" data-batch="256" aria-pressed="false">Batch 256</button></div>
+   <ul class="bench-legend">${NG_SERIES.map(([k,n])=>`<li><i class="sw ${k}"></i>${n}</li>`).join('')}</ul>
+  </div>
+  <div class="bench-plot"><svg id="ng-bench-svg" role="img" aria-labelledby="bench-cap"></svg><div class="bench-tip" id="ng-bench-tip" hidden></div></div>
+  <figcaption class="mono" id="bench-cap">Time per training step, log scale, against model size (parameters, log scale). Lower is faster. Intel i7-13700HX, Python 3.10, NumPy 2.2, PyTorch 2.14 CPU.</figcaption>
+  <details class="bench-table"><summary>Show the numbers</summary>
+   <div class="tbl"><table><thead><tr><th>Batch</th><th>Parameters</th><th>h</th>${NG_SERIES.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  </details>
+  <script type="application/json" id="ng-bench-data">${JSON.stringify(NG_BENCH)}</script>
+ </figure>
+ <ul class="cards c3">
+  <li class="card reveal"><div class="k"><span>47 parameters</span><span>batch 1</span></div><h3>139 µs against 158 µs.</h3><p>On a tiny network the tensor engine edges out PyTorch. The arithmetic takes under a microsecond; the rest is the fixed cost of each operation, and NeuroGrad’s bookkeeping is lighter.</p></li>
+  <li class="card reveal"><div class="k"><span>1M parameters</span><span>batch 1</span></div><h3>PyTorch, 3.3× faster.</h3><p>Once arrays are big, PyTorch pulls ahead through memory handling, updating weights in place, rather than faster math. Its matrix multiply is no faster than NumPy’s on one thread.</p></li>
+  <li class="card reveal"><div class="k"><span>Scalar engine</span><span>garbage collector</span></div><h3>Over 80% in the GC.</h3><p>One Python object per number is fine for 47 parameters and thousands of times slower for large ones. On big graphs most of that time went to Python’s garbage collector.</p></li>
+ </ul>
+ <p class="ng-note reveal">Every number, the fairness rules and what it has to do with how LLMs generate text: <a href="${gh}/blob/main/docs/bench/README.md" target="_blank" rel="noopener">“Where the time goes in a tiny network” ↗</a></p>
+</section>
+
+<section class="wrap p-sec" id="tests" aria-labelledby="tests-h">
+ <div class="sec-head reveal"><h2 id="tests-h">Checked against <em>PyTorch.</em></h2>
+  <p>Every operation, loss and optimizer in both engines matches PyTorch in <code>float64</code> to within <code>1e-9</code>, and the operations are also checked against finite differences. CI runs the Python tests, lint, and the web type-check and build on every push.</p></div>
+ <ul class="cards c4">
+  <li class="card reveal"><div class="k"><span>Operations</span><span>value + gradient</span></div><h3>No gradient can hide.</h3><p>Each tensor output element is weighted differently, so a misrouted gradient shows up. Broadcasting is tested across shape pairs in both orders, and the scalar engine on a 5,000-step chain.</p></li>
+  <li class="card reveal"><div class="k"><span>Optimizers</span><span>vs torch.optim</span></div><h3>Ten steps, same result.</h3><p>SGD, momentum, Adam and AdamW match <code>torch.optim</code> after 10 steps, on floats, NumPy arrays and a small network. So do gradient clipping and every loss.</p></li>
+  <li class="card reveal"><div class="k"><span>Playground</span><span>promises</span></div><h3>The fixes really fix.</h3><p>Every “break it” preset triggers its warning, and its one-click fix clears it, on more than one seed. In the default race Adam beats Momentum, and Momentum beats SGD.</p></li>
+  <li class="card reveal"><div class="k"><span>Interface</span><span>JSON API</span></div><h3>Tested like the browser.</h3><p>Training is driven through the same JSON calls the page makes. The formula parser is fed unsafe and malformed input, and the tracer is checked against <code>backward()</code>.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="releases" aria-labelledby="rel-h">
+ <div class="sec-head reveal"><h2 id="rel-h">Release <em>notes.</em></h2>
+  <p>From a scalar engine to a tested, benchmarked 1.0. The full changelog is <a class="ul" href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">on GitHub ↗</a></p></div>
+ <ol class="releases">
+  ${NG_RELEASES.map(([v,d,t],i)=>`<li class="reveal${i?'':' latest'}"><span class="v">v${v}</span><span class="d mono">${d}</span><p>${esc(t)}</p></li>`).join('\n  ')}
+ </ol>
+</section>
+
+<section class="wrap p-sec" id="scope" aria-labelledby="scope-h">
+ <div class="sec-head reveal"><h2 id="scope-h">Scope and <em>credit.</em></h2>
+  <p>A small engine you can read end to end, and honest about where the big frameworks win.</p></div>
+ <ul class="decisions">
+  <li class="reveal"><h3>Not a framework.</h3><p>No GPU, no transformers, no <code>float32</code>. The benchmarks say plainly where PyTorch is faster, and why.</p></li>
+  <li class="reveal"><h3>Built on micrograd.</h3><p>I built it while working through Andrej Karpathy’s <a class="ul" href="https://karpathy.ai/zero-to-hero.html" target="_blank" rel="noopener">Neural Networks: Zero to Hero</a>, on the design of his <a class="ul" href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a>. The tensor engine, tests, formula parser, backward-pass tracer and playground are new work on top of that foundation.</p></li>
+ </ul>
+ <ul class="nots reveal"><li class="label">Not in scope</li><li>GPUs</li><li>Transformers</li><li>float32</li><li>A server: nothing leaves your browser</li></ul>
+</section>
+
+<div class="wrap">${prevNext(1)}</div>
+</main>`;
+}
+
 // All projects
 function indexMain(){
  return `<main id="main" class="wrap">
@@ -316,7 +496,7 @@ function indexMain(){
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:i?projectMain(p,i):caMain()})));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain}[p.slug]||(()=>projectMain(p,i)))()})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------

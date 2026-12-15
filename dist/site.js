@@ -172,6 +172,143 @@ if($('#items')){
  budgetEl.addEventListener('input',assemble);mount();
 }
 
+// NeuroGrad: step backward through a small graph, the way the playground's Expression mode does.
+// A tiny JavaScript autograd builds the graph and records one step per node, in reverse topological order.
+const ngDemo=$('#ng-demo');
+if(ngDemo){
+ const W=104,H=54,NS='http://www.w3.org/2000/svg';
+ const num=x=>{const r=+x.toFixed(4);return(Object.is(r,-0)?0:r).toString().replace('-','−')};
+ const V=(data,name,pos,op='',kids=[])=>({data,name,pos,op,kids});
+ const gn=v=>v.name.includes('·')?`(${v.name})`:v.name; // (x1·w1).grad reads unambiguously
+ const mul=(a,b,name,pos)=>V(a.data*b.data,name,pos,'×',[a,b]);
+ const add=(a,b,name,pos)=>V(a.data+b.data,name,pos,'+',[a,b]);
+ const tanh=(a,name,pos)=>V(Math.tanh(a.data),name,pos,'tanh',[a]);
+ const EX={
+  neuron:{expr:'o = tanh(x1·w1 + x2·w2 + b)',build(){
+   const x1=V(2,'x1',[8,8]),w1=V(-3,'w1',[8,70]),x2=V(0,'x2',[8,166]),w2=V(1,'w2',[8,228]),b=V(6.881373587,'b',[264,228]);
+   const p1=mul(x1,w1,'x1·w1',[136,39]),p2=mul(x2,w2,'x2·w2',[136,197]),s=add(p1,p2,'s',[264,118]),n=add(s,b,'n',[392,173]);
+   return tanh(n,'o',[520,173]);
+  }},
+  reuse:{expr:'c = a·b + a    (a is used twice)',build(){
+   const a=V(2,'a',[96,40]),b=V(3,'b',[96,196]),m=mul(a,b,'a·b',[272,160]);
+   return add(m,a,'c',[448,100]);
+  }},
+ };
+ const graphEl=$('#ng-graph'),stepEl=$('#ng-step'),countEl=$('#ng-count'),exprEl=$('#ng-expr'),playBtn=$('#ng-play');
+ let nodes,steps,k=0,timer=null;
+ function load(key){
+  const ex=EX[key],out=ex.build();exprEl.textContent=ex.expr;
+  const topo=[],seen=new Set();(function visit(v){if(seen.has(v))return;seen.add(v);v.kids.forEach(visit);topo.push(v)})(out);
+  nodes=topo;const users=new Map(nodes.map(v=>[v,[]]));nodes.forEach(c=>c.kids.forEach(v=>users.get(v).push(c)));
+  const grad=new Map();steps=[];
+  for(const v of [...topo].reverse()){
+   if(v===out){grad.set(v,1);steps.push({v,lines:[`${v.name}.grad = 1`],note:'Start at the output: its gradient with respect to itself is 1.'});continue}
+   let g=0;const lines=[];
+   for(const c of users.get(v)){
+    const cg=grad.get(c);let local,how;
+    if(c.op==='+'){local=1;how=`1 × ${gn(c)}.grad = ${num(cg)}`}
+    else if(c.op==='×'){const o=c.kids[0]===v?c.kids[1]:c.kids[0];local=o.data;how=`${o.name} × ${gn(c)}.grad = ${num(o.data)} × ${num(cg)} = ${num(local*cg)}`}
+    else{local=1-c.data*c.data;how=`(1 − ${c.name}²) × ${c.name}.grad = (1 − ${num(c.data)}²) × ${num(cg)} = ${num(local*cg)}`}
+    g+=local*cg;lines.push(`${gn(v)}.grad += ${how}`);
+   }
+   grad.set(v,g);
+   const many=users.get(v).length>1;
+   steps.push({v,lines:many?[...lines,`${gn(v)}.grad = ${num(g)}`]:lines,users:users.get(v),
+    note:many?`${v.name} is used ${users.get(v).length===2?'twice':users.get(v).length+' times'}, so its gradient accumulates.`:users.get(v)[0].op==='tanh'?'tanh’s local derivative is 1 − tanh².':users.get(v)[0].op==='+'?'Addition passes the gradient straight through.':'Multiplication sends each input the other input’s value.'});
+  }
+  nodes.forEach(v=>v.g=grad.get(v));
+  draw();go(0);
+ }
+ function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);parent&&parent.append(e);return e}
+ function draw(){
+  const svg=el('svg',{viewBox:'0 0 632 290',role:'img','aria-label':'Computation graph'});
+  for(const c of nodes)for(const v of c.kids){
+   const[x1,y1]=v.pos,[x2,y2]=c.pos,ax=x1+W,ay=y1+H/2,bx=x2,by=y2+H/2,mx=(ax+bx)/2;
+   v.edges=v.edges||[];v.edges.push(el('path',{class:'ng-e',d:`M${ax} ${ay}C${mx} ${ay} ${mx} ${by} ${bx} ${by}`},svg));
+  }
+  for(const v of nodes){
+   const g=el('g',{class:'ng-n',transform:`translate(${v.pos[0]} ${v.pos[1]})`},svg);
+   el('rect',{width:W,height:H,rx:9},g);
+   const t=el('text',{x:10,y:17,class:'nm'},g);t.textContent=v.name;
+   if(v.op){const o=el('text',{x:W-10,y:17,class:'op','text-anchor':'end'},g);o.textContent=v.op}
+   const d=el('text',{x:10,y:33,class:'dv'},g);d.textContent=`data ${num(v.data)}`;
+   v.gt=el('text',{x:10,y:47,class:'gv'},g);v.el=g;
+  }
+  graphEl.replaceChildren(svg);
+ }
+ function go(n){
+  k=Math.max(0,Math.min(steps.length,n));
+  const filled=new Set(steps.slice(0,k).map(s=>s.v)),cur=k?steps[k-1]:null;
+  for(const v of nodes){
+   v.el.classList.toggle('done',filled.has(v));v.el.classList.toggle('cur',!!cur&&cur.v===v);
+   v.gt.textContent=filled.has(v)?`grad ${num(v.g)}`:'grad —';
+   (v.edges||[]).forEach(e=>e.classList.remove('hot'));
+  }
+  if(cur&&cur.users)cur.v.edges.forEach((e,i)=>{e.classList.add('hot')});
+  countEl.textContent=`Step ${k} / ${steps.length}`;
+  stepEl.replaceChildren();
+  if(!cur){const p=document.createElement('p');p.className='hint';p.textContent='Press Step to start backpropagation at the output.';stepEl.append(p)}
+  else{for(const l of cur.lines){const p=document.createElement('p');p.textContent=l;stepEl.append(p)}const n2=document.createElement('p');n2.className='why';n2.textContent=cur.note;stepEl.append(n2)}
+  $('#ng-back').disabled=k===0;$('#ng-next').disabled=k===steps.length;
+  if(k===steps.length)stop();
+ }
+ function stop(){clearInterval(timer);timer=null;playBtn.textContent='▶';playBtn.setAttribute('aria-label','Play')}
+ function play(){if(timer)return stop();if(k===steps.length)go(0);playBtn.textContent='❚❚';playBtn.setAttribute('aria-label','Pause');timer=setInterval(()=>go(k+1),1100)}
+ $('#ng-next').addEventListener('click',()=>{stop();go(k+1)});
+ $('#ng-back').addEventListener('click',()=>{stop();go(k-1)});
+ $('#ng-reset').addEventListener('click',()=>{stop();go(0)});
+ playBtn.addEventListener('click',play);
+ ngDemo.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();stop();go(k+1)}else if(e.key==='ArrowLeft'){e.preventDefault();stop();go(k-1)}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();play()}});
+ ngDemo.tabIndex=-1;
+ document.querySelectorAll('[data-ng]').forEach(b=>b.addEventListener('click',()=>{stop();document.querySelectorAll('[data-ng]').forEach(o=>o.setAttribute('aria-pressed',o===b));load(b.dataset.ng)}));
+ load('neuron');
+}
+
+// NeuroGrad benchmark: time per training step against model size, log–log, one line per engine
+const bench=$('#ng-bench');
+if(bench){
+ const data=JSON.parse($('#ng-bench-data').textContent),svg=$('#ng-bench-svg'),tip=$('#ng-bench-tip'),NS='http://www.w3.org/2000/svg';
+ const SER=[['tensor','NeuroGrad tensor'],['torch','PyTorch'],['scalar','NeuroGrad scalar']];
+ const fmtT=v=>v<1000?`${Math.round(v)} µs`:v<1e6?`${(v/1000).toFixed(v<1e4?2:1)} ms`:`${(v/1e6).toFixed(2)} s`;
+ let Wd,Ht,m,iw,ih;
+ const size=()=>{Wd=Math.max(340,Math.min(900,svg.parentNode.clientWidth||900));const s=Wd<560;Ht=s?300:340;m={l:s?52:62,r:s?108:136,t:14,b:46};iw=Wd-m.l-m.r;ih=Ht-m.t-m.b};size();
+ const lx=Math.log10,xmin=lx(30),xmax=lx(1.6e6),ymin=2,ymax=lx(4e6);
+ const X=p=>m.l+(lx(p)-xmin)/(xmax-xmin)*iw,Y=v=>m.t+(ymax-lx(v))/(ymax-ymin)*ih;
+ let batch='32';
+ const el=(tag,attrs,parent,text)=>{const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(text!=null)e.textContent=text;parent&&parent.append(e);return e};
+ function render(){
+  size();svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);svg.replaceChildren();
+  const s=data.batches[batch];
+  [[1e2,'100 µs'],[1e3,'1 ms'],[1e4,'10 ms'],[1e5,'100 ms'],[1e6,'1 s']].forEach(([v,t])=>{el('line',{class:'grid',x1:m.l,x2:m.l+iw,y1:Y(v),y2:Y(v)},svg);el('text',{class:'ax',x:m.l-10,y:Y(v)+4,'text-anchor':'end'},svg,t)});
+  data.params.forEach((p,i)=>{el('line',{class:'tick',x1:X(p),x2:X(p),y1:m.t+ih,y2:m.t+ih+5},svg);el('text',{class:'ax',x:X(p),y:m.t+ih+19,'text-anchor':'middle'},svg,Wd<560?(p<1e3?p:p<1e6?Math.round(p/1e3)+'k':(p/1e6).toFixed(1)+'M'):p.toLocaleString('en-US'))});
+  el('text',{class:'ax ttl',x:m.l+iw/2,y:Ht-6,'text-anchor':'middle'},svg,'parameters');
+  const ends=[];
+  SER.forEach(([k,name])=>{
+   const pts=data.params.map((p,i)=>[p,s[k][i]]).filter(([,v])=>v!=null);
+   el('path',{class:`ln ${k}`,d:pts.map(([p,v],i)=>`${i?'L':'M'}${X(p).toFixed(1)} ${Y(v).toFixed(1)}`).join('')},svg);
+   pts.forEach(([p,v])=>el('circle',{class:`pt ${k}`,cx:X(p),cy:Y(v),r:4},svg));
+   const[lp,lv]=pts[pts.length-1];ends.push({k,name,x:X(lp)+10,y:Y(lv)});
+  });
+  // direct labels at each line's end, nudged apart so they never overlap
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].x>Wd-m.r-40&&ends[i-1].x>Wd-m.r-40&&ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  ends.forEach(e=>el('text',{class:'lbl',x:e.x,y:e.y+4},svg,e.name));
+  const xh=el('line',{class:'xh',y1:m.t,y2:m.t+ih,visibility:'hidden'},svg);
+  const hit=el('rect',{class:'hit',x:m.l,y:m.t,width:iw,height:ih},svg);
+  function show(ev){
+   const r=svg.getBoundingClientRect(),sx=(ev.clientX-r.left)/r.width*Wd;
+   let i=0,best=1e9;data.params.forEach((p,j)=>{const d=Math.abs(X(p)-sx);if(d<best){best=d;i=j}});
+   const x=X(data.params[i]);xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');
+   tip.innerHTML=`<b>${data.params[i].toLocaleString('en-US')} parameters</b><span class="mono">h = ${data.hidden[i]} · batch ${batch}</span>`+SER.map(([k,n])=>`<div><i class="sw ${k}"></i>${n}<span>${s[k][i]==null?'not run':fmtT(s[k][i])}</span></div>`).join('');
+   tip.hidden=false;const px=x/Wd*r.width,left=px>r.width*.55?px-tip.offsetWidth-12:px+12;tip.style.left=`${Math.max(0,left)}px`;tip.style.top=`${8}px`;
+  }
+  hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);
+  hit.addEventListener('pointerleave',()=>{tip.hidden=true;xh.setAttribute('visibility','hidden')});
+ }
+ bench.querySelectorAll('[data-batch]').forEach(b=>b.addEventListener('click',()=>{batch=b.dataset.batch;bench.querySelectorAll('[data-batch]').forEach(o=>o.setAttribute('aria-pressed',o===b));tip.hidden=true;render()}));
+ render();
+ let rw=0;new ResizeObserver(()=>{const w=svg.parentNode.clientWidth;if(w&&w!==rw){rw=w;render()}}).observe(svg.parentNode);
+}
+
 // A note: a reading-progress line under the header, and the contents list follows the section on screen
 const postBody=$('.post-body');
 if(postBody){
