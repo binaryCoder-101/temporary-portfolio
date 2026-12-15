@@ -1,0 +1,18 @@
+/site.css
+  Cache-Control: public, max-age=2592000
+/site.js
+  Cache-Control: public, max-age=2592000
+/scenery.css
+  Cache-Control: public, max-age=2592000
+/scenery.js
+  Cache-Control: public, max-age=2592000
+/ca-engine.js
+  Cache-Control: public, max-age=2592000
+/ca-playground.js
+  Cache-Control: public, max-age=2592000
+/ca-playground.json
+  Cache-Control: public, max-age=2592000
+/images/*
+  Cache-Control: public, max-age=2592000
+/icons/*
+  Cache-Control: public, max-age=604800

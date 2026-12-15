@@ -821,8 +821,14 @@ budgetEl.addEventListener('input',assemble);mount();
  // Real attention: 10 seconds with the page in view, or 3 seconds plus a scroll, tap or key press
  let seen=0,acted=false;
  const act=()=>{acted=true};
+ let moved=0;const onMove=()=>{moved=performance.now()};addEventListener('scroll',onMove,{passive:true});
  for(const ev of ['scroll','pointerdown','keydown'])addEventListener(ev,act,{once:true,passive:true});
- const timer=setInterval(()=>{if(document.hidden)return;seen+=500;if(seen>=10000||(acted&&seen>=3000)){clearInterval(timer);verify()}},500);
+ const timer=setInterval(()=>{if(document.hidden)return;seen+=500;if(!(seen>=10000||(acted&&seen>=3000)))return;
+  // The check loads a script of its own, so wait for a pause in the scrolling (20 seconds at most) and an idle moment
+  if(performance.now()-moved<1200&&seen<20000)return;
+  clearInterval(timer);removeEventListener('scroll',onMove);
+  window.requestIdleCallback?requestIdleCallback(verify,{timeout:2000}):setTimeout(verify,200);
+ },500);
  function verify(){
   const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;
   s.onload=()=>{

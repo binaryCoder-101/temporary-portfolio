@@ -6,9 +6,10 @@ A static portfolio for misaque.dev. The host serves `dist/` as is; there are no 
 
 - `src/index.html`: the home page, with its styles and scripts inline (the trail banner, sections, skills, ContextAnvil demo, command palette).
 - `src/site.css` and `src/site.js`: the shared look and behaviour of the inner pages (theme, ridge header, project filters, the ContextAnvil playground, reading progress).
-- `scripts/build-pages.cjs`: the project data and page templates. It writes `dist/index.html`, `dist/projects/`, `dist/posts/`, the `/about/` redirect, `rss.xml`, `sitemap.xml` and `robots.txt`, and copies `site.css` and `site.js` into `dist/`.
+- `scripts/build-pages.cjs`: the project data and page templates. It writes `dist/index.html`, `dist/projects/`, `dist/posts/`, the `/about/` redirect, `rss.xml`, `sitemap.xml` and `robots.txt`, and copies the shared styles and scripts into `dist/`.
 - `content/posts.json`: the writing. Each post has `title`, `slug`, `date`, `tags`, `source` (the original post on X), `excerpt` and `blocks` (`["p", text]`, `["h2", text]`, `["code", text]`, `["quote", text]`, `["ol", [items]]`).
-- `dist/images/` and `dist/icons/`: project illustrations, the profile photo and skill icons, used straight from `dist/`.
+- `dist/images/` and `dist/icons/`: project illustrations, the profile photo and skill icons, used straight from `dist/`. Project pages load small WebP covers made from the PNG originals: after replacing a PNG, run `python scripts/make-covers.py` (needs Pillow) before the build.
+- `dist/_headers`: how long browsers keep each kind of file, written by the build.
 
 ## Workflow
 

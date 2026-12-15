@@ -61,6 +61,7 @@ const P=[
 ];
 const KIND={llm:'AI & LLMs',ml:'Machine learning',backend:'Backend',cli:'CLI tool',web:'Web'};
 const num=i=>String(i+1).padStart(2,'0'),TOTAL=String(P.length).padStart(2,'0');
+const coverOf=p=>`images/projects/${p.slug}/cover.webp`; // made from the PNG by scripts/make-covers.py
 const pngSize=f=>{const b=fs.readFileSync(path.join(IMG_DIR,f));return[b.readUInt32BE(16),b.readUInt32BE(20)]};
 
 // Pieces taken from the home page so the mark and links stay in one place
@@ -135,7 +136,7 @@ function projectMain(p,i){
   <p class="lede">${esc(p.line)}</p>
   <div class="links">${links}</div>
  </header>
- <figure class="shot reveal"><img src="../../images/Portfolio%20Project%20Images/${encodeURIComponent(p.img).replace(/%2F/g,'/')}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" decoding="async"></figure>
+ <figure class="shot reveal"><img src="../../${coverOf(p)}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
    ${p.about.map(t=>`<p>${esc(t)}</p>`).join('\n   ')}
@@ -662,7 +663,9 @@ const SCENES={
  'inverted-index':note('lake','pines',73)
 };
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
-const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html)};
+// Every image link carries a fingerprint of the file, so browsers can keep images for a month and still get a new one at once
+const imgVer=(html,dir)=>html.replace(/src="((?:\.\.\/)*images\/[^"?]+)"/g,(m,u)=>`src="${u}?v=${require('crypto').createHash('sha1').update(fs.readFileSync(path.join(dir,decodeURIComponent(u)))).digest('hex').slice(0,10)}"`);
+const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel.endsWith('.html')?imgVer(html,path.dirname(f)):html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
 P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
 
@@ -737,6 +740,9 @@ write('index.html',HOME.replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))
  .replace(/(href|src)="(scenery\.(?:css|js))"/g,(m,attr,f)=>`${attr}="${f}?v=${VER[f]}"`));
 for(const[f,src]of Object.entries(SHARED))fs.copyFileSync(src,path.join(DIST,f));
+// How long browsers may keep files (Cloudflare Pages reads _headers): a month for the fingerprinted ones, a week for the icons. Pages are always checked for a newer version
+const keep=(glob,days)=>`${glob}\n  Cache-Control: public, max-age=${days*86400}\n`;
+write('_headers',[...Object.keys(SHARED).map(f=>keep('/'+f,30)),keep('/images/*',30),keep('/icons/*',7)].join(''));
 write('about/index.html',`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>About · Misaq</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/#about"><meta http-equiv="refresh" content="0; url=../#about"></head>
 <body><p>About moved to the <a href="../#about">home page</a>.</p></body></html>

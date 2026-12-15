@@ -403,7 +403,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
   </div>
   <div class="profile-block">
    <a class="availability" id="status" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener"><span class="availability-dot" aria-hidden="true"></span><span id="status-text">Building <b>ContextAnvil</b></span></a>
-   <div class="profile-photo"><img src="images/Profile%20picture/profile.jpeg" alt="Misaq" width="720" height="1600" fetchpriority="high"></div>
+   <div class="profile-photo"><img src="images/Profile%20picture/profile.jpeg?v=4c4c2693e6" alt="Misaq" width="720" height="1600" fetchpriority="high"></div>
    <div class="local-time"><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">@BinaryCoder101</a><span><time data-local-clock datetime="">--:-- --</time><small>IST</small></span></div>
   </div>
  </div>
@@ -821,8 +821,14 @@ budgetEl.addEventListener('input',assemble);mount();
  // Real attention: 10 seconds with the page in view, or 3 seconds plus a scroll, tap or key press
  let seen=0,acted=false;
  const act=()=>{acted=true};
+ let moved=0;const onMove=()=>{moved=performance.now()};addEventListener('scroll',onMove,{passive:true});
  for(const ev of ['scroll','pointerdown','keydown'])addEventListener(ev,act,{once:true,passive:true});
- const timer=setInterval(()=>{if(document.hidden)return;seen+=500;if(seen>=10000||(acted&&seen>=3000)){clearInterval(timer);verify()}},500);
+ const timer=setInterval(()=>{if(document.hidden)return;seen+=500;if(!(seen>=10000||(acted&&seen>=3000)))return;
+  // The check loads a script of its own, so wait for a pause in the scrolling (20 seconds at most) and an idle moment
+  if(performance.now()-moved<1200&&seen<20000)return;
+  clearInterval(timer);removeEventListener('scroll',onMove);
+  window.requestIdleCallback?requestIdleCallback(verify,{timeout:2000}):setTimeout(verify,200);
+ },500);
  function verify(){
   const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;
   s.onload=()=>{

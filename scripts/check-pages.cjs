@@ -17,7 +17,7 @@ for(const file of pages){
   assert(fs.existsSync(dest),`${file}: missing ${dest}`);links++;
  }
 }
-for(const f of ['site.css','site.js','rss.xml','sitemap.xml','robots.txt','favicon.ico','favicon.svg'])assert(fs.existsSync(path.join('dist',f)),'missing dist/'+f);
+for(const f of ['site.css','site.js','rss.xml','sitemap.xml','robots.txt','favicon.ico','favicon.svg','_headers'])assert(fs.existsSync(path.join('dist',f)),'missing dist/'+f);
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 for(const loc of sitemap.matchAll(/<loc>https:\/\/misaque\.dev(\/[^<]*)<\/loc>/g))assert(fs.existsSync(path.join('dist',loc[1],'index.html')),'sitemap lists a missing page: '+loc[1]);
 console.log(`Verified headings, ${links} local links and assets, anchors and feeds across ${pages.length} pages.`);
