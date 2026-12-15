@@ -208,7 +208,7 @@ section{scroll-margin-top:84px}
 .route li.summit .pt{width:0;height:0;border:0;background:none;margin:0}
 .route li.summit .pt::before{content:'';position:absolute;left:0;top:-20px;width:1px;height:20px;background:var(--muted)}
 .route li.summit .pt::after{content:'';position:absolute;left:1px;top:-20px;width:10px;height:7px;background:var(--flag);clip-path:polygon(0 0,100% 50%,0 100%)}
-.route .m{display:block;font:500 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em}
+.route .m{display:block;font:500 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-shadow:0 0 3px var(--bg),0 0 6px var(--bg),0 0 10px var(--bg)}
 .route li.done .m,.route li.now .m{color:var(--accent)}
 .route .nm{display:block;margin-top:4px;font-size:13px;line-height:1.35}
 .route li:not(.done):not(.now) .nm{color:var(--muted)}

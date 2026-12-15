@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const HERE=__dirname,ROOT=path.join(HERE,'..'),SRC=path.join(ROOT,'src'),DIST=path.join(ROOT,'dist'),SITE='https://misaque.dev',HOME=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
 const IMG_DIR=path.join(DIST,'images','Portfolio Project Images');
 // A fingerprint of each shared file in its URL (?v=), so a deploy that changes it never meets a stale cached copy
-const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
+const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'scenery.css':path.join(SRC,'scenery.css'),'scenery.js':path.join(SRC,'scenery.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
 const VER=Object.fromEntries(Object.entries(SHARED).map(([f,src])=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,10)]));
 const GH='https://github.com/binaryCoder-101/';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -68,7 +68,7 @@ const mark=HOME.match(/<a class="mark"[\s\S]*?<\/a>/)[0];
 const elsewhere=HOME.match(/<nav class="foot-col" aria-labelledby="foot-else">[\s\S]*?<\/nav>/)[0];
 const follow=HOME.match(/<nav class="foot-col" aria-labelledby="foot-follow">[\s\S]*?<\/nav>/)[0];
 
-function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[]}){
+function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],scene}){
  const cur=s=>sec===s?' aria-current="page"':'';
  return `<!doctype html>
 <html lang="en">
@@ -86,10 +86,10 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scr
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="${root}rss.xml">
-<link rel="stylesheet" href="${root}site.css?v=${VER['site.css']}">
+<link rel="stylesheet" href="${root}site.css?v=${VER['site.css']}">${scene?`\n<link rel="stylesheet" href="${root}scenery.css?v=${VER['scenery.css']}">`:''}
 </head>
 <body>
-<header class="top-bar" id="top-bar"><div class="wrap top">
+${scene?`<div id="backdrop" aria-hidden="true" data-scene="${esc(JSON.stringify(scene))}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>\n`:''}<header class="top-bar" id="top-bar"><div class="wrap top">
  ${mark.replace('href="#about"',`href="${root}"`).replace('Misaq, back to top','Misaq, home')}
  <nav aria-label="Main"><a href="${root}#about">About</a><a href="${root}projects/"${cur('work')}>Work</a><a href="${root}posts/"${cur('writing')}>Writing</a><a href="${root}#contact">Contact</a></nav>
  <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
@@ -104,7 +104,7 @@ ${main}
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="${root}site.js?v=${VER['site.js']}"></script>${scripts.map(f=>`\n<script src="${root}${f}?v=${VER[f]}"></script>`).join('')}
+<script src="${root}site.js?v=${VER['site.js']}"></script>${scene?`\n<script src="${root}scenery.js?v=${VER['scenery.js']}"></script>`:''}${scripts.map(f=>`\n<script src="${root}${f}?v=${VER[f]}"></script>`).join('')}
 </body>
 </html>
 `;
@@ -638,10 +638,33 @@ function indexMain(){
 </main>`;
 }
 
+// ---------- Scenery: which landmarks stand behind each page, and where (the options are explained in src/scenery.js) ----------
+// A shorter project page has one landmark, which comes up beside the write-up; neighbouring projects never share one
+const oneLandmark=(show,seed)=>({strength:.8,light:.46,seed,camps:[{at:'.p-body',leg:1.1,phone:true,show:[show]}]});
+const note=(first,second,seed)=>({strength:.5,seed,margins:'.toc,.post-body',camps:[{at:'.post-grid',leg:.5,show:[first]},{at:'.post-foot',leg:1.3,show:[second]}]});
+const SCENES={
+ projects:{strength:.7,light:.45,seed:40,camps:[{at:'#all',leg:.6,show:['pines']},{at:'.site-foot',leg:1,show:['lake']}]},
+ contextanvil:{strength:.8,light:.46,seed:11,camps:[{at:'#playground',leg:.6,show:['gondola']},{at:'#problem',leg:1.1,show:['pines']},{at:'#guarantees',leg:1.1,show:['lake']},{at:'#route',leg:1.1,show:['crag']}]},
+ neurograd:{strength:.8,light:.44,seed:23,camps:[{at:'#playground',leg:.9,show:['trailhead']},{at:'#engines',leg:1.1,phone:true,show:['towers']},{at:'#bench',leg:1.1,phone:true,show:['bridge']},{at:'#releases',leg:1.1,show:['lake:flip']}]},
+ inquira:{strength:.8,light:.44,seed:37,camps:[{at:'#shape',leg:.8,show:['crag:flip']},{at:'#terminal',leg:1.1,phone:true,show:['gondola:flip']},{at:'#scope',leg:1.1,phone:true,show:['bridge']}]},
+ 'cinexplore-ai':oneLandmark('lake',51),
+ aetherx:oneLandmark('towers',52),
+ 'agentic-ai-coding-assistant':oneLandmark('bridge',53),
+ 'blog-aggregator-ts':oneLandmark('pines',54),
+ 'pokedexcli-ts':oneLandmark('trailhead',55),
+ 'heart-disease-prediction-system':oneLandmark('crag',56),
+ 'number-guessing-game-javascript':oneLandmark('gondola',57),
+ 'mini-shell':oneLandmark('lake:flip',58),
+ 'python-bookbot':oneLandmark('pines:flip',59),
+ writing:{strength:.7,light:.45,seed:65,camps:[{at:'.posts',leg:.6,show:['crag']},{at:'.site-foot',leg:1,show:['trailhead']}]},
+ 'tf-idf':note('crag:flip','pines',71),
+ 'agent-loop':note('pines:flip','crag',72),
+ 'inverted-index':note('lake','pines',73)
+};
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,html)};
-write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
+write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------
@@ -702,8 +725,8 @@ function postsIndex(){
  <p class="posts-note reveal">New notes show up in the <a href="../rss.xml">RSS feed</a>.</p>
 </main>`;
 }
-write('posts/index.html',page({title:'Writing · Misaq',desc:'Short notes on search, retrieval and AI agents.',root:'../',url:'/posts/',sec:'writing',seed:83,tag:`All notes · <b>${POSTS.length}</b>`,main:postsIndex()}));
-POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,tag:`Note · <b>${noteNo(i)} / ${NOTES}</b>`,main:postMain(p,i)})));
+write('posts/index.html',page({title:'Writing · Misaq',desc:'Short notes on search, retrieval and AI agents.',root:'../',url:'/posts/',sec:'writing',seed:83,scene:SCENES.writing,tag:`All notes · <b>${POSTS.length}</b>`,main:postsIndex()}));
+POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,scene:SCENES[p.slug],tag:`Note · <b>${noteNo(i)} / ${NOTES}</b>`,main:postMain(p,i)})));
 
 // ---------- Home, shared files, the old /about/ address, feeds ----------
 // The home page's progress tile shows the same milestone count as the ContextAnvil page
@@ -711,7 +734,8 @@ const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
 write('index.html',HOME.replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
  .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
- .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`)));
+ .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))
+ .replace(/(href|src)="(scenery\.(?:css|js))"/g,(m,attr,f)=>`${attr}="${f}?v=${VER[f]}"`));
 for(const[f,src]of Object.entries(SHARED))fs.copyFileSync(src,path.join(DIST,f));
 write('about/index.html',`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>About · Misaq</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/#about"><meta http-equiv="refresh" content="0; url=../#about"></head>
