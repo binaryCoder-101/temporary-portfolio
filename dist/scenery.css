@@ -1,3 +1,5 @@
+/* Looping animations rest while nobody can see them (the class is set in scenery.js) */
+.rest,.rest::before,.rest::after,.rest *,.rest *::before,.rest *::after{animation-play-state:paused!important}
 /* Scenery behind the page (scenery.js): the backdrop, its landmarks, and the fires, lamps, hikers and cabins on them */
 #backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #sky,#scene{position:absolute;inset:0;width:100%;height:100%}

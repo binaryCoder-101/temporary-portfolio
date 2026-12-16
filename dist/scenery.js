@@ -274,7 +274,10 @@
    for(const M of L.movers){M.anim?.cancel();M.anim=M.el.animate(stops.map(s=>{const[px,py]=M.at(s);return{offset:s/maxS,transform:`translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`}}),{timeline:tl,fill:'both'})}
   });
   if(!tl)moveLandmarks();
+  restLandmarks();
  }
+ // Fires, lanterns and clouds stop while their landmark has faded out or is off the screen
+ function restLandmarks(){const s=scrollY;for(const L of lms){const[y,o]=L.at(s);L.box.classList.toggle('rest',o<=.01||y>=H||y+L.h<=0)}}
  function moveLandmarks(){const s=scrollY;for(const L of lms){const[y,o]=L.at(s);L.box.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`;L.box.style.opacity=o;for(const M of L.movers){const[px,py]=M.at(s);M.el.style.transform=`translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`}}}
 
  function drawScene(t){
@@ -334,7 +337,7 @@
 
  let pending=0,ro=0;
  let wt=0;
- const onScroll=()=>{bd.classList.add('walking');clearTimeout(wt);wt=setTimeout(()=>bd.classList.remove('walking'),160);if(pending)return;pending=requestAnimationFrame(()=>{pending=0;updateAlt();if(!tl)moveLandmarks();if(reduced.matches)drawScene(0)})};
+ const onScroll=()=>{bd.classList.add('walking');clearTimeout(wt);wt=setTimeout(()=>bd.classList.remove('walking'),160);if(pending)return;pending=requestAnimationFrame(()=>{pending=0;updateAlt();if(!tl)moveLandmarks();restLandmarks();if(reduced.matches)drawScene(0)})};
  const relayout=glide=>{measure();placeLandmarks(glide);updateAlt()};
  const onResize=()=>{sizeScene();buildLandmarks();drawRidges();relayout();drawScene(performance.now())};
  readAcc();nextFlock=performance.now()+4000;onResize();start();
@@ -345,4 +348,15 @@
  document.addEventListener('visibilitychange',start);
  reduced.addEventListener('change',()=>{placeLandmarks();drawScene(performance.now());start()});
  new MutationObserver(()=>{readAcc();buildLandmarks();flock=null;nextFlock=performance.now()+2500;drawScene(performance.now());start()}).observe(root,{attributes:true,attributeFilter:['class']});
+})();
+// Every other looping animation on the page (live dots, the skills strip, mist, embers) rests while it is off the screen.
+// They announce themselves when they start, so new ones need no setup here.
+(()=>{
+ const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('rest',!e.isIntersecting)},{rootMargin:'80px'}),seen=new WeakSet();
+ const watch=el=>{
+  if(!el||seen.has(el)||el.closest('#backdrop'))return;
+  if(el.getAnimations({subtree:true}).some(a=>a.animationName&&a.effect.target===el&&a.effect.getTiming().iterations===Infinity)){seen.add(el);io.observe(el)}
+ };
+ document.getAnimations().forEach(a=>watch(a.effect&&a.effect.target));
+ document.addEventListener('animationstart',e=>watch(e.target));
 })();

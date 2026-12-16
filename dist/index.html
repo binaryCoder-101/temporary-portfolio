@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="scenery.css?v=aaba755f0a">
+<link rel="stylesheet" href="scenery.css?v=360d72e1fe">
 <style>
 :root{--bg:#0d1014;--surface:#14181d;--surface-2:#1c2128;--text:#e8ecf1;--muted:#8b95a3;--line:#252b33;--accent:#6cc4dc;--accent-soft:rgba(108,196,220,.13);--brand:#e8955a;--c-green:#6fd08c;--c-violet:#a99cf5;--c-rose:#f28cb3;--c-gold:#e3bd5c;--flag:#e5484d;--live:#39d353;
 --g0:#1c2128;--g1:#0e4429;--g2:#006d32;--g3:#26a641;--g4:#39d353;
@@ -79,8 +79,8 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:5px;pad
 .availability>span:last-child{overflow:hidden;text-overflow:ellipsis}
 .availability b{font-weight:500;color:var(--text)}
 .availability-dot{flex:none}
-.availability-dot{width:7px;height:7px;border-radius:50%;background:var(--live);animation:blink 2s ease-in-out infinite}
-@keyframes blink{50%{opacity:.3}}
+.availability-dot{width:7px;height:7px;border-radius:50%;background:var(--live);animation:blink 2s steps(5,end) infinite}
+@keyframes blink{0%,100%{opacity:1}12.5%{opacity:.91}25%{opacity:.65}37.5%{opacity:.39}50%{opacity:.3}62.5%{opacity:.39}75%{opacity:.65}87.5%{opacity:.91}}
 .profile-photo{width:240px;height:280px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .profile-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%;filter:saturate(.8) contrast(1.04);transition:filter .4s ease,transform .6s ease}
 .profile-photo:hover img{filter:none;transform:scale(1.04)}
@@ -127,8 +127,10 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-radius:5px;pad
 .demo .s-system{--c:var(--s-system)}.demo .s-history{--c:var(--s-history)}.demo .s-docs{--c:var(--s-docs)}.demo .s-tools{--c:var(--s-tools)}.demo .s-query{--c:var(--s-query)}
 .demo-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
 .live{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--c-green);text-transform:uppercase;letter-spacing:.1em}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pulse,var(--accent-soft))}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);position:relative}
+/* The ring around a live dot. It grows as a shape of its own, about 20 steps a second: animating a shadow made the browser repaint on every frame */
+.live i::after,.sl-stats dt i::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--pulse);opacity:0;animation:pulse 2s steps(7,end) infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:1}17.5%{transform:scale(1.935);opacity:.591}35%{transform:scale(2.833);opacity:.198}52.5%{transform:scale(3.195);opacity:.04}70%,100%{transform:scale(3.286);opacity:0}}
 .demo-title{font:400 24px/1.2 var(--serif);margin:0 0 16px}
 /* The demo's build, as code: the budget and the last line follow the slider */
 .snip{margin:auto 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -206,7 +208,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .sl-stats>div{position:relative;padding:18px 20px 19px 24px;background:color-mix(in srgb,var(--surface) 55%,var(--bg));transition:background .2s}
 .sl-stats>div:hover,.sl-stats>div.on{background:var(--surface-2)}
 .sl-stats dt{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-.sl-stats dt i{width:7px;height:7px;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);animation:pulse 2s infinite}
+.sl-stats dt i{width:7px;height:7px;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);position:relative}
 .sl-stats dd{margin:8px 0 0}.sl-stats b{display:block;font:400 28px/1 var(--serif);color:var(--text)}
 .sl-stats dd span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
 .sl-wd{position:absolute;right:20px;bottom:21px;display:flex;align-items:flex-end;gap:3px;height:38px}
@@ -1091,6 +1093,6 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
  const d=document.getElementById('log-date');if(d)d.textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 })();
 </script>
-<script src="scenery.js?v=9d05c9ab01"></script>
+<script src="scenery.js?v=bbb76c5d29"></script>
 </body>
 </html>
