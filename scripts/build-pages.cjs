@@ -69,7 +69,9 @@ const mark=HOME.match(/<a class="mark"[\s\S]*?<\/a>/)[0];
 const elsewhere=HOME.match(/<nav class="foot-col" aria-labelledby="foot-else">[\s\S]*?<\/nav>/)[0];
 const follow=HOME.match(/<nav class="foot-col" aria-labelledby="foot-follow">[\s\S]*?<\/nav>/)[0];
 
-function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],scene}){
+// The picture X, WhatsApp, LinkedIn and others show with a link: the project's own, or the night ridge
+const SHARE_ALT=HOME.match(/og:image:alt" content="([^"]*)"/)[1];
+function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],scene,share='home',shareAlt=SHARE_ALT}){
  const cur=s=>sec===s?' aria-current="page"':'';
  return `<!doctype html>
 <html lang="en">
@@ -80,7 +82,8 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scr
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${url}">
 <meta property="og:site_name" content="Misaq"><meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta property="og:image" content="${SITE}/images/share/${share}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(shareAlt)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
 <link rel="icon" href="${root}favicon.ico?v=2" sizes="32x32"><link rel="icon" href="${root}favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="${root}favicon-180.png?v=2">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -665,9 +668,11 @@ const SCENES={
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 // Every image link carries a fingerprint of the file, so browsers can keep images for a month and still get a new one at once
 const imgVer=(html,dir)=>html.replace(/src="((?:\.\.\/)*images\/[^"?]+)"/g,(m,u)=>`src="${u}?v=${require('crypto').createHash('sha1').update(fs.readFileSync(path.join(dir,decodeURIComponent(u)))).digest('hex').slice(0,10)}"`);
-const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel.endsWith('.html')?imgVer(html,path.dirname(f)):html)};
+// Share pictures need full addresses, with the same fingerprint, so apps fetch a new one when it changes
+const shareVer=html=>html.replace(/(og:image" content=")(https:\/\/[^/]+\/)([^"?]+)"/,(m,a,site,f)=>`${a}${site}${f}?v=${require('crypto').createHash('sha1').update(fs.readFileSync(path.join(DIST,f))).digest('hex').slice(0,10)}"`);
+const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel.endsWith('.html')?shareVer(imgVer(html,path.dirname(f))):html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,share:p.slug,shareAlt:`${p.name}, project illustration`,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------
