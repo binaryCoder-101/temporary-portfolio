@@ -7,7 +7,7 @@ A static portfolio for misaque.dev. The host serves `dist/` as is; there are no 
 - `src/index.html`: the home page, with its styles and scripts inline (the trail banner, sections, skills, ContextAnvil demo, command palette).
 - `src/site.css` and `src/site.js`: the shared look and behaviour of the inner pages (theme, ridge header, project filters, the ContextAnvil playground, reading progress).
 - `scripts/build-pages.cjs`: the project data and page templates. It writes `dist/index.html`, `dist/projects/`, `dist/posts/`, the `/about/` redirect, `rss.xml`, `sitemap.xml` and `robots.txt`, and copies the shared styles and scripts into `dist/`.
-- `content/posts.json`: the writing. Each post has `title`, `slug`, `date`, `tags`, `source` (the original post on X), `excerpt` and `blocks` (`["p", text]`, `["h2", text]`, `["code", text]`, `["quote", text]`, `["ol", [items]]`).
+- `content/posts.json`: the writing. Full articles also have `"kind": "article"`, and can have a `series` and a `cover`; everything else is a note. Each post has `title`, `slug`, `date`, `tags`, `source` (the original post on X), `excerpt` and `blocks` (`["p", text]`, `["h2", text]`, `["code", text]`, `["quote", text]`, `["ol", [items]]`, `["ul", [items]]`, plus the diagrams `fit`, `bars`, `chat` and `pieces`; links are written `[words](address)`).
 - `dist/images/` and `dist/icons/`: project illustrations, the profile photo and skill icons, used straight from `dist/`. Project pages load small WebP covers, and shared links show the 1200x630 pictures in `images/share/`; both are made from the PNG originals: after replacing a PNG, run `python scripts/make-covers.py` (needs Pillow) before the build.
 - `dist/_headers`: how long browsers keep each kind of file, written by the build.
 
@@ -21,7 +21,7 @@ node scripts/preview.cjs       # serve dist/ at http://127.0.0.1:4174
 
 Edit `src/`, `content/` or the build script, never the generated pages in `dist/`: the next build overwrites them.
 
-When you add a post, also add it to the Writing list and the "Latest writing" tile in `src/index.html`; those are written by hand.
+A new post only needs an entry in `content/posts.json`. The home page fills itself in: the newest two articles and three notes, the "Latest writing" tile, and every post in its search (the numbers are `HOME_ARTICLES` and `HOME_NOTES` in `scripts/build-pages.cjs`). Article card styles are in `src/articles.css`.
 
 ## Visitor counter
 

@@ -1,5 +1,1042 @@
 [
   {
+    "title": "A token is not four letters.",
+    "slug": "a-token-is-not-four-letters",
+    "kind": "article",
+    "series": {
+      "name": "Building ContextAnvil",
+      "part": 2,
+      "of": 8,
+      "next": "the rarest word wins"
+    },
+    "cover": {
+      "chat": [
+        [
+          "system",
+          6,
+          4
+        ],
+        [
+          "user",
+          1,
+          4
+        ],
+        [
+          "assistant",
+          7,
+          4
+        ],
+        [
+          "user",
+          5,
+          4
+        ],
+        [
+          "assistant",
+          4,
+          4
+        ],
+        [
+          "user",
+          1,
+          4
+        ],
+        [
+          "reply start",
+          0,
+          3
+        ]
+      ],
+      "top": [
+        "51 tokens in the chat",
+        "24 typed"
+      ],
+      "bottom": "The other 27 are format nobody typed."
+    },
+    "date": "2026-12-19",
+    "tags": [
+      "ContextAnvil",
+      "LLMs",
+      "Tokenizers"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2134173093421879459",
+    "excerpt": "Building a context assembler from scratch, part 2 of 8: counting.",
+    "blocks": [
+      [
+        "p",
+        "When you post a parcel, you pay by weight. But the post office uses its own scale, and it weighs the box and the tape too. Weigh only what's inside on your kitchen scale and you'll be wrong at the counter, sometimes by a lot."
+      ],
+      [
+        "p",
+        "Prompts work the same way. The provider counts tokens with its own tokenizer, and it counts wrapping you never typed."
+      ],
+      [
+        "p",
+        "In [part 1](../your-prompt-fits/), the shortcut “one token is about four letters” guessed 16 tokens for a line of order numbers. The real count was 37. This part is about why, and how ContextAnvil counts instead."
+      ],
+      [
+        "h2",
+        "What a token is"
+      ],
+      [
+        "p",
+        "A model doesn't read letters or words. Before it sees anything, a tokenizer cuts the text into pieces from a fixed list, its vocabulary. Each piece is a token."
+      ],
+      [
+        "p",
+        "The list is built from a huge amount of text by repeatedly joining the pieces that most often appear together. So common words become one piece, and anything rare is spelled out from smaller ones."
+      ],
+      [
+        "p",
+        "With GPT-4o's tokenizer, “refund” is one token. “unbelievably” is three: un, bel, ievably. “Order 7781-AX-20993” is nine. The digits are split into 778, 1, 209 and 93, and each dash is a token of its own."
+      ],
+      [
+        "pieces",
+        {
+          "rows": [
+            {
+              "label": "refund",
+              "parts": [
+                [
+                  "refund",
+                  "old"
+                ]
+              ],
+              "end": "1 token"
+            },
+            {
+              "label": "unbelievably",
+              "parts": [
+                [
+                  "un",
+                  "old"
+                ],
+                [
+                  "bel",
+                  "old"
+                ],
+                [
+                  "ievably",
+                  "old"
+                ]
+              ],
+              "end": "3 tokens"
+            },
+            {
+              "label": "Order 7781-AX-20993",
+              "parts": [
+                [
+                  "Order",
+                  "new"
+                ],
+                [
+                  "␣",
+                  "new"
+                ],
+                [
+                  "778",
+                  "new"
+                ],
+                [
+                  "1",
+                  "new"
+                ],
+                [
+                  "-",
+                  "new"
+                ],
+                [
+                  "AX",
+                  "new"
+                ],
+                [
+                  "-",
+                  "new"
+                ],
+                [
+                  "209",
+                  "new"
+                ],
+                [
+                  "93",
+                  "new"
+                ]
+              ],
+              "end": "9 tokens"
+            }
+          ],
+          "stacked": true,
+          "strong": "Common words are one piece. Codes and rare words are spelled from small pieces."
+        }
+      ],
+      [
+        "p",
+        "Even capitals and spaces matter. “refund”, “Refund” and “ refund” with a space in front are three different tokens."
+      ],
+      [
+        "p",
+        "That's why the four-letter rule fails. It's an average over ordinary English, and codes, numbers and JSON are not ordinary English."
+      ],
+      [
+        "h2",
+        "Every model has its own list"
+      ],
+      [
+        "p",
+        "I counted the same three sentences with GPT-4's tokenizer and with GPT-4o's. English: 15 and 15. Python: 22 and 22. Hindi: 56 and 19."
+      ],
+      [
+        "bars",
+        {
+          "a": "gpt-4",
+          "b": "gpt-4o",
+          "rows": [
+            [
+              "English sentence",
+              15,
+              15
+            ],
+            [
+              "Hindi sentence",
+              56,
+              19
+            ],
+            [
+              "Python sentence",
+              22,
+              22
+            ]
+          ],
+          "strong": "The same Hindi sentence costs about three times as much with the older tokenizer."
+        }
+      ],
+      [
+        "p",
+        "The newer list is about twice as long, roughly 200,000 pieces instead of 100,000. For English and code it changed nothing here. For Hindi it cut the cost by two thirds."
+      ],
+      [
+        "p",
+        "So a count is only right for one model. ContextAnvil picks the list from the model name, and the order of that lookup matters: “gpt-4o” also starts with “gpt-4”. The table checks “gpt-4o” first, and a test holds it there. The other way round, every GPT-4o prompt would be counted with the old list. Nothing would break, but for Hindi text the count would be three times too high, and two thirds of the space would go unused."
+      ],
+      [
+        "h2",
+        "The tokens nobody typed"
+      ],
+      [
+        "p",
+        "A chat isn't sent as plain text. Every message is wrapped in markers that say who is speaking and where the message ends. Those markers are tokens, and you pay for them."
+      ],
+      [
+        "p",
+        "OpenAI publishes the formula for its chat models: 3 tokens per message, plus the role name, plus 3 at the end to start the reply. ContextAnvil uses it for every message it counts."
+      ],
+      [
+        "p",
+        "In a six-message support chat, the text people typed is 24 tokens. The wrapping is 27. “Hi” costs 5 tokens, not 1. More than half of this prompt is format nobody typed."
+      ],
+      [
+        "chat",
+        {
+          "a": "typed text: 24",
+          "b": "hidden format: 27",
+          "rows": [
+            [
+              "system",
+              6,
+              4
+            ],
+            [
+              "user",
+              1,
+              4
+            ],
+            [
+              "assistant",
+              7,
+              4
+            ],
+            [
+              "user",
+              5,
+              4
+            ],
+            [
+              "assistant",
+              4,
+              4
+            ],
+            [
+              "user",
+              1,
+              4
+            ],
+            [
+              "reply start",
+              0,
+              3
+            ]
+          ],
+          "strong": "In this short chat, more than half the tokens are format nobody typed."
+        }
+      ],
+      [
+        "p",
+        "The share is that high because the messages are short. A long document in one message gets the same handful of extra tokens, which barely matters. A long history of short messages is where it adds up."
+      ],
+      [
+        "p",
+        "Tools are worse. A tool described as “Refund an order.” (4 tokens) is counted as 49, because the model gets the whole definition: the name, every parameter, its type, which ones are required. Providers don't publish exactly how they write tools out for the model, so ContextAnvil counts a tool as compact JSON plus 8 tokens. That's meant to land on the high side."
+      ],
+      [
+        "h2",
+        "Count once, then count again"
+      ],
+      [
+        "p",
+        "ContextAnvil counts every piece the way it will actually be sent, wrapping included, and remembers each result, so a document that shows up again isn't counted again."
+      ],
+      [
+        "p",
+        "After the prompt is built, it counts the finished prompt again from scratch. If the total is over the limit, it drops the piece worth least per token and counts again, until it fits."
+      ],
+      [
+        "p",
+        "To see that step work, I broke the counter on purpose. A fake tokenizer claims each document costs 1 token when counted alone, but counts the finished prompt honestly. Two documents, a limit of 60 tokens:"
+      ],
+      [
+        "ul",
+        [
+          "With an honest counter, the library shortens one document, drops the other, and ends at 53 tokens.",
+          "With the lying counter, the plan says both documents fit whole. The finished prompt is 139 tokens. The recount drops one document: 76, still over. It drops the other: 9 tokens, just the question."
+        ]
+      ],
+      [
+        "p",
+        "The limit held. The prompt got much worse. The recount is a seatbelt: it stops the crash, it doesn't steer. A good prompt needs the count to be right in the first place. This scenario is also a unit test in the repo."
+      ],
+      [
+        "h2",
+        "When there is no list"
+      ],
+      [
+        "p",
+        "OpenAI publishes its tokenizers, so for GPT models the count is exact. Anthropic doesn't ship a tokenizer you can run yourself for current Claude models; it counts tokens through its API. ContextAnvil doesn't call an API just to count, so for Claude and for any model it doesn't know, it estimates: characters divided by 3.5, plus 10%. The count is marked as not exact, and the report carries a warning."
+      ],
+      [
+        "p",
+        "I can't check Claude's real counts without calling its API, so I compared the estimate with GPT-4o's real counts as a stand-in. For English and Python it came out high, which is the safe side: 23 against 15, and 25 against 22. For Hindi it was 18 against 19. For the order numbers, 21 against 37. Too low."
+      ],
+      [
+        "bars",
+        {
+          "a": "estimate",
+          "b": "real (gpt-4o)",
+          "rows": [
+            [
+              "English",
+              23,
+              15,
+              "safe"
+            ],
+            [
+              "Python",
+              25,
+              22,
+              "safe"
+            ],
+            [
+              "Hindi",
+              18,
+              19,
+              "too low"
+            ],
+            [
+              "order numbers",
+              21,
+              37,
+              "too low"
+            ]
+          ],
+          "strong": "Estimating on the high side works for normal text, not for everything."
+        }
+      ],
+      [
+        "p",
+        "The recount can't save this case. It uses the same estimate, so it checks the guess against itself. For Claude models today, “never over the limit” means never over the limit as far as the estimate can tell."
+      ],
+      [
+        "h2",
+        "Still open"
+      ],
+      [
+        "p",
+        "The message formula is OpenAI's published one. I haven't checked it against what the API actually bills, because that takes paid calls. The tool count is a deliberate guess on the high side, also unchecked."
+      ],
+      [
+        "p",
+        "For Claude and unknown models, the estimate can be too low, and nothing catches it yet. Two possible fixes: use the provider's counting API when there is one, or keep a safety margin when a count is only an estimate. I haven't built either."
+      ],
+      [
+        "h2",
+        "Next"
+      ],
+      [
+        "p",
+        "Part 3: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
+      ],
+      [
+        "p",
+        "The repo is [on GitHub](https://github.com/binaryCoder-101/contextanvil) (still building!), and you can try the early demo in the [ContextAnvil playground](../../projects/contextanvil/#playground)."
+      ]
+    ]
+  },
+  {
+    "title": "How does a tokenizer know where to cut your text?",
+    "slug": "byte-pair-encoding",
+    "date": "2026-12-18",
+    "tags": [
+      "Tokenizers",
+      "BPE",
+      "LLMs"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2133976951488643430",
+    "excerpt": "Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.",
+    "blocks": [
+      [
+        "p",
+        "Many LLMs use byte pair encoding (BPE). It has two separate phases:"
+      ],
+      [
+        "ol",
+        [
+          "Training, done once: learn from a lot of text which pieces to join.",
+          "Encoding, done on every prompt: cut your text using those rules."
+        ]
+      ],
+      [
+        "h2",
+        "Phase 1: training"
+      ],
+      [
+        "p",
+        "A tiny text: low ×5, lower ×2, newest ×6, widest ×3."
+      ],
+      [
+        "p",
+        "Cut everything into letters and count each pair of neighbours:"
+      ],
+      [
+        "code",
+        "e+s: 9  (6 in newest, 3 in widest)\ns+t: 9\nw+e: 8\nl+o: 7"
+      ],
+      [
+        "p",
+        "Join a top pair: e+s = es. That's rule 1. Count again, join again:"
+      ],
+      [
+        "pieces",
+        {
+          "rows": [
+            {
+              "label": "rule 1",
+              "parts": [
+                "e",
+                [
+                  "+",
+                  "op"
+                ],
+                "s",
+                [
+                  "=",
+                  "op"
+                ],
+                [
+                  "es",
+                  "new"
+                ]
+              ],
+              "end": "seen 9 times"
+            },
+            {
+              "label": "rule 2",
+              "parts": [
+                "es",
+                [
+                  "+",
+                  "op"
+                ],
+                "t",
+                [
+                  "=",
+                  "op"
+                ],
+                [
+                  "est",
+                  "new"
+                ]
+              ],
+              "end": "seen 9 times"
+            },
+            {
+              "label": "rule 3",
+              "parts": [
+                "l",
+                [
+                  "+",
+                  "op"
+                ],
+                "o",
+                [
+                  "=",
+                  "op"
+                ],
+                [
+                  "lo",
+                  "new"
+                ]
+              ],
+              "end": "seen 7 times"
+            },
+            {
+              "label": "rule 4",
+              "parts": [
+                "lo",
+                [
+                  "+",
+                  "op"
+                ],
+                "w",
+                [
+                  "=",
+                  "op"
+                ],
+                [
+                  "low",
+                  "new"
+                ]
+              ],
+              "end": "seen 7 times"
+            }
+          ]
+        }
+      ],
+      [
+        "p",
+        "Stop at the size you want: about 100,000 pieces for GPT-4 (cl100k_base), 200,000 for GPT-4o (o200k_base)."
+      ],
+      [
+        "p",
+        "The result: a list of pieces, plus rules in a fixed order."
+      ],
+      [
+        "h2",
+        "Phase 2: encoding"
+      ],
+      [
+        "p",
+        "A word that wasn't in the training text: “lowest”."
+      ],
+      [
+        "pieces",
+        {
+          "rows": [
+            {
+              "label": "start",
+              "parts": [
+                "l",
+                "o",
+                "w",
+                "e",
+                "s",
+                "t"
+              ]
+            },
+            {
+              "label": "rule 1",
+              "parts": [
+                "l",
+                "o",
+                "w",
+                [
+                  "es",
+                  "new"
+                ],
+                "t"
+              ]
+            },
+            {
+              "label": "rule 2",
+              "parts": [
+                "l",
+                "o",
+                "w",
+                [
+                  "est",
+                  "new"
+                ]
+              ]
+            },
+            {
+              "label": "rule 3",
+              "parts": [
+                [
+                  "lo",
+                  "new"
+                ],
+                "w",
+                [
+                  "est",
+                  "old"
+                ]
+              ]
+            },
+            {
+              "label": "rule 4",
+              "parts": [
+                [
+                  "low",
+                  "new"
+                ],
+                [
+                  "est",
+                  "old"
+                ]
+              ],
+              "end": "2 tokens"
+            }
+          ],
+          "key": [
+            [
+              "new",
+              "just joined"
+            ],
+            [
+              "old",
+              "joined earlier"
+            ]
+          ]
+        }
+      ],
+      [
+        "p",
+        "No more rules fit, so it stops. 2 tokens: “low” and “est”. Each is then swapped for its number."
+      ],
+      [
+        "h2",
+        "What real tokenizers add"
+      ],
+      [
+        "p",
+        "Real tokenizers add two things:"
+      ],
+      [
+        "ul",
+        [
+          "They start from bytes, so any language or emoji works.",
+          "Many first cut the text at spaces, numbers and punctuation, so joins don't glue words together."
+        ]
+      ],
+      [
+        "p",
+        "And with far more rules, GPT-4o turns “lowest” into a single token."
+      ]
+    ]
+  },
+  {
+    "title": "LLMs don't read words or letters. They read tokens.",
+    "slug": "tokens",
+    "date": "2026-12-18",
+    "tags": [
+      "Tokenizers",
+      "LLMs",
+      "NLP"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2133969115912307107",
+    "excerpt": "How a tokenizer turns your text into numbers, and why that matters for cost and limits.",
+    "blocks": [
+      [
+        "p",
+        "A tokenizer cuts your text into pieces from a fixed list. Each piece has a number, and the model only sees the numbers."
+      ],
+      [
+        "p",
+        "Common words are one piece. Rare text gets chopped up:"
+      ],
+      [
+        "pieces",
+        {
+          "rows": [
+            {
+              "label": "refund",
+              "parts": [
+                [
+                  "refund",
+                  "old",
+                  "148482"
+                ]
+              ],
+              "end": "1 token"
+            },
+            {
+              "label": "unbelievably",
+              "parts": [
+                [
+                  "un",
+                  "old",
+                  "373"
+                ],
+                [
+                  "bel",
+                  "old",
+                  "9880"
+                ],
+                [
+                  "ievably",
+                  "old",
+                  "153516"
+                ]
+              ],
+              "end": "3 tokens"
+            },
+            {
+              "label": "Order 7781-AX-20993",
+              "parts": [
+                [
+                  "Order",
+                  "new",
+                  "4861"
+                ],
+                [
+                  "␣",
+                  "new",
+                  "220"
+                ],
+                [
+                  "778",
+                  "new",
+                  "42916"
+                ],
+                [
+                  "1",
+                  "new",
+                  "16"
+                ],
+                [
+                  "-",
+                  "new",
+                  "12"
+                ],
+                [
+                  "AX",
+                  "new",
+                  "5202"
+                ],
+                [
+                  "-",
+                  "new",
+                  "12"
+                ],
+                [
+                  "209",
+                  "new",
+                  "23078"
+                ],
+                [
+                  "93",
+                  "new",
+                  "10573"
+                ]
+              ],
+              "end": "9 tokens"
+            }
+          ],
+          "stacked": true,
+          "note": "Pieces and numbers from GPT-4o's tokenizer."
+        }
+      ],
+      [
+        "h2",
+        "Where does the list come from?"
+      ],
+      [
+        "p",
+        "Start with single bytes. Find the pair that appears together most often in a huge pile of text, and join it. Repeat."
+      ],
+      [
+        "p",
+        "Do that about 200,000 times and you have the list GPT-4o uses. The method is called [byte pair encoding](../byte-pair-encoding/) (BPE)."
+      ],
+      [
+        "h2",
+        "Why it matters"
+      ],
+      [
+        "ul",
+        [
+          "You pay per token, and limits are in tokens.",
+          "“1 token is about 4 letters” only works for plain English, not for codes, JSON or many other languages.",
+          "It's part of why models miscount letters in a word: they never see the letters."
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "Your prompt fits. The answer got cut off.",
+    "slug": "your-prompt-fits",
+    "kind": "article",
+    "series": {
+      "name": "Building ContextAnvil",
+      "part": 1,
+      "of": 8,
+      "next": "a token is not four letters"
+    },
+    "cover": {
+      "columns": 21,
+      "keep": [
+        17,
+        40,
+        26,
+        24,
+        13
+      ],
+      "cut": [
+        15,
+        12
+      ],
+      "top": [
+        "147 tokens in the prompt",
+        "room for 120"
+      ],
+      "bottom": "The last 27 held the answer and the question."
+    },
+    "date": "2026-12-17",
+    "tags": [
+      "ContextAnvil",
+      "LLMs",
+      "Context"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2133584049457492065",
+    "excerpt": "Building a context assembler from scratch, part 1 of 8: why the simple ways break.",
+    "blocks": [
+      [
+        "p",
+        "Imagine packing a suitcase by throwing things in until it's full, then closing the lid. It closes fine. At the hotel you find four jackets and no passport."
+      ],
+      [
+        "p",
+        "Many apps built on language models pack their prompts like that. The prompt fits. The one thing the model needed is missing, and nothing tells you."
+      ],
+      [
+        "p",
+        "This is part 1 of a series on ContextAnvil, a Python library I'm building to pack prompts properly. This part is only the problem. The fixes start in part 2."
+      ],
+      [
+        "h2",
+        "The setup"
+      ],
+      [
+        "p",
+        "A customer of an online shop writes: “My parcel is lost. Can I get my money back?”"
+      ],
+      [
+        "p",
+        "The app sends the model its instructions, four help documents and the question, up to a fixed limit. Text is measured in tokens, the small pieces of text a model reads and you pay for."
+      ],
+      [
+        "p",
+        "In my example everything together is 147 tokens and the limit is 120. Real prompts are far bigger, but they fail in the same way. The refund document contains the answer: “Lost parcels are refunded in full after 7 days without a tracking update.”"
+      ],
+      [
+        "p",
+        "Here are three simple ways to make it fit."
+      ],
+      [
+        "h2",
+        "Problem 1: cutting off the end"
+      ],
+      [
+        "p",
+        "Keep the first 120 tokens and drop the rest."
+      ],
+      [
+        "fit",
+        {
+          "label": "the whole prompt: 147 tokens",
+          "limit": "limit: 120 tokens",
+          "keep": [
+            [
+              "system",
+              17
+            ],
+            [
+              "shipping",
+              40
+            ],
+            [
+              "warranty",
+              26
+            ],
+            [
+              "gift cards",
+              24
+            ],
+            [
+              "refunds",
+              13
+            ]
+          ],
+          "cut": [
+            [
+              "lost parcels",
+              15
+            ],
+            [
+              "question",
+              12
+            ]
+          ],
+          "strong": "Everything past the line is gone.",
+          "note": "That is the rule about lost parcels, and the customer's question."
+        }
+      ],
+      [
+        "p",
+        "The prompt now ends with: “Refunds. You can return an item within 30 days.” The next sentence was the answer. After that came the customer's question, and that is gone too."
+      ],
+      [
+        "p",
+        "There is no error. The model gets a clean-looking prompt with no question in it."
+      ],
+      [
+        "h2",
+        "Problem 2: guessing the size"
+      ],
+      [
+        "p",
+        "A popular shortcut says one token is about four letters, so you can divide instead of counting."
+      ],
+      [
+        "p",
+        "For plain English it was close: 30 guessed, 28 real. For a line of order numbers it guessed 16, and the real count was 37. That is more than double."
+      ],
+      [
+        "bars",
+        {
+          "a": "guess (letters ÷ 4)",
+          "b": "real tokens",
+          "rows": [
+            [
+              "English text",
+              30,
+              28,
+              "-7%"
+            ],
+            [
+              "tool description",
+              65,
+              78,
+              "+19%"
+            ],
+            [
+              "order numbers",
+              16,
+              37,
+              "+124%"
+            ],
+            [
+              "Hindi question",
+              15,
+              18,
+              "+18%"
+            ]
+          ],
+          "strong": "The guess is fine for English, and too low for the other three."
+        }
+      ],
+      [
+        "p",
+        "Support chats are full of order numbers, and tools are described in JSON. So the guess is worst on exactly the text these apps send. You think you're under the limit, and you aren't."
+      ],
+      [
+        "h2",
+        "Problem 3: first come, first served"
+      ],
+      [
+        "p",
+        "So count properly, protect the question, and add whole documents in order until the space is full."
+      ],
+      [
+        "p",
+        "That leaves 91 tokens for documents. Shipping goes in, then warranty, then gift cards. One token is left. The refund document needs 28, so it's dropped."
+      ],
+      [
+        "fit",
+        {
+          "label": "room for documents: 91 tokens",
+          "limit": "full",
+          "keep": [
+            [
+              "shipping · 40",
+              40
+            ],
+            [
+              "warranty · 26",
+              26
+            ],
+            [
+              "gift cards · 24",
+              24
+            ]
+          ],
+          "cut": [
+            [
+              "refunds · 28, no room",
+              28
+            ]
+          ],
+          "strong": "Nobody asked about the warranty or gift cards.",
+          "note": "They were simply first in line."
+        }
+      ],
+      [
+        "p",
+        "This is the most annoying failure, because there was room. Shipping and refunds together are 68 tokens. Nobody asked about gift cards. They were simply first in line."
+      ],
+      [
+        "h2",
+        "They share one cause"
+      ],
+      [
+        "p",
+        "All three treat a prompt as a pile of text with a maximum size. None of them asks which piece matters for this question."
+      ],
+      [
+        "p",
+        "Fixing that takes a few separate steps: count exactly, score every piece against the question, choose the best set that fits, and check the result before sending it. Each step turned out to be harder than it sounds, and each gets its own part."
+      ],
+      [
+        "h2",
+        "What I'm not claiming"
+      ],
+      [
+        "p",
+        "This is a tiny example, built to show the failures clearly. The token counts are real, made with the tokenizer used by GPT-4o. I haven't measured yet how much better a model answers with well-packed prompts. That's part 8, and I'll publish the result whichever way it goes."
+      ],
+      [
+        "h2",
+        "Next"
+      ],
+      [
+        "p",
+        "[Part 2: a token is not four letters.](../a-token-is-not-four-letters/) How counting really works, and the tokens you pay for but never see."
+      ],
+      [
+        "p",
+        "The repo is [on GitHub](https://github.com/binaryCoder-101/contextanvil) (still building!), and you can try the early demo in the [ContextAnvil playground](../../projects/contextanvil/#playground)."
+      ]
+    ]
+  },
+  {
     "title": "TF-IDF: Why Rare Words Matter in Search",
     "slug": "tf-idf",
     "date": "2026-06-19",

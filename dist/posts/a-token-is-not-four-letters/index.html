@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A token is not four letters. · Misaq</title>
+<meta name="description" content="Building a context assembler from scratch, part 2 of 8: counting.">
+<link rel="canonical" href="https://misaque.dev/posts/a-token-is-not-four-letters/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/a-token-is-not-four-letters/"><meta property="og:title" content="A token is not four letters. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 2 of 8: counting.">
+<meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=a1834d067e">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:77,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;trailhead&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;lake&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>02 / 02</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head reveal">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-gold">Article 02 · <time datetime="2026-12-19">Dec 19, 2026</time> · 6 min read</p>
+   <h1 id="post-title">A token is not four letters.</h1>
+   <p class="lede">Building a context assembler from scratch, part 2 of 8: counting.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">ContextAnvil</li><li class="chip">LLMs</li><li class="chip">Tokenizers</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#what-a-token-is">What a token is</a></li><li><a href="#every-model-has-its-own-list">Every model has its own list</a></li><li><a href="#the-tokens-nobody-typed">The tokens nobody typed</a></li><li><a href="#count-once-then-count-again">Count once, then count again</a></li><li><a href="#when-there-is-no-list">When there is no list</a></li><li><a href="#still-open">Still open</a></li><li><a href="#next">Next</a></li></ol></nav>
+   <div class="post-body">
+    <p>When you post a parcel, you pay by weight. But the post office uses its own scale, and it weighs the box and the tape too. Weigh only what's inside on your kitchen scale and you'll be wrong at the counter, sometimes by a lot.</p>
+    <p>Prompts work the same way. The provider counts tokens with its own tokenizer, and it counts wrapping you never typed.</p>
+    <p>In <a href="../your-prompt-fits/">part 1</a>, the shortcut “one token is about four letters” guessed 16 tokens for a line of order numbers. The real count was 37. This part is about why, and how ContextAnvil counts instead.</p>
+    <h2 id="what-a-token-is">What a token is</h2>
+    <p>A model doesn't read letters or words. Before it sees anything, a tokenizer cuts the text into pieces from a fixed list, its vocabulary. Each piece is a token.</p>
+    <p>The list is built from a huge amount of text by repeatedly joining the pieces that most often appear together. So common words become one piece, and anything rare is spelled out from smaller ones.</p>
+    <p>With GPT-4o's tokenizer, “refund” is one token. “unbelievably” is three: un, bel, ievably. “Order 7781-AX-20993” is nine. The digits are split into 778, 1, 209 and 93, and each dash is a token of its own.</p>
+    <figure class="fig pieces stacked"><div class="pc-row" role="img" aria-label="refund: refund, 1 token"><span class="pc-name">refund</span><span class="pc-parts"><span class="pc"><span class="old">refund</span></span></span><span class="pc-end">1 token</span></div><div class="pc-row" role="img" aria-label="unbelievably: un bel ievably, 3 tokens"><span class="pc-name">unbelievably</span><span class="pc-parts"><span class="pc"><span class="old">un</span></span><span class="pc"><span class="old">bel</span></span><span class="pc"><span class="old">ievably</span></span></span><span class="pc-end">3 tokens</span></div><div class="pc-row" role="img" aria-label="Order 7781-AX-20993: Order ␣ 778 1 - AX - 209 93, 9 tokens"><span class="pc-name">Order 7781-AX-20993</span><span class="pc-parts"><span class="pc"><span class="new">Order</span></span><span class="pc"><span class="new">␣</span></span><span class="pc"><span class="new">778</span></span><span class="pc"><span class="new">1</span></span><span class="pc"><span class="new">-</span></span><span class="pc"><span class="new">AX</span></span><span class="pc"><span class="new">-</span></span><span class="pc"><span class="new">209</span></span><span class="pc"><span class="new">93</span></span></span><span class="pc-end">9 tokens</span></div><figcaption><b>Common words are one piece. Codes and rare words are spelled from small pieces.</b> </figcaption></figure>
+    <p>Even capitals and spaces matter. “refund”, “Refund” and “ refund” with a space in front are three different tokens.</p>
+    <p>That's why the four-letter rule fails. It's an average over ordinary English, and codes, numbers and JSON are not ordinary English.</p>
+    <h2 id="every-model-has-its-own-list">Every model has its own list</h2>
+    <p>I counted the same three sentences with GPT-4's tokenizer and with GPT-4o's. English: 15 and 15. Python: 22 and 22. Hindi: 56 and 19.</p>
+    <figure class="fig bars"><p class="fig-label key"><span class="a">gpt-4</span><span class="b">gpt-4o</span></p><div class="bars-row" role="img" aria-label="English sentence: gpt-4 15, gpt-4o 15"><span class="bars-name">English sentence</span><span class="bars-pair"><span class="bar a" style="--w:0.268"><i></i><b>15</b></span><span class="bar b" style="--w:0.268"><i></i><b>15</b></span></span></div><div class="bars-row" role="img" aria-label="Hindi sentence: gpt-4 56, gpt-4o 19"><span class="bars-name">Hindi sentence</span><span class="bars-pair"><span class="bar a" style="--w:1.000"><i></i><b>56</b></span><span class="bar b" style="--w:0.339"><i></i><b>19</b></span></span></div><div class="bars-row" role="img" aria-label="Python sentence: gpt-4 22, gpt-4o 22"><span class="bars-name">Python sentence</span><span class="bars-pair"><span class="bar a" style="--w:0.393"><i></i><b>22</b></span><span class="bar b" style="--w:0.393"><i></i><b>22</b></span></span></div><figcaption><b>The same Hindi sentence costs about three times as much with the older tokenizer.</b> </figcaption></figure>
+    <p>The newer list is about twice as long, roughly 200,000 pieces instead of 100,000. For English and code it changed nothing here. For Hindi it cut the cost by two thirds.</p>
+    <p>So a count is only right for one model. ContextAnvil picks the list from the model name, and the order of that lookup matters: “gpt-4o” also starts with “gpt-4”. The table checks “gpt-4o” first, and a test holds it there. The other way round, every GPT-4o prompt would be counted with the old list. Nothing would break, but for Hindi text the count would be three times too high, and two thirds of the space would go unused.</p>
+    <h2 id="the-tokens-nobody-typed">The tokens nobody typed</h2>
+    <p>A chat isn't sent as plain text. Every message is wrapped in markers that say who is speaking and where the message ends. Those markers are tokens, and you pay for them.</p>
+    <p>OpenAI publishes the formula for its chat models: 3 tokens per message, plus the role name, plus 3 at the end to start the reply. ContextAnvil uses it for every message it counts.</p>
+    <p>In a six-message support chat, the text people typed is 24 tokens. The wrapping is 27. “Hi” costs 5 tokens, not 1. More than half of this prompt is format nobody typed.</p>
+    <figure class="fig chat"><p class="fig-label key"><span class="b">typed text: 24</span><span class="a">hidden format: 27</span></p><div class="chat-row" role="img" aria-label="system: 6 typed, 4 hidden"><span class="bars-name">system</span><span class="cells"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i><b>10</b></span></div><div class="chat-row" role="img" aria-label="user: 1 typed, 4 hidden"><span class="bars-name">user</span><span class="cells"><i class="t"></i><i></i><i></i><i></i><i></i><b>5</b></span></div><div class="chat-row" role="img" aria-label="assistant: 7 typed, 4 hidden"><span class="bars-name">assistant</span><span class="cells"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i><b>11</b></span></div><div class="chat-row" role="img" aria-label="user: 5 typed, 4 hidden"><span class="bars-name">user</span><span class="cells"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i><b>9</b></span></div><div class="chat-row" role="img" aria-label="assistant: 4 typed, 4 hidden"><span class="bars-name">assistant</span><span class="cells"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i><b>8</b></span></div><div class="chat-row" role="img" aria-label="user: 1 typed, 4 hidden"><span class="bars-name">user</span><span class="cells"><i class="t"></i><i></i><i></i><i></i><i></i><b>5</b></span></div><div class="chat-row" role="img" aria-label="reply start: 0 typed, 3 hidden"><span class="bars-name">reply start</span><span class="cells"><i></i><i></i><i></i><b>3</b></span></div><figcaption><b>In this short chat, more than half the tokens are format nobody typed.</b> </figcaption></figure>
+    <p>The share is that high because the messages are short. A long document in one message gets the same handful of extra tokens, which barely matters. A long history of short messages is where it adds up.</p>
+    <p>Tools are worse. A tool described as “Refund an order.” (4 tokens) is counted as 49, because the model gets the whole definition: the name, every parameter, its type, which ones are required. Providers don't publish exactly how they write tools out for the model, so ContextAnvil counts a tool as compact JSON plus 8 tokens. That's meant to land on the high side.</p>
+    <h2 id="count-once-then-count-again">Count once, then count again</h2>
+    <p>ContextAnvil counts every piece the way it will actually be sent, wrapping included, and remembers each result, so a document that shows up again isn't counted again.</p>
+    <p>After the prompt is built, it counts the finished prompt again from scratch. If the total is over the limit, it drops the piece worth least per token and counts again, until it fits.</p>
+    <p>To see that step work, I broke the counter on purpose. A fake tokenizer claims each document costs 1 token when counted alone, but counts the finished prompt honestly. Two documents, a limit of 60 tokens:</p>
+    <ul><li>With an honest counter, the library shortens one document, drops the other, and ends at 53 tokens.</li><li>With the lying counter, the plan says both documents fit whole. The finished prompt is 139 tokens. The recount drops one document: 76, still over. It drops the other: 9 tokens, just the question.</li></ul>
+    <p>The limit held. The prompt got much worse. The recount is a seatbelt: it stops the crash, it doesn't steer. A good prompt needs the count to be right in the first place. This scenario is also a unit test in the repo.</p>
+    <h2 id="when-there-is-no-list">When there is no list</h2>
+    <p>OpenAI publishes its tokenizers, so for GPT models the count is exact. Anthropic doesn't ship a tokenizer you can run yourself for current Claude models; it counts tokens through its API. ContextAnvil doesn't call an API just to count, so for Claude and for any model it doesn't know, it estimates: characters divided by 3.5, plus 10%. The count is marked as not exact, and the report carries a warning.</p>
+    <p>I can't check Claude's real counts without calling its API, so I compared the estimate with GPT-4o's real counts as a stand-in. For English and Python it came out high, which is the safe side: 23 against 15, and 25 against 22. For Hindi it was 18 against 19. For the order numbers, 21 against 37. Too low.</p>
+    <figure class="fig bars"><p class="fig-label key"><span class="a">estimate</span><span class="b">real (gpt-4o)</span></p><div class="bars-row" role="img" aria-label="English: estimate 23, real (gpt-4o) 15, safe"><span class="bars-name">English</span><span class="bars-pair"><span class="bar a" style="--w:0.622"><i></i><b>23</b></span><span class="bar b" style="--w:0.405"><i></i><b>15</b></span></span><span class="bars-diff">safe</span></div><div class="bars-row" role="img" aria-label="Python: estimate 25, real (gpt-4o) 22, safe"><span class="bars-name">Python</span><span class="bars-pair"><span class="bar a" style="--w:0.676"><i></i><b>25</b></span><span class="bar b" style="--w:0.595"><i></i><b>22</b></span></span><span class="bars-diff">safe</span></div><div class="bars-row" role="img" aria-label="Hindi: estimate 18, real (gpt-4o) 19, too low"><span class="bars-name">Hindi</span><span class="bars-pair"><span class="bar a" style="--w:0.486"><i></i><b>18</b></span><span class="bar b" style="--w:0.514"><i></i><b>19</b></span></span><span class="bars-diff over">too low</span></div><div class="bars-row" role="img" aria-label="order numbers: estimate 21, real (gpt-4o) 37, too low"><span class="bars-name">order numbers</span><span class="bars-pair"><span class="bar a" style="--w:0.568"><i></i><b>21</b></span><span class="bar b" style="--w:1.000"><i></i><b>37</b></span></span><span class="bars-diff over">too low</span></div><figcaption><b>Estimating on the high side works for normal text, not for everything.</b> </figcaption></figure>
+    <p>The recount can't save this case. It uses the same estimate, so it checks the guess against itself. For Claude models today, “never over the limit” means never over the limit as far as the estimate can tell.</p>
+    <h2 id="still-open">Still open</h2>
+    <p>The message formula is OpenAI's published one. I haven't checked it against what the API actually bills, because that takes paid calls. The tool count is a deliberate guess on the high side, also unchecked.</p>
+    <p>For Claude and unknown models, the estimate can be too low, and nothing catches it yet. Two possible fixes: use the provider's counting API when there is one, or keep a safety margin when a count is only an estimate. I haven't built either.</p>
+    <h2 id="next">Next</h2>
+    <p>Part 3: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing.</p>
+    <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">on GitHub</a> (still building!), and you can try the early demo in the <a href="../../projects/contextanvil/#playground">ContextAnvil playground</a>.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This article was first published on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2134173093421879459" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="next" href="../byte-pair-encoding/"><span class="mono">Older · Note 05 →</span><span class="t">How does a tokenizer know where to cut your text?</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=bb08222397"></script>
+<script src="../../scenery.js?v=bbb76c5d29"></script>
+</body>
+</html>

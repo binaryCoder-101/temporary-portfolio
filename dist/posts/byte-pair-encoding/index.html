@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does a tokenizer know where to cut your text? · Misaq</title>
+<meta name="description" content="Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.">
+<link rel="canonical" href="https://misaque.dev/posts/byte-pair-encoding/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/byte-pair-encoding/"><meta property="og:title" content="How does a tokenizer know where to cut your text? · Misaq"><meta property="og:description" content="Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.">
+<meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=a1834d067e">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:76,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;bridge&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;pines&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="714" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Note · <b>05 / 05</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head reveal">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-rose">Note 05 · <time datetime="2026-12-18">Dec 18, 2026</time> · 1 min read</p>
+   <h1 id="post-title">How does a tokenizer know where to cut your text?</h1>
+   <p class="lede">Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">Tokenizers</li><li class="chip">BPE</li><li class="chip">LLMs</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#phase-1-training">Phase 1: training</a></li><li><a href="#phase-2-encoding">Phase 2: encoding</a></li><li><a href="#what-real-tokenizers-add">What real tokenizers add</a></li></ol></nav>
+   <div class="post-body">
+    <p>Many LLMs use byte pair encoding (BPE). It has two separate phases:</p>
+    <ol><li>Training, done once: learn from a lot of text which pieces to join.</li><li>Encoding, done on every prompt: cut your text using those rules.</li></ol>
+    <h2 id="phase-1-training">Phase 1: training</h2>
+    <p>A tiny text: low ×5, lower ×2, newest ×6, widest ×3.</p>
+    <p>Cut everything into letters and count each pair of neighbours:</p>
+    <pre><code>e+s: 9  (6 in newest, 3 in widest)
+s+t: 9
+w+e: 8
+l+o: 7</code></pre>
+    <p>Join a top pair: e+s = es. That's rule 1. Count again, join again:</p>
+    <figure class="fig pieces"><div class="pc-row" role="img" aria-label="rule 1: e + s = es, seen 9 times"><span class="pc-name">rule 1</span><span class="pc-parts"><span class="pc"><span class="">e</span></span><span class="op">+</span><span class="pc"><span class="">s</span></span><span class="op">=</span><span class="pc"><span class="new">es</span></span></span><span class="pc-end">seen 9 times</span></div><div class="pc-row" role="img" aria-label="rule 2: es + t = est, seen 9 times"><span class="pc-name">rule 2</span><span class="pc-parts"><span class="pc"><span class="">es</span></span><span class="op">+</span><span class="pc"><span class="">t</span></span><span class="op">=</span><span class="pc"><span class="new">est</span></span></span><span class="pc-end">seen 9 times</span></div><div class="pc-row" role="img" aria-label="rule 3: l + o = lo, seen 7 times"><span class="pc-name">rule 3</span><span class="pc-parts"><span class="pc"><span class="">l</span></span><span class="op">+</span><span class="pc"><span class="">o</span></span><span class="op">=</span><span class="pc"><span class="new">lo</span></span></span><span class="pc-end">seen 7 times</span></div><div class="pc-row" role="img" aria-label="rule 4: lo + w = low, seen 7 times"><span class="pc-name">rule 4</span><span class="pc-parts"><span class="pc"><span class="">lo</span></span><span class="op">+</span><span class="pc"><span class="">w</span></span><span class="op">=</span><span class="pc"><span class="new">low</span></span></span><span class="pc-end">seen 7 times</span></div></figure>
+    <p>Stop at the size you want: about 100,000 pieces for GPT-4 (cl100k_base), 200,000 for GPT-4o (o200k_base).</p>
+    <p>The result: a list of pieces, plus rules in a fixed order.</p>
+    <h2 id="phase-2-encoding">Phase 2: encoding</h2>
+    <p>A word that wasn't in the training text: “lowest”.</p>
+    <figure class="fig pieces"><div class="pc-row" role="img" aria-label="start: l o w e s t"><span class="pc-name">start</span><span class="pc-parts"><span class="pc"><span class="">l</span></span><span class="pc"><span class="">o</span></span><span class="pc"><span class="">w</span></span><span class="pc"><span class="">e</span></span><span class="pc"><span class="">s</span></span><span class="pc"><span class="">t</span></span></span></div><div class="pc-row" role="img" aria-label="rule 1: l o w es t"><span class="pc-name">rule 1</span><span class="pc-parts"><span class="pc"><span class="">l</span></span><span class="pc"><span class="">o</span></span><span class="pc"><span class="">w</span></span><span class="pc"><span class="new">es</span></span><span class="pc"><span class="">t</span></span></span></div><div class="pc-row" role="img" aria-label="rule 2: l o w est"><span class="pc-name">rule 2</span><span class="pc-parts"><span class="pc"><span class="">l</span></span><span class="pc"><span class="">o</span></span><span class="pc"><span class="">w</span></span><span class="pc"><span class="new">est</span></span></span></div><div class="pc-row" role="img" aria-label="rule 3: lo w est"><span class="pc-name">rule 3</span><span class="pc-parts"><span class="pc"><span class="new">lo</span></span><span class="pc"><span class="">w</span></span><span class="pc"><span class="old">est</span></span></span></div><div class="pc-row" role="img" aria-label="rule 4: low est, 2 tokens"><span class="pc-name">rule 4</span><span class="pc-parts"><span class="pc"><span class="new">low</span></span><span class="pc"><span class="old">est</span></span></span><span class="pc-end">2 tokens</span></div><p class="fig-label key"><span class="new">just joined</span><span class="old">joined earlier</span></p></figure>
+    <p>No more rules fit, so it stops. 2 tokens: “low” and “est”. Each is then swapped for its number.</p>
+    <h2 id="what-real-tokenizers-add">What real tokenizers add</h2>
+    <p>Real tokenizers add two things:</p>
+    <ul><li>They start from bytes, so any language or emoji works.</li><li>Many first cut the text at spaces, numbers and punctuation, so joins don't glue words together.</li></ul>
+    <p>And with far more rules, GPT-4o turns “lowest” into a single token.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This note started as a post on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2133976951488643430" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="prev" href="../a-token-is-not-four-letters/"><span class="mono">← Newer · Article 02</span><span class="t">A token is not four letters.</span></a><a class="next" href="../tokens/"><span class="mono">Older · Note 04 →</span><span class="t">LLMs don't read words or letters. They read tokens.</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=bb08222397"></script>
+<script src="../../scenery.js?v=bbb76c5d29"></script>
+</body>
+</html>

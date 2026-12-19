@@ -1,0 +1,40 @@
+/* Article cards: shared by the home page and the writing page. scripts/build-pages.cjs puts this inside both, so it costs no extra request */
+.arts{list-style:none;margin:0 0 56px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.arts li{display:grid}.arts li:first-child,.arts li:last-child:nth-child(even){grid-column:1/-1}
+.art{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .25s,transform .25s}
+.art:hover{border-color:color-mix(in srgb,var(--muted) 70%,var(--line));transform:translateY(-3px)}
+.art-text{display:flex;flex-direction:column;align-items:flex-start;padding:30px 32px 28px}
+.art-meta{font:12px/1.5 var(--mono);color:var(--muted)}.art-meta b{font-weight:500;color:var(--c-gold)}
+.art .ttl{font:400 46px/1.02 var(--serif);letter-spacing:-.01em;margin:16px 0 0;text-wrap:balance}
+.art .ex{font-size:16px;line-height:1.6;color:var(--muted);margin:14px 0 26px;max-width:34em}
+.art-series{display:flex;align-items:flex-end;gap:18px;width:100%;margin-top:auto;padding-top:20px;border-top:1px dashed var(--line);font-size:13px;line-height:1.5;color:var(--muted)}
+.art-series b{display:block;font-weight:500;color:var(--text)}
+.art-series svg{flex:none;width:148px;height:46px;overflow:visible}
+.art-series path{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 4;opacity:.8}
+.art-series circle{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}.art-series .done{fill:var(--c-gold);stroke:var(--c-gold)}
+.art-series .pole{stroke-dasharray:none;opacity:1}.art-series .flag{fill:var(--flag);stroke:none;opacity:1}
+.art-go{margin-top:22px;font-size:15px;font-weight:500}.art-go i{display:inline-block;font-style:normal;margin-left:6px;transition:transform .25s}.art:hover .art-go i{transform:translateX(5px)}
+/* The artwork: the article's own example, one block for each token. Red is past the limit, violet is the format nobody typed */
+.art-cover{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:30px 32px 28px;border-left:1px solid var(--line);background:color-mix(in srgb,var(--bg) 62%,var(--surface));font:12px/1.5 var(--mono);color:var(--muted)}
+.art-cap{display:flex;justify-content:space-between;gap:16px}.art-cap.lost{color:var(--text)}
+.art-cover svg{display:block;width:100%;height:auto;overflow:visible}
+.art-cover rect{fill:var(--text)}
+.art-cover .cut rect{fill:color-mix(in srgb,var(--flag) 24%,transparent);stroke:var(--flag);stroke-width:1.2}
+.art-cover .cut{transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .5s}.art:hover .cut{transform:translateY(9px);opacity:.5}
+.art-cover .edge{fill:none;stroke:var(--flag);stroke-width:2;stroke-dasharray:5 4}
+.art-cover .hid{fill:color-mix(in srgb,var(--c-violet) 20%,transparent);stroke:var(--c-violet);stroke-width:1.2;transition:fill .4s}.art:hover .hid{fill:color-mix(in srgb,var(--c-violet) 62%,transparent)}
+/* Earlier articles: a slim card with the artwork as a thumbnail */
+.art.slim{grid-template-columns:210px minmax(0,1fr)}
+.slim .art-cover{order:-1;justify-content:center;padding:20px;border-left:0;border-right:1px solid var(--line)}.slim .art-cap{display:none}
+.slim .cut rect{stroke:none;fill:color-mix(in srgb,var(--flag) 78%,transparent)}.slim .hid{stroke:none;fill:color-mix(in srgb,var(--c-violet) 62%,transparent)}.slim .edge{display:none}
+.slim .art-text{justify-content:center;padding:20px 26px}
+.slim .ttl{font-size:29px;line-height:1.08;margin-top:8px}.slim .ex{font-size:14px;line-height:1.5;margin:7px 0 0}
+@media (max-width:860px){
+ .arts{grid-template-columns:minmax(0,1fr)}
+ .art{grid-template-columns:minmax(0,1fr)}.art-cover{order:-1;border-left:0;border-bottom:1px solid var(--line)}
+ .art .ttl{font-size:36px}
+ .art-series{align-items:center;gap:14px}.art-series svg{width:104px;height:33px}
+ .art-text,.art-cover{padding:22px 20px}.art-cover{gap:16px}.art-cap{flex-wrap:wrap;gap:0 16px}
+ .slim .art-cover{border-bottom:0}.slim .ttl{font-size:27px}
+}
+@media (max-width:560px){.art.slim{grid-template-columns:104px minmax(0,1fr)}.slim .art-cover{padding:14px}.slim .art-text{padding:16px}.slim .ttl{font-size:24px}.slim .ex{display:none}}

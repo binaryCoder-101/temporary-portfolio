@@ -71,7 +71,7 @@ const follow=HOME.match(/<nav class="foot-col" aria-labelledby="foot-follow">[\s
 
 // The picture X, WhatsApp, LinkedIn and others show with a link: the project's own, or the night ridge
 const SHARE_ALT=HOME.match(/og:image:alt" content="([^"]*)"/)[1];
-function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],scene,share='home',shareAlt=SHARE_ALT}){
+function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],css='',scene,share='home',shareAlt=SHARE_ALT}){
  const cur=s=>sec===s?' aria-current="page"':'';
  return `<!doctype html>
 <html lang="en">
@@ -90,7 +90,7 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scr
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="${root}rss.xml">
-<link rel="stylesheet" href="${root}site.css?v=${VER['site.css']}">${scene?`\n<link rel="stylesheet" href="${root}scenery.css?v=${VER['scenery.css']}">`:''}
+<link rel="stylesheet" href="${root}site.css?v=${VER['site.css']}">${scene?`\n<link rel="stylesheet" href="${root}scenery.css?v=${VER['scenery.css']}">`:''}${css?`\n<style>\n${css}</style>`:''}
 </head>
 <body>
 ${scene?`<div id="backdrop" aria-hidden="true" data-scene="${esc(JSON.stringify(scene))}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>\n`:''}<header class="top-bar" id="top-bar"><div class="wrap top">
@@ -660,10 +660,14 @@ const SCENES={
  'number-guessing-game-javascript':oneLandmark('gondola',57),
  'mini-shell':oneLandmark('lake:flip',58),
  'python-bookbot':oneLandmark('pines:flip',59),
- writing:{strength:.7,light:.45,seed:65,camps:[{at:'.posts',leg:.6,show:['crag']},{at:'.site-foot',leg:1,show:['trailhead']}]},
+ writing:{strength:.7,light:.45,seed:65,camps:[{at:'#notes',leg:.6,show:['crag']},{at:'.site-foot',leg:1,show:['trailhead']}]},
  'tf-idf':note('crag:flip','pines',71),
  'agent-loop':note('pines:flip','crag',72),
- 'inverted-index':note('lake','pines',73)
+ 'inverted-index':note('lake','pines',73),
+ 'your-prompt-fits':note('gondola','lake:flip',74),
+ 'a-token-is-not-four-letters':note('trailhead','lake',77),
+ tokens:note('towers','crag',75),
+ 'byte-pair-encoding':note('bridge','pines',76)
 };
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 // Every image link carries a fingerprint of the file, so browsers can keep images for a month and still get a new one at once
@@ -679,18 +683,51 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
-const noteNo=i=>String(POSTS.length-i).padStart(2,'0'),NOTES=String(POSTS.length).padStart(2,'0');
+// Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
+const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
+const two=n=>String(n).padStart(2,'0'),kindOf=p=>isArticle(p)?'Article':'Note',sameKind=p=>isArticle(p)?ARTICLES:NOTES;
+const noOf=p=>two(sameKind(p).length-sameKind(p).indexOf(p)),nameOf=p=>`${kindOf(p)} ${noOf(p)}`;
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-const readTime=p=>Math.max(1,Math.ceil(p.blocks.map(([,v])=>Array.isArray(v)?v.join(' '):v).join(' ').split(/\s+/).length/200));
+const readTime=p=>Math.max(1,Math.ceil(p.blocks.filter(([,v])=>typeof v==='string'||Array.isArray(v)).map(([,v])=>Array.isArray(v)?v.join(' '):v).join(' ').split(/\s+/).length/200));
 const anchor=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Text with links written as [words](address)
+const prose=t=>esc(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,w,u)=>`<a href="${u}"${/^https?:/.test(u)?' target="_blank" rel="noopener"':''}>${w}</a>`);
+// Diagrams, drawn in HTML so they follow the theme and reflow on phones
+const caption=v=>v.strong||v.note?`<figcaption>${v.strong?`<b>${esc(v.strong)}</b> `:''}${esc(v.note||'')}</figcaption>`:'';
+// fit: a row of parts sized by their tokens, with the limit drawn between what stays and what is cut
+function fitFig(v){
+ const seg=(cls)=>([t,n])=>`<span class="seg${cls}${n<16?' sm':''}" style="--n:${n}">${esc(t)}</span>`,names=a=>a.map(([t])=>t).join(', ');
+ return `<figure class="fig fit"><p class="fig-label">${esc(v.label)}</p><div class="fit-bar" role="img" aria-label="${esc(`Kept: ${names(v.keep)}. Cut: ${names(v.cut)}.`)}">${v.keep.map(seg('')).join('')}<span class="lim"><b>${esc(v.limit)}</b></span>${v.cut.map(seg(' cut')).join('')}</div>${caption(v)}</figure>`;
+}
+// bars: two counts for each row, and, when there is something to say, the difference or a verdict
+function barsFig(v){
+ const max=Math.max(...v.rows.flatMap(r=>[r[1],r[2]])),bar=(cls,n)=>`<span class="bar ${cls}" style="--w:${(n/max).toFixed(3)}"><i></i><b>${n}</b></span>`;
+ return `<figure class="fig bars"><p class="fig-label key"><span class="a">${esc(v.a)}</span><span class="b">${esc(v.b)}</span></p>${v.rows.map(([t,a,b,d])=>`<div class="bars-row" role="img" aria-label="${esc(`${t}: ${v.a} ${a}, ${v.b} ${b}${d?`, ${d}`:''}`)}"><span class="bars-name">${esc(t)}</span><span class="bars-pair">${bar('a',a)}${bar('b',b)}</span>${d?`<span class="bars-diff${/^\+|too low/.test(d)?' over':''}">${esc(d.replace('-','−'))}</span>`:''}</div>`).join('')}${caption(v)}</figure>`;
+}
+// chat: one row for each message, one block for each token: what was typed, then the format around it
+function chatFig(v){
+ return `<figure class="fig chat"><p class="fig-label key"><span class="b">${esc(v.a)}</span><span class="a">${esc(v.b)}</span></p>${v.rows.map(([t,a,b])=>`<div class="chat-row" role="img" aria-label="${esc(`${t}: ${a} typed, ${b} hidden`)}"><span class="bars-name">${esc(t)}</span><span class="cells">${'<i class="t"></i>'.repeat(a)}${'<i></i>'.repeat(b)}<b>${a+b}</b></span></div>`).join('')}${caption(v)}</figure>`;
+}
+// pieces: rows of text cut into pieces. A part is "text" or [text, new|old|op, number]
+function piecesFig(v){
+ const part=p=>{const [t,k='',n]=Array.isArray(p)?p:[p];return k==='op'?`<span class="op">${esc(t)}</span>`:`<span class="pc"><span class="${k}">${esc(t)}</span>${n?`<small>${n}</small>`:''}</span>`};
+ const say=r=>`${r.label}: ${r.parts.map(p=>Array.isArray(p)?p[0]+(p[2]?` (${p[2]})`:''):p).join(' ')}${r.end?`, ${r.end}`:''}`;
+ return `<figure class="fig pieces${v.stacked?' stacked':''}">${v.rows.map(r=>`<div class="pc-row" role="img" aria-label="${esc(say(r))}"><span class="pc-name">${esc(r.label)}</span><span class="pc-parts">${r.parts.map(part).join('')}</span>${r.end?`<span class="pc-end">${esc(r.end)}</span>`:''}</div>`).join('')}${v.key?`<p class="fig-label key">${v.key.map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join('')}</p>`:''}${caption(v)}</figure>`;
+}
 function block([type,v]){
+ if(type==='fit')return fitFig(v);
+ if(type==='bars')return barsFig(v);
+ if(type==='chat')return chatFig(v);
+ if(type==='pieces')return piecesFig(v);
+ if(type==='ul')return `<ul>${v.map(t=>`<li>${prose(t)}</li>`).join('')}</ul>`;
  if(type==='h2')return `<h2 id="${anchor(v)}">${esc(v)}</h2>`;
  if(type==='code')return `<pre><code>${esc(v)}</code></pre>`;
  if(type==='quote')return `<blockquote><p>${esc(v)}</p></blockquote>`;
  if(type==='ol')return `<ol>${v.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
- return `<p>${esc(v)}</p>`;
+ return `<p>${prose(v)}</p>`;
 }
 function postMain(p,i){
  const heads=p.blocks.filter(b=>b[0]==='h2').map(b=>b[1]),rel=P.find(x=>x.slug===RELATED[p.slug]);
@@ -698,8 +735,8 @@ function postMain(p,i){
  return `<main id="main" class="wrap">
  <article class="post" aria-labelledby="post-title">
   <header class="post-head reveal">
-   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writing</a></nav>
-   <p class="eyebrow c-rose">Note ${noteNo(i)} · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</p>
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow ${isArticle(p)?'c-gold':'c-rose'}">${nameOf(p)} · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</p>
    <h1 id="post-title">${esc(titleOf(p))}</h1>
    <p class="lede">${esc(p.excerpt)}</p>
    <ul class="chips" aria-label="Topics">${p.tags.map(t=>`<li class="chip">${esc(t)}</li>`).join('')}</ul>
@@ -709,37 +746,90 @@ function postMain(p,i){
    <div class="post-body">
     ${p.blocks.map(block).join('\n    ')}
     <footer class="post-foot">
-     <div class="src"><p>This note started as a post on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="${esc(p.source)}" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <div class="src"><p>${isArticle(p)?'This article was first published on X':'This note started as a post on X'}, where the conversation around it lives.</p><div class="links"><a class="btn" href="${esc(p.source)}" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
      ${rel?`<a class="related" href="../../projects/${rel.slug}/"><span class="label">Related project</span><span class="t">${esc(rel.name)}</span><span class="d">${esc(rel.line)}</span></a>`:''}
     </footer>
    </div>
   </div>
  </article>
- <nav class="p-next" aria-label="More writing">${a?`<a class="prev" href="../${a.slug}/"><span class="mono">← Newer · Note ${noteNo(i-1)}</span><span class="t">${esc(titleOf(a))}</span></a>`:''}${b?`<a class="next" href="../${b.slug}/"><span class="mono">Older · Note ${noteNo(i+1)} →</span><span class="t">${esc(titleOf(b))}</span></a>`:''}</nav>
+ <nav class="p-next" aria-label="More writing">${a?`<a class="prev" href="../${a.slug}/"><span class="mono">← Newer · ${nameOf(a)}</span><span class="t">${esc(titleOf(a))}</span></a>`:''}${b?`<a class="next" href="../${b.slug}/"><span class="mono">Older · ${nameOf(b)} →</span><span class="t">${esc(titleOf(b))}</span></a>`:''}</nav>
 </main>`;
 }
+// ---------- Article cards, for the home page and the writing page (styles in src/articles.css) ----------
+const ART_CSS=fs.readFileSync(path.join(SRC,'articles.css'),'utf8').replace(/\r\n/g,'\n');
+// Covers are drawn from the article's own example, one block for each token, all on the same 458 x 206 canvas
+const H=26,G=4,blk=(x,y,w,attr='')=>`<rect x="${+x.toFixed(2)}" y="${y}" width="${+w.toFixed(2)}" height="${H}" rx="3"${attr}/>`;
+// keep and cut: a prompt that runs past its limit (the dashed edge)
+function promptArt(c){
+ const W=18,x=k=>(k%c.columns)*(W+G),y=k=>Math.floor(k/c.columns)*(H+G);
+ const shade=[.5,.26,.4,.26,.5],width=c.columns*(W+G)-G;
+ let k=0;const run=(n,attr)=>{let s='';for(const end=k+n;k<end;k++)s+=blk(x(k),y(k),W);return `<g${attr}>${s}</g>`};
+ const keep=c.keep.map((n,i)=>run(n,` opacity="${shade[i%shade.length]}"`)).join(''),at=k;
+ const cut=c.cut.map(n=>run(n,'')).join(''),col=at%c.columns,top=y(at)-G/2,low=top+H+G,mid=x(at)-G/2;
+ const edge=col?`M-8 ${low}H${mid}V${top}H${width+8}`:`M-8 ${top}H${width+8}`;
+ return `<svg viewBox="0 0 ${width} ${y(k-1)+H}">${keep}<g class="cut">${cut}</g><path class="edge" d="${edge}"/></svg>`;
+}
+// chat: messages as bubbles, the user's on the right. Each is wrapped in hidden tokens: who is speaking before the text, and the end marker after it
+function chatArt(c){
+ const cols=16,step=462/cols,W=step-G;
+ const rows=c.chat.map(([who,typed,hidden],r)=>{
+  const n=typed+hidden,from=who==='user'?cols-n:0,before=typed?hidden-1:hidden;
+  return [...Array(n).keys()].map(i=>blk((from+i)*step,r*(H+G),W,i>=before&&i<before+typed?' opacity=".5"':' class="hid"')).join('');
+ });
+ return `<svg viewBox="0 0 458 ${c.chat.length*(H+G)-G}">${rows.join('')}</svg>`;
+}
+const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.chat?chatArt(c):promptArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
+// The series as a small climb, one stop for each part, with the flag on the last
+function seriesTrail(s){
+ const X=i=>+(4+i*136/(s.of-1)).toFixed(1),Y=i=>+(42-28*Math.pow(i/(s.of-1),1.25)-(i%2?3:0)).toFixed(1),pts=[...Array(s.of).keys()],e=s.of-1;
+ return `<span class="art-series"><svg viewBox="0 0 148 46" aria-hidden="true"><path d="M${pts.map(i=>`${X(i)} ${Y(i)}`).join('L')}"/><path class="pole" d="M${X(e)} ${Y(e)}v-14"/><path class="flag" d="M${X(e)} ${Y(e)-14}l9 3.5l-9 3.5z"/>${pts.map(i=>`<circle cx="${X(i)}" cy="${Y(i)}" r="3.4"${i<s.part?' class="done"':''}/>`).join('')}</svg><span><b>${esc(s.name)} · ${s.part} of ${s.of}</b>${s.next?`Next: ${esc(s.next)}`:''}</span></span>`;
+}
+// The newest article gets the large card with its series; earlier ones get a slim card each.
+const articleCards=(base,list=ARTICLES)=>`<ul class="arts" data-kind="Article">
+  ${list.map((p,i)=>`<li class="reveal"><a class="art${i?' slim':''}" href="${base}${p.slug}/"><span class="art-text"><span class="art-meta"><b>${nameOf(p)}</b> · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</span><span class="ttl">${esc(titleOf(p))}</span><span class="ex">${esc(p.excerpt)}</span>${i?'':`${p.series?seriesTrail(p.series):''}<span class="art-go">Read the article<i aria-hidden="true">→</i></span>`}</span>${p.cover?coverArt(p.cover):''}</a></li>`).join('\n  ')}
+  </ul>`;
+// ---------- The home page's writing: the newest few of each kind, the "Latest writing" tile, and everything for its search ----------
+const HOME_ARTICLES=2,HOME_NOTES=3;
+// A row's labels: two tags, leaving out any the title already says
+const rowTags=p=>p.tags.filter(t=>!titleOf(p).includes(t)).slice(0,2).map(esc).join(' · ');
+const homeNotes=()=>`<ul class="posts">
+  ${NOTES.slice(0,HOME_NOTES).map(p=>`<li class="reveal"><a href="posts/${p.slug}/"><span class="mono">${day(p.date)}</span><span class="ttl">${esc(titleOf(p))}<span class="ex">${esc(p.excerpt)}</span></span><span class="mono tags">${rowTags(p)}</span></a></li>`).join('\n  ')}
+ </ul>`;
+const latestTile=()=>{const p=POSTS[0];return `<a class="tile reveal" href="posts/${p.slug}/">
+  <span class="mono c-rose">Latest writing</span>
+  <h3>${esc(titleOf(p))}</h3>
+  <span class="mono">${day(p.date).replace(/, \d+$/,'')} · ${readTime(p)} min</span>
+ </a>`};
+const searchList=()=>JSON.stringify(POSTS.map(p=>({label:titleOf(p),hint:kindOf(p),href:`posts/${p.slug}/`,keys:[p.excerpt,...p.tags].join(' ')}))).replace(/</g,'\\u003c');
+// Every marker has to be in src/index.html, so nothing can go missing from the home page unnoticed
+const fill=(html,parts)=>parts.reduce((s,[mark,text])=>{if(s.split(mark).length!==2)throw new Error(`src/index.html should have "${mark}" once`);return s.replace(mark,()=>text)},html);
 function postsIndex(){
+ const group=(id,title,line,list,cards)=>list.length?`<section class="posts-group" aria-labelledby="${id}">
+  <header class="posts-h reveal"><h2 id="${id}">${title}</h2><p>${line}</p></header>
+  ${cards||`<ul class="posts">
+  ${list.map(p=>`<li class="reveal"><a href="${p.slug}/"><span class="mono"><time datetime="${p.date}">${day(p.date)}</time><span class="rt">${nameOf(p)} · ${readTime(p)} min</span></span><span class="ttl">${esc(titleOf(p))}<span class="ex">${esc(p.excerpt)}</span></span><span class="mono tags">${p.tags.map(esc).join(' · ')}</span></a></li>`).join('\n  ')}
+  </ul>`}
+ </section>`:'';
  return `<main id="main" class="wrap">
  <header class="p-hero reveal">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
-  <p class="eyebrow c-rose">Writing · ${POSTS.length} notes</p>
+  <p class="eyebrow c-rose">Writing · ${count(ARTICLES.length,'article')}, ${count(NOTES.length,'note')}</p>
   <h1>What I’ve been learning<span class="period">.</span></h1>
-  <p class="lede">Short notes on search, retrieval and AI agents: ideas I keep running into while building. Each one started as a post on X.</p>
+  <p class="lede">Articles and short notes on LLMs, search and AI agents: ideas I keep running into while building. Each one started on X.</p>
   <div class="links"><a class="btn" href="../rss.xml">RSS feed</a><a class="btn" href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">Follow on X ↗</a></div>
  </header>
- <ul class="posts">
-  ${POSTS.map((p,i)=>`<li class="reveal"><a href="${p.slug}/"><span class="mono"><time datetime="${p.date}">${day(p.date)}</time><span class="rt">Note ${noteNo(i)} · ${readTime(p)} min</span></span><span class="ttl">${esc(titleOf(p))}<span class="ex">${esc(p.excerpt)}</span></span><span class="mono tags">${p.tags.map(esc).join(' · ')}</span></a></li>`).join('\n  ')}
- </ul>
- <p class="posts-note reveal">New notes show up in the <a href="../rss.xml">RSS feed</a>.</p>
+ ${group('articles','Articles','Longer pieces that work through one problem.',ARTICLES,articleCards(''))}
+ ${group('notes','Notes','Short explanations of a single idea.',NOTES)}
+ <p class="posts-note reveal">New writing shows up in the <a href="../rss.xml">RSS feed</a>.</p>
 </main>`;
 }
-write('posts/index.html',page({title:'Writing · Misaq',desc:'Short notes on search, retrieval and AI agents.',root:'../',url:'/posts/',sec:'writing',seed:83,scene:SCENES.writing,tag:`All notes · <b>${POSTS.length}</b>`,main:postsIndex()}));
-POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,scene:SCENES[p.slug],tag:`Note · <b>${noteNo(i)} / ${NOTES}</b>`,main:postMain(p,i)})));
+write('posts/index.html',page({title:'Writing · Misaq',desc:'Articles and short notes on LLMs, search and AI agents.',root:'../',url:'/posts/',sec:'writing',seed:83,css:ART_CSS,scene:SCENES.writing,tag:`All writings · <b>${POSTS.length}</b>`,main:postsIndex()}));
+POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,scene:SCENES[p.slug],tag:`${kindOf(p)} · <b>${noOf(p)} / ${two(sameKind(p).length)}</b>`,main:postMain(p,i)})));
 
 // ---------- Home, shared files, the old /about/ address, feeds ----------
 // The home page's progress tile shows the same milestone count as the ContextAnvil page
 const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
-write('index.html',HOME.replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
+write('index.html',fill(HOME,[['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
  .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
  .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))
@@ -760,7 +850,7 @@ write('rss.xml',`<?xml version="1.0" encoding="UTF-8"?>
     <title>Misaq · Writing</title>
     <link>${SITE}/posts/</link>
     <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>Short notes on search, retrieval and AI agents.</description>
+    <description>Articles and short notes on LLMs, search and AI agents.</description>
     <language>en</language>
     <lastBuildDate>${rfc(POSTS[0].date)}</lastBuildDate>
 ${POSTS.map(p=>`    <item>

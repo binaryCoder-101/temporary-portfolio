@@ -4,9 +4,49 @@
     <title>Misaq · Writing</title>
     <link>https://misaque.dev/posts/</link>
     <atom:link href="https://misaque.dev/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>Short notes on search, retrieval and AI agents.</description>
+    <description>Articles and short notes on LLMs, search and AI agents.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 19 Jun 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>A token is not four letters.</title>
+      <link>https://misaque.dev/posts/a-token-is-not-four-letters/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/a-token-is-not-four-letters/</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>ContextAnvil</category>
+      <category>LLMs</category>
+      <category>Tokenizers</category>
+      <description>Building a context assembler from scratch, part 2 of 8: counting.</description>
+    </item>
+    <item>
+      <title>How does a tokenizer know where to cut your text?</title>
+      <link>https://misaque.dev/posts/byte-pair-encoding/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/byte-pair-encoding/</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Tokenizers</category>
+      <category>BPE</category>
+      <category>LLMs</category>
+      <description>Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.</description>
+    </item>
+    <item>
+      <title>LLMs don&apos;t read words or letters. They read tokens.</title>
+      <link>https://misaque.dev/posts/tokens/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/tokens/</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Tokenizers</category>
+      <category>LLMs</category>
+      <category>NLP</category>
+      <description>How a tokenizer turns your text into numbers, and why that matters for cost and limits.</description>
+    </item>
+    <item>
+      <title>Your prompt fits. The answer got cut off.</title>
+      <link>https://misaque.dev/posts/your-prompt-fits/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/your-prompt-fits/</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>ContextAnvil</category>
+      <category>LLMs</category>
+      <category>Context</category>
+      <description>Building a context assembler from scratch, part 1 of 8: why the simple ways break.</description>
+    </item>
     <item>
       <title>TF-IDF: Why rare words matter in search</title>
       <link>https://misaque.dev/posts/tf-idf/</link>
