@@ -68,7 +68,8 @@ section{scroll-margin-top:84px}
 .status b{color:var(--text);font-weight:500}.status a{text-decoration:underline;text-underline-offset:3px}.status a:hover{color:var(--text)}
 .status i{width:7px;height:7px;flex:none;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);position:relative}
 /* The ring around a live dot. It grows as a shape of its own, about 20 steps a second: animating a shadow made the browser repaint on every frame */
-.status i::after,.live i::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--pulse);opacity:0;animation:pulse 2s steps(7,end) infinite}
+.route .tag i{width:7px;height:7px;flex:none;border-radius:50%;background:var(--live);--pulse:color-mix(in srgb,var(--live) 35%,transparent);position:relative}
+.status i::after,.live i::after,.route .tag i::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--pulse);opacity:0;animation:pulse 2s steps(7,end) infinite}
 @keyframes pulse{0%{transform:scale(1);opacity:1}17.5%{transform:scale(1.935);opacity:.591}35%{transform:scale(2.833);opacity:.198}52.5%{transform:scale(3.195);opacity:.04}70%,100%{transform:scale(3.286);opacity:0}}
 
 /* The project's picture, framed like a screen (the illustrations are drawn on #171717 in both themes) */
@@ -206,9 +207,7 @@ section{scroll-margin-top:84px}
 .route .pt{position:absolute;left:50%;top:calc(var(--ph) * var(--y));width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;border:1.5px solid var(--muted);background:var(--bg)}
 .route li.done .pt{border-color:var(--accent);background:var(--accent)}
 .route li.now .pt{border-color:var(--accent);background:var(--bg)}
-/* its ring sits behind the hollow dot, so it comes from the list item */
-.route li.now::before{content:'';position:absolute;left:50%;top:calc(var(--ph) * var(--y));width:8.2px;height:8.2px;margin:-4.1px 0 0 -4.1px;border-radius:50%;background:var(--accent-soft);opacity:0;animation:pulse 2s steps(7,end) infinite}
-.route li.now .pt::after{content:'You are here';position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.route .tag{display:flex;align-items:center;gap:8px;position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 .route li.summit .pt{width:0;height:0;border:0;background:none;margin:0}
 .route li.summit .pt::before{content:'';position:absolute;left:0;top:-20px;width:1px;height:20px;background:var(--muted)}
 .route li.summit .pt::after{content:'';position:absolute;left:1px;top:-20px;width:10px;height:7px;background:var(--flag);clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -543,9 +542,8 @@ section{scroll-margin-top:84px}
  .route li{padding:0 0 18px 24px;text-align:left}
  .route li.done{border-left:2px solid var(--accent);margin-left:-1.5px;padding-left:23.5px}
  .route .pt{left:-6px;top:3px;margin:0}
- .route li.now::before{left:-4.6px;top:4.4px;margin:0}
  .route li.done .pt{left:-7.5px}
- .route li.now .pt::after{left:64px;bottom:auto;top:1px;transform:none}
+ .route .tag{left:58px;bottom:auto;top:1px;transform:none}
  .route li.summit .pt{left:-1px;top:20px}
  .route .nm{display:inline;margin:0 0 0 10px}
  .cards.c4,.cards.c3,.stages{grid-template-columns:1fr}

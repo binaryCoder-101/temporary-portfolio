@@ -332,11 +332,11 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
 
 <section class="wrap p-sec" id="route" aria-labelledby="route-h">
  <div class="sec-head reveal"><h2 id="route-h">The route <em>to v0.1.</em></h2>
-  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first four are done and model-based scorers are next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
+  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first four are done and model-based scorers are in progress. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
  <div class="route reveal">
   ${routeSvg()}
   <ol>
-   ${MILESTONES.map(([m,n],i)=>`<li class="${i<DONE?'done':i===DONE?'now':''}${i===MILESTONES.length-1?' summit':''}" style="--y:${ELEV[i]}"><span class="pt" aria-hidden="true"></span><span class="m">${m}</span><span class="nm">${esc(n)}</span><span class="sr-only">${i<DONE?'(done)':i===DONE?'(in progress)':'(planned)'}</span></li>`).join('\n   ')}
+   ${MILESTONES.map(([m,n],i)=>`<li class="${i<DONE?'done':i===DONE?'now':''}${i===MILESTONES.length-1?' summit':''}" style="--y:${ELEV[i]}"><span class="pt" aria-hidden="true">${i===DONE?'<span class="tag"><i></i>In progress</span>':''}</span><span class="m">${m}</span><span class="nm">${esc(n)}</span><span class="sr-only">${i<DONE?'(done)':i===DONE?'(in progress)':'(planned)'}</span></li>`).join('\n   ')}
   </ol>
  </div>
 </section>
