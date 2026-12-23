@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=1b41e0fb7c">
+<link rel="stylesheet" href="../../site.css?v=7f29223268">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
@@ -34,12 +34,12 @@
   <p class="eyebrow c-violet">Project 01 · Python library · 2026</p>
   <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
   <p class="lede">A token-budgeted context assembler for LLM apps. When the system prompt, chat history, retrieved docs and tool schemas don’t all fit, it decides what goes in: <strong>ranked, compressed or dropped, never over the limit</strong>, with a report for every cut.</p>
-  <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a><a class="btn" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a><a class="btn" href="#how">How it works ↓</a></div>
-  <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>3 of 12</b> milestones done · <a href="#route">see the route</a></span></p>
+  <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a><a class="btn" href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a><a class="btn" href="#results">Benchmarks ↓</a><a class="btn" href="#how">How it works ↓</a></div>
+  <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>4 of 12</b> milestones done · <a href="#route">see the route</a></span></p>
  </div>
 </section>
 
-<section class="wrap cap" id="playground" aria-labelledby="cap-title" data-src="../../ca-playground.json?v=f8631f5a36">
+<section class="wrap cap" id="playground" aria-labelledby="cap-title" data-src="../../ca-playground.json?v=fc1dffa242">
  <div class="sec-head reveal"><h2 id="cap-title">The playground: <em>every decision, step by step.</em></h2>
   <p>This is the real allocator, ported line for line to JavaScript and checked against the library: <strong>the same decisions in all 1,136 test builds</strong>. The scores, token counts and cheaper versions come from running ContextAnvil itself on <span id="cap-src">the repo’s own example</span>.</p></div>
  <figure class="cap-box reveal" aria-labelledby="cap-title">
@@ -74,7 +74,7 @@
     <div class="cap-panel" id="cap-p-report" hidden><div class="scen" role="group" aria-label="Report format"><button type="button" data-cap-rep="text" aria-pressed="true">summary()</button><button type="button" data-cap-rep="json" aria-pressed="false">to_json()</button></div><pre class="cap-rep" id="cap-rep-out"></pre></div>
    </div>
   </div>
-  <figcaption class="mono"><span>Simulates the v0.1 design: 3 of 12 milestones are built, and the older-turn summarizer arrives in M4. <a href="#route">See the route</a></span><a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a></figcaption>
+  <figcaption class="mono"><span>Simulates the v0.1 design: 4 of 12 milestones are built, and the older-turn summarizer arrives in M4. <a href="#route">See the route</a></span><a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">Source on GitHub ↗</a></figcaption>
  </figure>
 </section>
 
@@ -82,7 +82,7 @@
  <div class="sec-head reveal"><h2 id="problem-h">Too much context, <em>one hard limit.</em></h2>
   <p>An LLM app gathers more context than a model will take. Most apps then truncate, which cuts whatever happens to come last: often the one document or tool that mattered. ContextAnvil treats it as a <strong>budgeting problem</strong>. Every piece gets a usefulness score and a few cheaper versions, and the assembler picks the best mix that fits.</p></div>
  <ul class="cards c4">
-  <li class="card reveal"><div class="k"><span>System prompt</span><span>pinned</span></div><h3>Always sent.</h3><p>Pinned items are never dropped. If they alone don’t fit, the build says so instead of guessing.</p></li>
+  <li class="card reveal"><div class="k"><span>System prompt</span><span>pinned</span></div><h3>What’s required goes in.</h3><p>Pinned text is never dropped, and if it alone doesn’t fit, the build says so. A modular prompt can also have optional parts, which compete for space like the rest.</p></li>
   <li class="card reveal"><div class="k"><span>Chat history</span><span>recency</span></div><h3>Recent turns stay whole.</h3><p>Older turns move as one group: kept, summarized or dropped together. Tool calls stay paired with their results.</p></li>
   <li class="card reveal"><div class="k"><span>Retrieved docs</span><span>relevance</span></div><h3>Ranked, then trimmed.</h3><p>Scored against the query. Weaker documents are truncated head-and-tail or left out.</p></li>
   <li class="card reveal"><div class="k"><span>Tool schemas</span><span>retrieval</span></div><h3>Only the tools it needs.</h3><p>The relevant tools make it in, minified when space is tight: names, types and required fields kept.</p></li>
@@ -91,7 +91,7 @@
 
 <section class="wrap p-sec" id="how" aria-labelledby="how-h">
  <div class="sec-head reveal"><h2 id="how-h">Six steps, <em>one budget.</em></h2>
-  <p><code>build()</code> runs the same pipeline every time, and each stage is swappable: scorers, compressors and the ordering policy are all config. What comes back is the messages to send, the tools to send, and a report on every decision.</p></div>
+  <p><code>build()</code> runs the same pipeline every time, and each stage is swappable: scorers, compressors and the ordering policy are all config. What comes back is the messages to send, the tools to send, and a report on every decision. An optional <strong>routing</strong> step, off by default, can give a small question a smaller prompt.</p></div>
  <div class="how">
   <ol class="cards stages">
    <li class="card reveal"><div class="k"><span>01</span><span>normalize</span></div><h3>Everything becomes an item.</h3><p>System prompt, chat, docs, tools and the query, in whatever shape they arrive.</p></li>
@@ -130,10 +130,37 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
  <div class="sec-head reveal"><h2 id="g-h">What the tests <em>hold it to.</em></h2>
   <p>Each of these is a test that fails the build in CI, on Python 3.11, 3.12 and 3.13.</p></div>
  <ul class="cards c4">
-  <li class="card reveal"><div class="k"><span>Budget</span><span>property tests</span></div><h3>Never over the limit.</h3><p>Hypothesis throws random items, scores and budgets at it, 500+ examples per property. The prompt always fits, or <code>BudgetInfeasibleError</code> says the pinned items alone can’t.</p></li>
-  <li class="card reveal"><div class="k"><span>Pinned</span><span>property tests</span></div><h3>What’s pinned stays in.</h3><p>The system prompt and the query are never dropped. Grouped items, like a tool call and its result, share one decision.</p></li>
+  <li class="card reveal"><div class="k"><span>Budget</span><span>property tests</span></div><h3>Never over the limit.</h3><p>Hypothesis throws random items, scores and budgets at it: 100 examples per property in CI, 1,000 in the thorough run. The prompt always fits, or <code>BudgetInfeasibleError</code> says the pinned items alone can’t.</p></li>
+  <li class="card reveal"><div class="k"><span>Pinned</span><span>property tests</span></div><h3>What’s pinned stays in.</h3><p>Required system text and the query are never dropped. Grouped items, like a tool call and its result, share one decision.</p></li>
   <li class="card reveal"><div class="k"><span>Determinism</span><span>property tests</span></div><h3>Same input, same prompt.</h3><p>Ties break by score, then by id, so a rebuild gives identical messages. Prompt caches stay warm and diffs stay readable.</p></li>
   <li class="card reveal"><div class="k"><span>Speed</span><span>perf tests</span></div><h3>Fast enough to ignore.</h3><p>Allocating 200 items stays under 5 ms. A full build with 50 docs, 80 tools and 40 messages stays under 30 ms.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="results" aria-labelledby="res-h">
+ <div class="sec-head reveal"><h2 id="res-h">Measured, <em>not promised.</em></h2>
+  <p>About 1,080 questions with known answers, each packed four ways and answered by the same model. At a 2,000-token budget ContextAnvil <strong>matches or beats sending everything on all four tests, with 40 to 83% fewer tokens</strong>. On documents, a much simpler method comes out slightly ahead. <a class="ul" href="../../posts/the-average-hid-100-failed-calls/">How the benchmark works</a></p></div>
+ <figure class="cap-box cab reveal" id="cab" aria-labelledby="res-h">
+  <div class="cap-bar"><span class="label" id="cab-l">Right answers, by prompt budget</span>
+   <div class="scen" role="group" aria-label="Prompt budget in tokens"><button type="button" data-cab-b="0" aria-pressed="true">2,000</button><button type="button" data-cab-b="1" aria-pressed="false">4,000</button><button type="button" data-cab-b="2" aria-pressed="false">8,000</button><button type="button" data-cab-b="3" aria-pressed="false">16,000</button><button type="button" data-cab-b="4" aria-pressed="false">32,000</button></div></div>
+  <ul class="cab-tests">
+   <li class="cab-test" data-cab="tools"><div class="k"><span>Tool selection</span><span>BFCL · 400 questions</span></div><p>Pick the right tool and arguments, out of 10 to 200.</p>
+    <ul><li data-way="contextanvil" class="us"><span class="w">ContextAnvil</span><span class="bar" aria-hidden="true"><i style="width:93%"></i></span><b>93%</b><span class="t">1,418 tokens</span></li><li data-way="full"><span class="w">Send everything</span><span class="bar" aria-hidden="true"><i style="width:94%"></i></span><b>94%*</b><span class="t">6,721 tokens</span></li><li data-way="topk"><span class="w">Top-k by keywords</span><span class="bar" aria-hidden="true"><i style="width:38%"></i></span><b>38%</b><span class="t">1,817 tokens</span></li><li data-way="truncate"><span class="w">Truncate</span><span class="bar" aria-hidden="true"><i style="width:38%"></i></span><b>38%</b><span class="t">1,817 tokens</span></li></ul></li>
+   <li class="cab-test" data-cab="docs"><div class="k"><span>Documents</span><span>HotpotQA · 300 questions</span></div><p>Answers that need two paragraphs, hidden among 20 to 100.</p>
+    <ul><li data-way="contextanvil" class="us"><span class="w">ContextAnvil</span><span class="bar" aria-hidden="true"><i style="width:61%"></i></span><b>61%</b><span class="t">1,888 tokens</span></li><li data-way="full"><span class="w">Send everything</span><span class="bar" aria-hidden="true"><i style="width:53%"></i></span><b>53%</b><span class="t">8,046 tokens</span></li><li data-way="topk"><span class="w">Top-k by keywords</span><span class="bar" aria-hidden="true"><i style="width:63%"></i></span><b>63%</b><span class="t">1,902 tokens</span></li><li data-way="truncate"><span class="w">Truncate</span><span class="bar" aria-hidden="true"><i style="width:38%"></i></span><b>38%</b><span class="t">1,906 tokens</span></li></ul></li>
+   <li class="cab-test" data-cab="chat"><div class="k"><span>Long chats</span><span>generated · 300 questions</span></div><p>Recall a fact from early in a 20 to 60 turn chat.</p>
+    <ul><li data-way="contextanvil" class="us"><span class="w">ContextAnvil</span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span><b>100%</b><span class="t">1,872 tokens</span></li><li data-way="full"><span class="w">Send everything</span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span><b>100%</b><span class="t">3,135 tokens</span></li><li data-way="topk"><span class="w">Top-k by keywords</span><span class="bar" aria-hidden="true"><i style="width:33%"></i></span><b>33%</b><span class="t">1,856 tokens</span></li><li data-way="truncate"><span class="w">Truncate</span><span class="bar" aria-hidden="true"><i style="width:33%"></i></span><b>33%</b><span class="t">1,856 tokens</span></li></ul></li>
+   <li class="cab-test" data-cab="mixed"><div class="k"><span>Mixed requests</span><span>generated · 80 questions</span></div><p>Needs a tool, a document, the chat, or nothing at all.</p>
+    <ul><li data-way="contextanvil" class="us"><span class="w">ContextAnvil</span><span class="bar" aria-hidden="true"><i style="width:88%"></i></span><b>88%</b><span class="t">1,753 tokens</span></li><li data-way="full"><span class="w">Send everything</span><span class="bar" aria-hidden="true"><i style="width:84%"></i></span><b>84%</b><span class="t">10,128 tokens</span></li><li data-way="topk"><span class="w">Top-k by keywords</span><span class="bar" aria-hidden="true"><i style="width:66%"></i></span><b>66%</b><span class="t">1,919 tokens</span></li><li data-way="truncate"><span class="w">Truncate</span><span class="bar" aria-hidden="true"><i style="width:60%"></i></span><b>60%</b><span class="t">1,907 tokens</span></li></ul></li>
+  </ul>
+  <p class="cab-note" id="cab-note" aria-live="polite">* Failed on all 100 questions with 200 tools, because OpenAI accepts at most 128 per request, so this score covers the other 300. On those same 300, ContextAnvil scores 95% with 1,267 tokens.</p>
+  <figcaption class="mono"><span>One run of one small model, gpt-4o-mini, on Dec 23, 2026. Differences of 1 to 3 points can be luck.</span><a href="https://github.com/binaryCoder-101/contextanvil/blob/main/benchmarks/results/REPORT.md" target="_blank" rel="noopener">Full report on GitHub ↗</a></figcaption>
+  <script type="application/json" id="cab-data">{"model":"gpt-4o-mini","run":"20261223T174736Z","results":33480,"budgets":[2000,4000,8000,16000,32000],"suites":{"docs":{"contextanvil":{"right":[61,59,59,59,59],"tokens":[1888,2848,3422,3496,3496],"had":[97,99,99,99,99]},"full":{"right":53,"tokens":8046,"had":100},"truncate":{"right":[38,46,49,53,53],"tokens":[1906,3601,5985,8045,8046],"had":[19,45,77,100,100]},"topk":{"right":[63,64,63,63,63],"tokens":[1902,3595,5988,8045,8046],"had":[96,99,100,100,100]}},"chat":{"contextanvil":{"right":[100,100,100,100,100],"tokens":[1872,2915,3135,3135,3135],"had":[100,100,100,100,100]},"full":{"right":100,"tokens":3135,"had":100},"truncate":{"right":[33,82,100,100,100],"tokens":[1856,2914,3135,3135,3135],"had":[33,82,100,100,100]},"topk":{"right":[33,82,100,100,100],"tokens":[1856,2914,3135,3135,3135],"had":[33,82,100,100,100]}},"mixed":{"contextanvil":{"right":[88,88,88,88,88],"tokens":[1753,2617,2813,2813,2813],"had":[95,99,99,99,99]},"full":{"right":84,"tokens":10128,"had":100},"truncate":{"right":[60,65,79,84,84],"tokens":[1907,3894,7932,10128,10128],"had":[54,71,95,100,100]},"topk":{"right":[66,65,79,84,84],"tokens":[1919,3894,7932,10128,10128],"had":[69,75,95,100,100]}},"tools":{"contextanvil":{"right":[93,94,93,93,93],"tokens":[1418,2116,2691,2805,2805],"had":[99,99,99,99,99]},"full":{"right":94,"tokens":6721,"had":100,"failed":100},"truncate":{"right":[38,52,70,91,94],"tokens":[1817,3316,5901,7533,6721],"had":[40,54,74,97,100],"failed":[0,0,0,71,100]},"topk":{"right":[38,52,70,91,94],"tokens":[1817,3316,5901,7533,6721],"had":[40,54,74,97,100],"failed":[0,0,0,71,100]}}}}</script>
+ </figure>
+ <ul class="cards c3 cab-found">
+  <li class="card reveal"><div class="k"><span>Finding</span><span>documents</span></div><h3>More text made it worse.</h3><p>Sending everything always included the answer, yet the model got 53% right. ContextAnvil’s prompts held it 97% of the time and got 61%, with 77% fewer tokens.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Shared words aren’t enough.</h3><p>Top-k edges ahead on documents, 63% to 61%. The second paragraph often shares no words with the question, scores zero and is left out. Scoring by meaning, next on the route, is one way to fix that.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>budget</span></div><h3>The limit held.</h3><p>No prompt in the run went over budget, by its own count or OpenAI’s. For text the two counts match exactly. For tools it counts high, which is safe but leaves some room unused.</p></li>
  </ul>
 </section>
 
@@ -143,8 +170,10 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
  <ul class="layers">
   <li class="reveal"><div><h3>Core library</h3><span class="why">what pip install gets you</span></div><ul class="chips"><li class="chip">Python 3.11–3.13</li><li class="chip">Pydantic v2</li><li class="chip">tiktoken</li><li class="chip">NumPy</li><li class="chip">PyYAML</li><li class="chip">Hugging Face tokenizers (extra)</li></ul><span class="state use">In use</span></li>
   <li class="reveal"><div><h3>Tests &amp; tooling</h3><span class="why">how the guarantees are checked</span></div><ul class="chips"><li class="chip">pytest</li><li class="chip">Hypothesis</li><li class="chip">pytest-benchmark</li><li class="chip">Ruff</li><li class="chip">Pyright (strict)</li><li class="chip">uv</li><li class="chip">pre-commit</li><li class="chip">GitHub Actions</li></ul><span class="state use">In use</span></li>
-  <li class="reveal"><div><h3>Benchmarks</h3><span class="why">numbers, not claims</span></div><ul class="chips"><li class="chip">BFCL tool calls</li><li class="chip">HotpotQA</li><li class="chip">Synthetic long chats</li><li class="chip">LLM response cache</li><li class="chip">Parquet results</li><li class="chip">Charts</li></ul><span class="state next">Next up</span></li>
-  <li class="reveal planned"><div><h3>Optional extras</h3><span class="why">smarter scoring and compression</span></div><ul class="chips"><li class="chip">sentence-transformers</li><li class="chip">Cross-encoder reranker</li><li class="chip">ONNX Runtime</li><li class="chip">LLMLingua-2</li><li class="chip">LiteLLM</li><li class="chip">diskcache</li><li class="chip">Redis</li><li class="chip">OpenTelemetry</li><li class="chip">LangGraph</li></ul><span class="state plan">Planned</span></li>
+  <li class="reveal"><div><h3>Routing</h3><span class="why">optional, off by default</span></div><ul class="chips"><li class="chip">Keyword rules</li><li class="chip">sentence-transformers (extra)</li><li class="chip">Transformers + PyTorch (extra)</li></ul><span class="state use">In use</span></li>
+  <li class="reveal"><div><h3>Benchmarks</h3><span class="why">numbers, not claims</span></div><ul class="chips"><li class="chip">BFCL tool calls</li><li class="chip">HotpotQA</li><li class="chip">Generated chats</li><li class="chip">LiteLLM</li><li class="chip">diskcache</li><li class="chip">PyArrow</li><li class="chip">Matplotlib</li></ul><span class="state use">In use</span></li>
+  <li class="reveal"><div><h3>Model scorers</h3><span class="why">meaning, not just shared words</span></div><ul class="chips"><li class="chip">sentence-transformers</li><li class="chip">Cross-encoder reranker</li><li class="chip">ONNX Runtime</li><li class="chip">LLMLingua-2</li><li class="chip">LLM summaries</li></ul><span class="state next">Next up</span></li>
+  <li class="reveal planned"><div><h3>Optional extras</h3><span class="why">caching, tracing, integrations</span></div><ul class="chips"><li class="chip">Disk cache</li><li class="chip">Redis</li><li class="chip">OpenTelemetry</li><li class="chip">LiteLLM</li><li class="chip">LangGraph</li></ul><span class="state plan">Planned</span></li>
   <li class="reveal planned"><div><h3>Demo API</h3><span class="why">the playground’s backend</span></div><ul class="chips"><li class="chip">FastAPI</li><li class="chip">uvicorn</li><li class="chip">Server-sent events</li><li class="chip">slowapi</li><li class="chip">Upstash Redis</li><li class="chip">DuckDB</li><li class="chip">Docker</li></ul><span class="state plan">Planned</span></li>
   <li class="reveal planned"><div><h3>Demo web</h3><span class="why">the playground itself</span></div><ul class="chips"><li class="chip">Next.js</li><li class="chip">TypeScript (strict)</li><li class="chip">Tailwind CSS</li><li class="chip">shadcn/ui</li><li class="chip">Motion</li><li class="chip">Recharts</li><li class="chip">TanStack Query</li><li class="chip">Zod</li><li class="chip">Vitest</li><li class="chip">Playwright</li></ul><span class="state plan">Planned</span></li>
   <li class="reveal planned"><div><h3>Shipping</h3><span class="why">releases, docs and hosting</span></div><ul class="chips"><li class="chip">PyPI trusted publishing</li><li class="chip">MkDocs Material</li><li class="chip">GitHub Pages</li><li class="chip">Vercel</li><li class="chip">Hugging Face Spaces</li><li class="chip">GHCR</li></ul><span class="state plan">Planned</span></li>
@@ -163,15 +192,15 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
 
 <section class="wrap p-sec" id="route" aria-labelledby="route-h">
  <div class="sec-head reveal"><h2 id="route-h">The route <em>to v0.1.</em></h2>
-  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first three are done and the benchmark harness is next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
+  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first four are done and model-based scorers are next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
  <div class="route reveal">
-  <svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="route-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.13"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path class="area" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999L450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5L1150 170L50 170Z"/><path class="todo" d="M350 118.99999999999999L450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5"/><path class="done" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999"/></svg>
+  <svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="route-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.13"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path class="area" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999L450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5L1150 170L50 170Z"/><path class="todo" d="M450 103.7L550 95.2L650 81.6L750 71.39999999999999L850 57.800000000000004L950 44.2L1050 28.900000000000002L1150 8.5"/><path class="done" d="M50 153L150 142.79999999999998L250 127.5L350 118.99999999999999L450 103.7"/></svg>
   <ol>
    <li class="done" style="--y:0.9"><span class="pt" aria-hidden="true"></span><span class="m">M0</span><span class="nm">Scaffold</span><span class="sr-only">(done)</span></li>
    <li class="done" style="--y:0.84"><span class="pt" aria-hidden="true"></span><span class="m">M1</span><span class="nm">Tokenizers &amp; inputs</span><span class="sr-only">(done)</span></li>
    <li class="done" style="--y:0.75"><span class="pt" aria-hidden="true"></span><span class="m">M2</span><span class="nm">Allocator &amp; report</span><span class="sr-only">(done)</span></li>
-   <li class="now" style="--y:0.7"><span class="pt" aria-hidden="true"></span><span class="m">M3</span><span class="nm">Benchmarks</span><span class="sr-only">(in progress)</span></li>
-   <li class="" style="--y:0.61"><span class="pt" aria-hidden="true"></span><span class="m">M4</span><span class="nm">Model scorers</span><span class="sr-only">(planned)</span></li>
+   <li class="done" style="--y:0.7"><span class="pt" aria-hidden="true"></span><span class="m">M3</span><span class="nm">Benchmarks</span><span class="sr-only">(done)</span></li>
+   <li class="now" style="--y:0.61"><span class="pt" aria-hidden="true"></span><span class="m">M4</span><span class="nm">Model scorers</span><span class="sr-only">(in progress)</span></li>
    <li class="" style="--y:0.56"><span class="pt" aria-hidden="true"></span><span class="m">M5</span><span class="nm">Caching &amp; speed</span><span class="sr-only">(planned)</span></li>
    <li class="" style="--y:0.48"><span class="pt" aria-hidden="true"></span><span class="m">M6</span><span class="nm">Integrations</span><span class="sr-only">(planned)</span></li>
    <li class="" style="--y:0.42"><span class="pt" aria-hidden="true"></span><span class="m">M7</span><span class="nm">Tracing</span><span class="sr-only">(planned)</span></li>
@@ -208,6 +237,6 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
 <script src="../../site.js?v=bb08222397"></script>
 <script src="../../scenery.js?v=bbb76c5d29"></script>
 <script src="../../ca-engine.js?v=43c4b846a1"></script>
-<script src="../../ca-playground.js?v=f343efaad5"></script>
+<script src="../../ca-playground.js?v=9fc30b1668"></script>
 </body>
 </html>

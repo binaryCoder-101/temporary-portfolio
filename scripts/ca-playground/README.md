@@ -16,4 +16,13 @@ python order-check.py <contextanvil repo> && node order-verify.cjs ../../src/ca-
 cp data.json ../../content/ca-playground.json
 ```
 
+The benchmark chart on the same page is drawn from `content/ca-bench.json`, read from the
+repo's own report. After a new benchmark run:
+
+```sh
+node bench.cjs <contextanvil repo> ../../content/ca-bench.json
+```
+
+Then check the sentences around the chart in `scripts/build-pages.cjs`; those are written by hand.
+
 The JSON files written here are scratch output and are not committed.

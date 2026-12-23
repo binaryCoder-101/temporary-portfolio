@@ -166,7 +166,7 @@ def export(key: str, sc: dict) -> tuple[dict, dict]:
     norm = normalize_inputs(query=sc["query"], system=sc["system"], history=sc["history"], docs=sc["docs"], tools=sc["tools"])
     items = norm.all_items()
     query_text = item_text(norm.query)
-    full_cost = {i.id: asm._cost(i, i.content) for i in items}
+    full_cost = {i.id: asm._cost(i, i.content, norm) for i in items}
     raw, _ = asm.scorer.score_all(query_text, items)
     recent = recent_ids(norm.history, asm.config.history.keep_recent_turns)
     hist = list(norm.history)
@@ -184,7 +184,7 @@ def export(key: str, sc: dict) -> tuple[dict, dict]:
         score = round(score, 6)
         text = item_text(item)
         variants = []
-        for v in asm._variants(item, full_cost[item.id]):
+        for v in asm._variants(item, full_cost[item.id], norm):
             d = {"kind": v.kind.value, "tokens": v.tokens, "u": v.utility_factor}
             if v.content is not None:
                 d["content"] = v.content if isinstance(v.content, str) else canonical_json(v.content)
@@ -207,7 +207,7 @@ def export(key: str, sc: dict) -> tuple[dict, dict]:
             entry["lexical"] = lex_hist.get(item.id)
         out_items.append(entry)
 
-    docs_overhead = asm._docs_overhead() if norm.docs else 0
+    docs_overhead = asm._empty_message(asm.config.docs_role) if norm.docs else 0
     summary_msg = {"role": "user", "content": sc["summary"]}
 
     # Real build() at every budget step, with and without section limits, for checking the port.
@@ -250,7 +250,7 @@ def docs_join_check(sc: dict) -> list[int]:
     norm = normalize_inputs(query=sc["query"], docs=sc["docs"])
     blocks = []
     for item in norm.docs:
-        for v in asm._variants(item, asm._cost(item, item.content)):
+        for v in asm._variants(item, asm._cost(item, item.content, norm), norm):
             if v.content is not None:
                 blocks.append(render_doc(asm.config.doc_template, item.id, doc_text(v.content)))
     rng = random.Random(1)

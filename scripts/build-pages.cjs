@@ -155,12 +155,14 @@ function projectMain(p,i){
 
 // ContextAnvil: the flagship, with the allocator, the pipeline, the guarantees, the full stack and the route
 const MILESTONES=[['M0','Scaffold'],['M1','Tokenizers & inputs'],['M2','Allocator & report'],['M3','Benchmarks'],['M4','Model scorers'],['M5','Caching & speed'],['M6','Integrations'],['M7','Tracing'],['M8','Demo API'],['M9','Demo web'],['M10','Deploy & release'],['M11','Docs & launch']];
-const DONE=3,ELEV=[.9,.84,.75,.7,.61,.56,.48,.42,.34,.26,.17,.05];
+const DONE=4,ELEV=[.9,.84,.75,.7,.61,.56,.48,.42,.34,.26,.17,.05];
 const LAYERS=[
  {name:'Core library',why:'what pip install gets you',state:'use',chips:['Python 3.11–3.13','Pydantic v2','tiktoken','NumPy','PyYAML','Hugging Face tokenizers (extra)']},
  {name:'Tests & tooling',why:'how the guarantees are checked',state:'use',chips:['pytest','Hypothesis','pytest-benchmark','Ruff','Pyright (strict)','uv','pre-commit','GitHub Actions']},
- {name:'Benchmarks',why:'numbers, not claims',state:'next',chips:['BFCL tool calls','HotpotQA','Synthetic long chats','LLM response cache','Parquet results','Charts']},
- {name:'Optional extras',why:'smarter scoring and compression',state:'plan',chips:['sentence-transformers','Cross-encoder reranker','ONNX Runtime','LLMLingua-2','LiteLLM','diskcache','Redis','OpenTelemetry','LangGraph']},
+ {name:'Routing',why:'optional, off by default',state:'use',chips:['Keyword rules','sentence-transformers (extra)','Transformers + PyTorch (extra)']},
+ {name:'Benchmarks',why:'numbers, not claims',state:'use',chips:['BFCL tool calls','HotpotQA','Generated chats','LiteLLM','diskcache','PyArrow','Matplotlib']},
+ {name:'Model scorers',why:'meaning, not just shared words',state:'next',chips:['sentence-transformers','Cross-encoder reranker','ONNX Runtime','LLMLingua-2','LLM summaries']},
+ {name:'Optional extras',why:'caching, tracing, integrations',state:'plan',chips:['Disk cache','Redis','OpenTelemetry','LiteLLM','LangGraph']},
  {name:'Demo API',why:'the playground’s backend',state:'plan',chips:['FastAPI','uvicorn','Server-sent events','slowapi','Upstash Redis','DuckDB','Docker']},
  {name:'Demo web',why:'the playground itself',state:'plan',chips:['Next.js','TypeScript (strict)','Tailwind CSS','shadcn/ui','Motion','Recharts','TanStack Query','Zod','Vitest','Playwright']},
  {name:'Shipping',why:'releases, docs and hosting',state:'plan',chips:['PyPI trusted publishing','MkDocs Material','GitHub Pages','Vercel','Hugging Face Spaces','GHCR']},
@@ -171,6 +173,12 @@ function routeSvg(){
  return `<svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="route-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.13"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>`+
   `<path class="area" d="${line(0,11)}L1150 170L50 170Z"/><path class="todo" d="${line(DONE,11)}"/><path class="done" d="${line(0,DONE)}"/></svg>`;
 }
+// The benchmark chart: numbers from the repo's own report (scripts/ca-playground/bench.cjs), drawn at 2,000 tokens and redrawn by src/ca-playground.js for the other budgets
+const CAB=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','ca-bench.json'),'utf8'));
+const CAB_WAYS=[['contextanvil','ContextAnvil'],['full','Send everything'],['topk','Top-k by keywords'],['truncate','Truncate']];
+const CAB_TESTS=[['tools','Tool selection','Pick the right tool and arguments, out of 10 to 200.','BFCL · 400 questions'],['docs','Documents','Answers that need two paragraphs, hidden among 20 to 100.','HotpotQA · 300 questions'],['chat','Long chats','Recall a fact from early in a 20 to 60 turn chat.','generated · 300 questions'],['mixed','Mixed requests','Needs a tool, a document, the chat, or nothing at all.','generated · 80 questions']];
+const cabTest=([k,name,what,src])=>`<li class="cab-test" data-cab="${k}"><div class="k"><span>${name}</span><span>${src}</span></div><p>${what}</p>
+    <ul>${CAB_WAYS.map(([w,label])=>{const d=CAB.suites[k][w],one=w==='full',r=one?d.right:d.right[0],t=one?d.tokens:d.tokens[0],f=one?d.failed:d.failed?.[0];return `<li data-way="${w}"${w==='contextanvil'?' class="us"':''}><span class="w">${label}</span><span class="bar" aria-hidden="true"><i style="width:${r}%"></i></span><b>${r}%${f?'*':''}</b><span class="t">${t.toLocaleString('en-US')} tokens</span></li>`}).join('')}</ul></li>`;
 function caMain(){
  const p=P[0];
  return `<main id="main">
@@ -181,7 +189,7 @@ function caMain(){
   <p class="eyebrow c-violet">Project 01 · Python library · 2026</p>
   <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
   <p class="lede">A token-budgeted context assembler for LLM apps. When the system prompt, chat history, retrieved docs and tool schemas don’t all fit, it decides what goes in: <strong>ranked, compressed or dropped, never over the limit</strong>, with a report for every cut.</p>
-  <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a>${ext(p.repo,'Source on GitHub')}<a class="btn" href="#how">How it works ↓</a></div>
+  <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a>${ext(p.repo,'Source on GitHub')}<a class="btn" href="#results">Benchmarks ↓</a><a class="btn" href="#how">How it works ↓</a></div>
   <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>${DONE} of ${MILESTONES.length}</b> milestones done · <a href="#route">see the route</a></span></p>
  </div>
 </section>
@@ -229,7 +237,7 @@ function caMain(){
  <div class="sec-head reveal"><h2 id="problem-h">Too much context, <em>one hard limit.</em></h2>
   <p>An LLM app gathers more context than a model will take. Most apps then truncate, which cuts whatever happens to come last: often the one document or tool that mattered. ContextAnvil treats it as a <strong>budgeting problem</strong>. Every piece gets a usefulness score and a few cheaper versions, and the assembler picks the best mix that fits.</p></div>
  <ul class="cards c4">
-  <li class="card reveal"><div class="k"><span>System prompt</span><span>pinned</span></div><h3>Always sent.</h3><p>Pinned items are never dropped. If they alone don’t fit, the build says so instead of guessing.</p></li>
+  <li class="card reveal"><div class="k"><span>System prompt</span><span>pinned</span></div><h3>What’s required goes in.</h3><p>Pinned text is never dropped, and if it alone doesn’t fit, the build says so. A modular prompt can also have optional parts, which compete for space like the rest.</p></li>
   <li class="card reveal"><div class="k"><span>Chat history</span><span>recency</span></div><h3>Recent turns stay whole.</h3><p>Older turns move as one group: kept, summarized or dropped together. Tool calls stay paired with their results.</p></li>
   <li class="card reveal"><div class="k"><span>Retrieved docs</span><span>relevance</span></div><h3>Ranked, then trimmed.</h3><p>Scored against the query. Weaker documents are truncated head-and-tail or left out.</p></li>
   <li class="card reveal"><div class="k"><span>Tool schemas</span><span>retrieval</span></div><h3>Only the tools it needs.</h3><p>The relevant tools make it in, minified when space is tight: names, types and required fields kept.</p></li>
@@ -238,7 +246,7 @@ function caMain(){
 
 <section class="wrap p-sec" id="how" aria-labelledby="how-h">
  <div class="sec-head reveal"><h2 id="how-h">Six steps, <em>one budget.</em></h2>
-  <p><code>build()</code> runs the same pipeline every time, and each stage is swappable: scorers, compressors and the ordering policy are all config. What comes back is the messages to send, the tools to send, and a report on every decision.</p></div>
+  <p><code>build()</code> runs the same pipeline every time, and each stage is swappable: scorers, compressors and the ordering policy are all config. What comes back is the messages to send, the tools to send, and a report on every decision. An optional <strong>routing</strong> step, off by default, can give a small question a smaller prompt.</p></div>
  <div class="how">
   <ol class="cards stages">
    <li class="card reveal"><div class="k"><span>01</span><span>normalize</span></div><h3>Everything becomes an item.</h3><p>System prompt, chat, docs, tools and the query, in whatever shape they arrive.</p></li>
@@ -277,10 +285,30 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
  <div class="sec-head reveal"><h2 id="g-h">What the tests <em>hold it to.</em></h2>
   <p>Each of these is a test that fails the build in CI, on Python 3.11, 3.12 and 3.13.</p></div>
  <ul class="cards c4">
-  <li class="card reveal"><div class="k"><span>Budget</span><span>property tests</span></div><h3>Never over the limit.</h3><p>Hypothesis throws random items, scores and budgets at it, 500+ examples per property. The prompt always fits, or <code>BudgetInfeasibleError</code> says the pinned items alone can’t.</p></li>
-  <li class="card reveal"><div class="k"><span>Pinned</span><span>property tests</span></div><h3>What’s pinned stays in.</h3><p>The system prompt and the query are never dropped. Grouped items, like a tool call and its result, share one decision.</p></li>
+  <li class="card reveal"><div class="k"><span>Budget</span><span>property tests</span></div><h3>Never over the limit.</h3><p>Hypothesis throws random items, scores and budgets at it: 100 examples per property in CI, 1,000 in the thorough run. The prompt always fits, or <code>BudgetInfeasibleError</code> says the pinned items alone can’t.</p></li>
+  <li class="card reveal"><div class="k"><span>Pinned</span><span>property tests</span></div><h3>What’s pinned stays in.</h3><p>Required system text and the query are never dropped. Grouped items, like a tool call and its result, share one decision.</p></li>
   <li class="card reveal"><div class="k"><span>Determinism</span><span>property tests</span></div><h3>Same input, same prompt.</h3><p>Ties break by score, then by id, so a rebuild gives identical messages. Prompt caches stay warm and diffs stay readable.</p></li>
   <li class="card reveal"><div class="k"><span>Speed</span><span>perf tests</span></div><h3>Fast enough to ignore.</h3><p>Allocating 200 items stays under 5 ms. A full build with 50 docs, 80 tools and 40 messages stays under 30 ms.</p></li>
+ </ul>
+</section>
+
+<section class="wrap p-sec" id="results" aria-labelledby="res-h">
+ <div class="sec-head reveal"><h2 id="res-h">Measured, <em>not promised.</em></h2>
+  <p>About 1,080 questions with known answers, each packed four ways and answered by the same model. At a 2,000-token budget ContextAnvil <strong>matches or beats sending everything on all four tests, with 40 to 83% fewer tokens</strong>. On documents, a much simpler method comes out slightly ahead. <a class="ul" href="../../posts/the-average-hid-100-failed-calls/">How the benchmark works</a></p></div>
+ <figure class="cap-box cab reveal" id="cab" aria-labelledby="res-h">
+  <div class="cap-bar"><span class="label" id="cab-l">Right answers, by prompt budget</span>
+   <div class="scen" role="group" aria-label="Prompt budget in tokens">${CAB.budgets.map((b,i)=>`<button type="button" data-cab-b="${i}" aria-pressed="${!i}">${b.toLocaleString('en-US')}</button>`).join('')}</div></div>
+  <ul class="cab-tests">
+   ${CAB_TESTS.map(cabTest).join('\n   ')}
+  </ul>
+  <p class="cab-note" id="cab-note" aria-live="polite">* Failed on all 100 questions with 200 tools, because OpenAI accepts at most 128 per request, so this score covers the other 300. On those same 300, ContextAnvil scores 95% with 1,267 tokens.</p>
+  <figcaption class="mono"><span>One run of one small model, ${CAB.model}, on Dec 23, 2026. Differences of 1 to 3 points can be luck.</span><a href="${P[0].repo}/blob/main/benchmarks/results/REPORT.md" target="_blank" rel="noopener">Full report on GitHub ↗</a></figcaption>
+  <script type="application/json" id="cab-data">${JSON.stringify(CAB)}</script>
+ </figure>
+ <ul class="cards c3 cab-found">
+  <li class="card reveal"><div class="k"><span>Finding</span><span>documents</span></div><h3>More text made it worse.</h3><p>Sending everything always included the answer, yet the model got 53% right. ContextAnvil’s prompts held it 97% of the time and got 61%, with 77% fewer tokens.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Shared words aren’t enough.</h3><p>Top-k edges ahead on documents, 63% to 61%. The second paragraph often shares no words with the question, scores zero and is left out. Scoring by meaning, next on the route, is one way to fix that.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>budget</span></div><h3>The limit held.</h3><p>No prompt in the run went over budget, by its own count or OpenAI’s. For text the two counts match exactly. For tools it counts high, which is safe but leaves some room unused.</p></li>
  </ul>
 </section>
 
@@ -304,7 +332,7 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
 
 <section class="wrap p-sec" id="route" aria-labelledby="route-h">
  <div class="sec-head reveal"><h2 id="route-h">The route <em>to v0.1.</em></h2>
-  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first three are done and the benchmark harness is next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
+  <p>Twelve milestones, each with acceptance criteria and a stop for review. The first four are done and model-based scorers are next. <strong>Never cut:</strong> the property tests, the benchmarks, and the playground’s core interaction.</p></div>
  <div class="route reveal">
   ${routeSvg()}
   <ol>

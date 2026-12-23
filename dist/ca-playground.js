@@ -1,3 +1,22 @@
+// ContextAnvil benchmarks: redraw the bars for the chosen prompt budget
+(function(){
+'use strict';
+const fig=document.getElementById('cab');
+if(!fig)return;
+const data=JSON.parse(document.getElementById('cab-data').textContent),note=document.getElementById('cab-note'),first=note.textContent,NAME={topk:'Top-k',truncate:'Truncate'};
+fig.querySelectorAll('[data-cab-b]').forEach(btn=>btn.addEventListener('click',()=>{
+ const i=+btn.dataset.cabB,over=[];
+ fig.querySelectorAll('[data-cab-b]').forEach(o=>o.setAttribute('aria-pressed',o===btn));
+ fig.querySelectorAll('[data-cab]').forEach(test=>test.querySelectorAll('[data-way]').forEach(row=>{
+  const way=row.dataset.way,d=data.suites[test.dataset.cab][way];if(way==='full')return;
+  const failed=d.failed?d.failed[i]:0;if(failed)over.push([NAME[way],failed]);
+  row.querySelector('i').style.width=d.right[i]+'%';row.querySelector('b').textContent=d.right[i]+'%'+(failed?'*':'');
+  row.querySelector('.t').textContent=d.tokens[i].toLocaleString('en-US')+' tokens';
+ }));
+ note.textContent=i?`* Some calls failed, because OpenAI accepts at most 128 tools per request, and scores leave those questions out. Of the 400, Send everything failed ${data.suites.tools.full.failed}${over.map(([n,f],k)=>`${k===over.length-1?' and':','} ${n} ${f}`).join('')}. ContextAnvil failed none.`:first;
+}));
+})();
+
 // ContextAnvil playground: the interface around ca-engine.js. Loads the data exported from the real
 // library (scores, token counts, cheaper versions), runs the ported allocator on every change, and
 // shows the six stages, each item's options, the final prompt and the report.
