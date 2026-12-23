@@ -600,6 +600,9 @@ section{scroll-margin-top:84px}
 .bars-pair{display:grid;gap:3px}
 .bar{display:flex;align-items:center;gap:7px}.bar i{flex:none;height:14px;width:calc((100% - 34px)*var(--w));border:1px solid var(--muted);border-radius:0 4px 4px 0}.bar b{font:400 12px/1 var(--mono);color:var(--muted)}
 .bar.b i{background:var(--c-gold);border-color:var(--c-gold)}.bar.b b{font-weight:500;color:var(--text)}
+.bar.miss i{border:1px dashed var(--flag);background:color-mix(in srgb,var(--flag) 13%,transparent)}.bar.miss b{color:var(--flag)}
+.range-row{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center}.range-row+.range-row{margin-top:14px}
+.range .bar i{height:22px;width:calc((100% - 122px)*var(--w));border-style:dashed}.range .bar s{display:block;height:100%;background:color-mix(in srgb,var(--muted) 38%,transparent)}.range .bar b{color:var(--text);white-space:nowrap}.range .bar.b i{border-style:solid}
 .chat-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}.chat .key{margin-bottom:16px}
 .cells{display:flex;align-items:center;gap:3px}.cells i{flex:0 1 30px;height:20px;border-radius:3px;border:1px solid var(--c-violet);background:color-mix(in srgb,var(--c-violet) 20%,transparent)}.cells .t{border-color:var(--c-gold);background:var(--c-gold)}.cells b{margin-left:6px;font:400 12px/1 var(--mono);color:var(--muted)}
 .chat .key .a::before{border-color:var(--c-violet);background:color-mix(in srgb,var(--c-violet) 20%,transparent)}
@@ -629,6 +632,7 @@ section{scroll-margin-top:84px}
  .fit-bar{flex-direction:column;height:auto;margin-top:12px}.seg{flex:none;height:max(26px,calc(var(--n)*1.9px))}
  .lim{width:auto;margin:5px 0;border-left:0;border-top:2px dashed var(--flag);padding-top:4px}.lim b{position:static;display:block;transform:none;text-align:center}
  .bars-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.bars-name{text-align:left}.bars-pair{grid-row:2;grid-column:1/-1}
+ .range-row{grid-template-columns:minmax(0,1fr);gap:6px}
  .chat-row{grid-template-columns:74px minmax(0,1fr);gap:8px}.chat-row .bars-name{font-size:13px}
  .pc-row{grid-template-columns:50px minmax(0,1fr);gap:4px 10px}.pc-end{grid-column:2;font-size:12px}.stacked .pc-end{grid-column:auto}
 }

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A token is not four letters. · Misaq</title>
-<meta name="description" content="Building a context assembler from scratch, part 2 of 8: counting.">
+<meta name="description" content="Building a context assembler from scratch, part 2 of 9: counting.">
 <link rel="canonical" href="https://misaque.dev/posts/a-token-is-not-four-letters/">
-<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/a-token-is-not-four-letters/"><meta property="og:title" content="A token is not four letters. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 2 of 8: counting.">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/a-token-is-not-four-letters/"><meta property="og:title" content="A token is not four letters. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 2 of 9: counting.">
 <meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
 <link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=a1834d067e">
+<link rel="stylesheet" href="../../site.css?v=1b41e0fb7c">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
@@ -25,14 +25,14 @@
  <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
  <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
 </div><div class="read-progress" aria-hidden="true"><i></i></div></header>
-<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>02 / 02</b></span></div>
+<div class="p-ridge ridge" data-seed="714" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>02 / 03</b></span></div>
 <main id="main" class="wrap">
  <article class="post" aria-labelledby="post-title">
   <header class="post-head reveal">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
    <p class="eyebrow c-gold">Article 02 · <time datetime="2026-12-19">Dec 19, 2026</time> · 6 min read</p>
    <h1 id="post-title">A token is not four letters.</h1>
-   <p class="lede">Building a context assembler from scratch, part 2 of 8: counting.</p>
+   <p class="lede">Building a context assembler from scratch, part 2 of 9: counting.</p>
    <ul class="chips" aria-label="Topics"><li class="chip">ContextAnvil</li><li class="chip">LLMs</li><li class="chip">Tokenizers</li></ul>
   </header>
   <div class="post-grid">
@@ -75,7 +75,8 @@
     <p>The message formula is OpenAI's published one. I haven't checked it against what the API actually bills, because that takes paid calls. The tool count is a deliberate guess on the high side, also unchecked.</p>
     <p>For Claude and unknown models, the estimate can be too low, and nothing catches it yet. Two possible fixes: use the provider's counting API when there is one, or keep a safety margin when a count is only an estimate. I haven't built either.</p>
     <h2 id="next">Next</h2>
-    <p>Part 3: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing.</p>
+    <p><a href="../the-average-hid-100-failed-calls/">Part 3: the average hid 100 failed calls.</a> How to tell whether any of this helps.</p>
+    <p>Part 4: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing.</p>
     <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">on GitHub</a> (still building!), and you can try the early demo in the <a href="../../projects/contextanvil/#playground">ContextAnvil playground</a>.</p>
     <footer class="post-foot">
      <div class="src"><p>This article was first published on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2134173093421879459" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
@@ -84,7 +85,7 @@
    </div>
   </div>
  </article>
- <nav class="p-next" aria-label="More writing"><a class="next" href="../byte-pair-encoding/"><span class="mono">Older · Note 05 →</span><span class="t">How does a tokenizer know where to cut your text?</span></a></nav>
+ <nav class="p-next" aria-label="More writing"><a class="prev" href="../the-average-hid-100-failed-calls/"><span class="mono">← Newer · Article 03</span><span class="t">The average hid 100 failed calls.</span></a><a class="next" href="../byte-pair-encoding/"><span class="mono">Older · Note 05 →</span><span class="t">How does a tokenizer know where to cut your text?</span></a></nav>
 </main>
 <footer class="wrap site-foot">
  <div class="foot-grid">

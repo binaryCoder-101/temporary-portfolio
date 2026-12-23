@@ -22,11 +22,12 @@
 .art-cover .cut rect{fill:color-mix(in srgb,var(--flag) 24%,transparent);stroke:var(--flag);stroke-width:1.2}
 .art-cover .cut{transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .5s}.art:hover .cut{transform:translateY(9px);opacity:.5}
 .art-cover .edge{fill:none;stroke:var(--flag);stroke-width:2;stroke-dasharray:5 4}
+.art-cover .miss{fill:color-mix(in srgb,var(--flag) 9%,transparent);stroke:var(--flag);stroke-width:1.2;stroke-dasharray:4 3;transition:fill .4s}.art:hover .miss{fill:color-mix(in srgb,var(--flag) 45%,transparent)}
 .art-cover .hid{fill:color-mix(in srgb,var(--c-violet) 20%,transparent);stroke:var(--c-violet);stroke-width:1.2;transition:fill .4s}.art:hover .hid{fill:color-mix(in srgb,var(--c-violet) 62%,transparent)}
 /* Earlier articles: a slim card with the artwork as a thumbnail */
 .art.slim{grid-template-columns:210px minmax(0,1fr)}
 .slim .art-cover{order:-1;justify-content:center;padding:20px;border-left:0;border-right:1px solid var(--line)}.slim .art-cap{display:none}
-.slim .cut rect{stroke:none;fill:color-mix(in srgb,var(--flag) 78%,transparent)}.slim .hid{stroke:none;fill:color-mix(in srgb,var(--c-violet) 62%,transparent)}.slim .edge{display:none}
+.slim .cut rect{stroke:none;fill:color-mix(in srgb,var(--flag) 78%,transparent)}.slim .hid{stroke:none;fill:color-mix(in srgb,var(--c-violet) 62%,transparent)}.slim .miss{stroke:none;fill:color-mix(in srgb,var(--flag) 78%,transparent)}.slim .edge{display:none}
 .slim .art-text{justify-content:center;padding:20px 26px}
 .slim .ttl{font-size:29px;line-height:1.08;margin-top:8px}.slim .ex{font-size:14px;line-height:1.5;margin:7px 0 0}
 @media (max-width:860px){

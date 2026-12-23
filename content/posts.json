@@ -1,13 +1,319 @@
 [
   {
+    "title": "The average hid 100 failed calls.",
+    "slug": "the-average-hid-100-failed-calls",
+    "kind": "article",
+    "series": {
+      "name": "Building ContextAnvil",
+      "part": 3,
+      "of": 9,
+      "next": "the rarest word wins"
+    },
+    "cover": {
+      "columns": 20,
+      "scored": 75,
+      "failed": 25,
+      "top": [
+        "400 questions",
+        "300 scored"
+      ],
+      "bottom": "The other 100 failed, and the average skipped them."
+    },
+    "date": "2026-12-24",
+    "tags": [
+      "ContextAnvil",
+      "LLMs",
+      "Benchmarks"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2135825714318614661",
+    "excerpt": "Building a context assembler from scratch, part 3 of 9: measuring before trusting.",
+    "blocks": [
+      [
+        "p",
+        "A new medicine isn't tested by giving it to people and asking if they feel better. It's compared with what doctors already use, on the same kind of patients, and every patient who drops out is counted. Average only the ones who finished, and a drug that made half of them quit can look great."
+      ],
+      [
+        "p",
+        "Testing a prompt works the same way."
+      ],
+      [
+        "p",
+        "Parts [1](../your-prompt-fits/) and [2](../a-token-is-not-four-letters/) showed why simple prompt packing breaks and how counting tokens really works. Parts 4 to 8 explain how ContextAnvil chooses what goes in. This part comes first: how do you know any of it helps?"
+      ],
+      [
+        "p",
+        "The short version of the answer: at a 2,000-token budget, ContextAnvil matched or beat sending everything on all four tests, with 40 to 83% fewer tokens. On one test it didn't beat a much simpler method. The full results come in part 9, after a fix. This part is about the test itself, and two places where it gave a misleading answer at first."
+      ],
+      [
+        "h2",
+        "Questions with known answers"
+      ],
+      [
+        "p",
+        "A benchmark is a fixed set of questions whose right answers you already know. You build a prompt for each one, ask the model, and check the reply."
+      ],
+      [
+        "p",
+        "I used four sets, about 1,080 questions in all:"
+      ],
+      [
+        "ul",
+        [
+          "Tools: pick the right tool, with the right arguments, out of 10 to 200 (BFCL, a public tool-calling test).",
+          "Documents: questions that need two paragraphs, hidden among 20 to 100 (HotpotQA, a public question set).",
+          "Long chats: recall a fact mentioned early in a 20 to 60 turn chat.",
+          "Mixed: requests that need tools, documents, chat memory, or nothing at all."
+        ]
+      ],
+      [
+        "p",
+        "The last two are generated from templates. Every question comes with far more material than fits, and only a small part of it is needed."
+      ],
+      [
+        "h2",
+        "Compare with something simple"
+      ],
+      [
+        "p",
+        "A score alone says nothing. Is 61% good? Only if something simpler does worse on the same questions with the same budget."
+      ],
+      [
+        "p",
+        "So every question is packed four ways:"
+      ],
+      [
+        "ul",
+        [
+          "full: send everything, no limit.",
+          "truncate: keep material in its original order until the budget is full.",
+          "topk: keep the documents that share the most words with the question.",
+          "ContextAnvil."
+        ]
+      ],
+      [
+        "p",
+        "All four use the same token counter. Otherwise “the same budget” wouldn't really be the same, and a difference could come from counting instead of choosing."
+      ],
+      [
+        "p",
+        "ContextAnvil also runs in a few variants with one part switched off or changed. These are called ablations, and they show what each part contributes."
+      ],
+      [
+        "h2",
+        "Scoring is strict"
+      ],
+      [
+        "p",
+        "A short answer is right only if it matches the expected answer exactly, after both are cleaned up: lower case, no punctuation, no “a” or “the”. “Greenwich Village, New York City.” matches. “Greenwich Village.” doesn't."
+      ],
+      [
+        "p",
+        "Strict scoring sometimes marks a true answer wrong. One question asks what government position was held by the woman who played Corliss Archer in the film Kiss and Tell. With all 100 paragraphs in front of it, the model answered “United States ambassador to Ghana and to Czechoslovakia”. That's true. The expected answer is “Chief of Protocol”, which is also true, so it was scored wrong."
+      ],
+      [
+        "p",
+        "That hits every method equally, so comparisons stay fair. But the scores are lower than how often the answers were actually reasonable."
+      ],
+      [
+        "h2",
+        "Was the answer even in the prompt?"
+      ],
+      [
+        "p",
+        "When an answer is wrong, there are two possible reasons. The prompt didn't contain what was needed, or it did and the model still got it wrong. Those need different fixes, so every result records whether the needed paragraphs or tool made it into the prompt."
+      ],
+      [
+        "bars",
+        {
+          "a": "answer in the prompt",
+          "b": "answer right",
+          "unit": "%",
+          "rows": [
+            [
+              "send everything",
+              100,
+              53
+            ],
+            [
+              "topk",
+              96,
+              63
+            ],
+            [
+              "ContextAnvil",
+              97,
+              61
+            ]
+          ],
+          "strong": "Document questions at 2,000 tokens. Most wrong answers had what they needed."
+        }
+      ],
+      [
+        "p",
+        "On the document questions at 2,000 tokens, ContextAnvil's prompts contained the answer 97% of the time, yet only 61% of its answers were right. topk: 96% and 63%. Sending everything: 100% and 53%."
+      ],
+      [
+        "p",
+        "So for these questions packing is not the main limit. Most wrong answers had everything they needed. And more text made the model worse, not better."
+      ],
+      [
+        "p",
+        "The Corliss Archer question shows the other kind of failure. The paragraph about Shirley Temple, who played her, never mentions Corliss Archer. It shares no words with the question, so ContextAnvil and topk both left it out. ContextAnvil's model then answered with Janet Waldo, who played the part on the radio, and said she held no government position."
+      ],
+      [
+        "h2",
+        "Test the test bench for free"
+      ],
+      [
+        "p",
+        "A benchmark is code, and code has bugs. Finding them with paid calls is expensive."
+      ],
+      [
+        "p",
+        "So the harness has a fake model. It reads the answer key and answers correctly exactly when the needed material is in the prompt. Its scores mean nothing, because it cheats. But a run with it builds every prompt, scores every reply and checks every budget, for free. It runs on every push to the repo."
+      ],
+      [
+        "h2",
+        "Ask before spending"
+      ],
+      [
+        "p",
+        "A real run first builds every prompt, counts the tokens, checks which replies are already saved from earlier runs, prints a price range, and waits for a yes."
+      ],
+      [
+        "p",
+        "The first estimate for the full run was $17.65 to $22.56."
+      ],
+      [
+        "range",
+        {
+          "unit": "$",
+          "rows": [
+            [
+              "first estimate",
+              17.65,
+              22.56
+            ],
+            [
+              "each request sent once",
+              4.85,
+              5.95
+            ],
+            [
+              "what it cost",
+              3.59
+            ]
+          ],
+          "strong": "26,017 of the 33,480 calls repeated a request already in the same run."
+        }
+      ],
+      [
+        "p",
+        "That was too high, so I looked at why. 26,017 of the 33,480 calls repeated a request that was already in the same run. Once the budget is big enough for everything, several methods build exactly the same prompt. Replies were saved and reused, but only after the first one came back. With 8 calls in flight at a time, many copies would have been paid for twice."
+      ],
+      [
+        "p",
+        "The fix: send each distinct request once, and reuse the reply for every copy. The estimate dropped to $4.85 to $5.95. The run cost $3.59, because the replies were short."
+      ],
+      [
+        "p",
+        "There was a side effect worth having. Before the fix, two identical prompts were sent at the same moment. One got “Greenwich Village.” and the other “Greenwich Village, New York City.”, even with randomness turned down to zero. One was scored wrong and one right, for the same prompt. Now every distinct prompt gets one answer, so a difference between two methods comes from their prompts, not from luck."
+      ],
+      [
+        "h2",
+        "The average that hid 100 failures"
+      ],
+      [
+        "p",
+        "OpenAI accepts at most 128 tools in one request. Sending all 200 tools failed on every 200-tool question."
+      ],
+      [
+        "p",
+        "Failed calls can't be scored, so they're left out of the averages. That made full look like 94% on tool selection: an average over 300 questions, not 400. ContextAnvil's 93% did include the 200-tool questions, which it got right 87% of the time. The first version of the report compared those two numbers and said ContextAnvil “does not reach” sending everything."
+      ],
+      [
+        "bars",
+        {
+          "a": "send everything",
+          "b": "ContextAnvil at 2,000 tokens",
+          "unit": "%",
+          "failed": "failed, max 128",
+          "rows": [
+            [
+              "10 tools",
+              97,
+              96
+            ],
+            [
+              "50 tools",
+              94,
+              95
+            ],
+            [
+              "100 tools",
+              92,
+              94
+            ],
+            [
+              "200 tools",
+              null,
+              87
+            ]
+          ],
+          "strong": "Averages skip failed calls, so “send everything” was scored on 300 questions, not 400."
+        }
+      ],
+      [
+        "p",
+        "On the same 300 questions, ContextAnvil scores 95% against 94%, with 1,267 tokens instead of 6,721."
+      ],
+      [
+        "p",
+        "The report now lists failed calls under every test, and compares methods only on the questions where both ran."
+      ],
+      [
+        "h2",
+        "Checking part 2's guess"
+      ],
+      [
+        "p",
+        "Part 2 left a question open: does ContextAnvil's count match what OpenAI actually charges? Every reply from the API includes OpenAI's own count, so now there's an answer."
+      ],
+      [
+        "p",
+        "For documents and chats, the two counts were identical in every one of the 18,600 results. For tools, ContextAnvil's count is higher, by 22 to 5,819 tokens per prompt. That's the safe side, since it never goes over the limit, but it leaves room unused when there are many tools."
+      ],
+      [
+        "h2",
+        "What I'm not claiming"
+      ],
+      [
+        "p",
+        "This is one run of one small model, gpt-4o-mini, with 80 to 400 questions per set. Differences of one to three points can be luck. Two of the four sets are generated by the project itself. The tool check is a simplified version of BFCL's."
+      ],
+      [
+        "h2",
+        "Next"
+      ],
+      [
+        "p",
+        "Part 4: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
+      ],
+      [
+        "p",
+        "The repo is [on GitHub](https://github.com/binaryCoder-101/contextanvil) (still building!), and you can try the early demo in the [ContextAnvil playground](../../projects/contextanvil/#playground)."
+      ]
+    ]
+  },
+  {
     "title": "A token is not four letters.",
     "slug": "a-token-is-not-four-letters",
     "kind": "article",
     "series": {
       "name": "Building ContextAnvil",
       "part": 2,
-      "of": 8,
-      "next": "the rarest word wins"
+      "of": 9,
+      "next": "the average hid 100 failed calls"
     },
     "cover": {
       "chat": [
@@ -60,7 +366,7 @@
       "Tokenizers"
     ],
     "source": "https://x.com/BinaryCoder101/status/2134173093421879459",
-    "excerpt": "Building a context assembler from scratch, part 2 of 8: counting.",
+    "excerpt": "Building a context assembler from scratch, part 2 of 9: counting.",
     "blocks": [
       [
         "p",
@@ -382,7 +688,11 @@
       ],
       [
         "p",
-        "Part 3: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
+        "[Part 3: the average hid 100 failed calls.](../the-average-hid-100-failed-calls/) How to tell whether any of this helps."
+      ],
+      [
+        "p",
+        "Part 4: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
       ],
       [
         "p",
@@ -787,7 +1097,7 @@
     "series": {
       "name": "Building ContextAnvil",
       "part": 1,
-      "of": 8,
+      "of": 9,
       "next": "a token is not four letters"
     },
     "cover": {
@@ -816,7 +1126,7 @@
       "Context"
     ],
     "source": "https://x.com/BinaryCoder101/status/2133584049457492065",
-    "excerpt": "Building a context assembler from scratch, part 1 of 8: why the simple ways break.",
+    "excerpt": "Building a context assembler from scratch, part 1 of 9: why the simple ways break.",
     "blocks": [
       [
         "p",
@@ -1020,7 +1330,7 @@
       ],
       [
         "p",
-        "This is a tiny example, built to show the failures clearly. The token counts are real, made with the tokenizer used by GPT-4o. I haven't measured yet how much better a model answers with well-packed prompts. That's part 8, and I'll publish the result whichever way it goes."
+        "This is a tiny example, built to show the failures clearly. The token counts are real, made with the tokenizer used by GPT-4o. I haven't measured yet how much better a model answers with well-packed prompts. That's part 9, and I'll publish the result whichever way it goes."
       ],
       [
         "h2",

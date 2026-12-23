@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your prompt fits. The answer got cut off. · Misaq</title>
-<meta name="description" content="Building a context assembler from scratch, part 1 of 8: why the simple ways break.">
+<meta name="description" content="Building a context assembler from scratch, part 1 of 9: why the simple ways break.">
 <link rel="canonical" href="https://misaque.dev/posts/your-prompt-fits/">
-<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/your-prompt-fits/"><meta property="og:title" content="Your prompt fits. The answer got cut off. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 1 of 8: why the simple ways break.">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/your-prompt-fits/"><meta property="og:title" content="Your prompt fits. The answer got cut off. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 1 of 9: why the simple ways break.">
 <meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
 <link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=a1834d067e">
+<link rel="stylesheet" href="../../site.css?v=1b41e0fb7c">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
@@ -25,14 +25,14 @@
  <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
  <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
 </div><div class="read-progress" aria-hidden="true"><i></i></div></header>
-<div class="p-ridge ridge" data-seed="740" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>01 / 02</b></span></div>
+<div class="p-ridge ridge" data-seed="753" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>01 / 03</b></span></div>
 <main id="main" class="wrap">
  <article class="post" aria-labelledby="post-title">
   <header class="post-head reveal">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
    <p class="eyebrow c-gold">Article 01 · <time datetime="2026-12-17">Dec 17, 2026</time> · 3 min read</p>
    <h1 id="post-title">Your prompt fits. The answer got cut off.</h1>
-   <p class="lede">Building a context assembler from scratch, part 1 of 8: why the simple ways break.</p>
+   <p class="lede">Building a context assembler from scratch, part 1 of 9: why the simple ways break.</p>
    <ul class="chips" aria-label="Topics"><li class="chip">ContextAnvil</li><li class="chip">LLMs</li><li class="chip">Context</li></ul>
   </header>
   <div class="post-grid">
@@ -65,7 +65,7 @@
     <p>All three treat a prompt as a pile of text with a maximum size. None of them asks which piece matters for this question.</p>
     <p>Fixing that takes a few separate steps: count exactly, score every piece against the question, choose the best set that fits, and check the result before sending it. Each step turned out to be harder than it sounds, and each gets its own part.</p>
     <h2 id="what-i-m-not-claiming">What I'm not claiming</h2>
-    <p>This is a tiny example, built to show the failures clearly. The token counts are real, made with the tokenizer used by GPT-4o. I haven't measured yet how much better a model answers with well-packed prompts. That's part 8, and I'll publish the result whichever way it goes.</p>
+    <p>This is a tiny example, built to show the failures clearly. The token counts are real, made with the tokenizer used by GPT-4o. I haven't measured yet how much better a model answers with well-packed prompts. That's part 9, and I'll publish the result whichever way it goes.</p>
     <h2 id="next">Next</h2>
     <p><a href="../a-token-is-not-four-letters/">Part 2: a token is not four letters.</a> How counting really works, and the tokens you pay for but never see.</p>
     <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">on GitHub</a> (still building!), and you can try the early demo in the <a href="../../projects/contextanvil/#playground">ContextAnvil playground</a>.</p>

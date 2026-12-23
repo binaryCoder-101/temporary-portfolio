@@ -6,7 +6,17 @@
     <atom:link href="https://misaque.dev/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Articles and short notes on LLMs, search and AI agents.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>The average hid 100 failed calls.</title>
+      <link>https://misaque.dev/posts/the-average-hid-100-failed-calls/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/the-average-hid-100-failed-calls/</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+      <category>ContextAnvil</category>
+      <category>LLMs</category>
+      <category>Benchmarks</category>
+      <description>Building a context assembler from scratch, part 3 of 9: measuring before trusting.</description>
+    </item>
     <item>
       <title>A token is not four letters.</title>
       <link>https://misaque.dev/posts/a-token-is-not-four-letters/</link>
@@ -15,7 +25,7 @@
       <category>ContextAnvil</category>
       <category>LLMs</category>
       <category>Tokenizers</category>
-      <description>Building a context assembler from scratch, part 2 of 8: counting.</description>
+      <description>Building a context assembler from scratch, part 2 of 9: counting.</description>
     </item>
     <item>
       <title>How does a tokenizer know where to cut your text?</title>
@@ -45,7 +55,7 @@
       <category>ContextAnvil</category>
       <category>LLMs</category>
       <category>Context</category>
-      <description>Building a context assembler from scratch, part 1 of 8: why the simple ways break.</description>
+      <description>Building a context assembler from scratch, part 1 of 9: why the simple ways break.</description>
     </item>
     <item>
       <title>TF-IDF: Why rare words matter in search</title>

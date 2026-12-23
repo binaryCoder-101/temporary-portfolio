@@ -665,6 +665,7 @@ const SCENES={
  'agent-loop':note('pines:flip','crag',72),
  'inverted-index':note('lake','pines',73),
  'your-prompt-fits':note('gondola','lake:flip',74),
+ 'the-average-hid-100-failed-calls':note('bridge:flip','towers',78),
  'a-token-is-not-four-letters':note('trailhead','lake',77),
  tokens:note('towers','crag',75),
  'byte-pair-encoding':note('bridge','pines',76)
@@ -683,7 +684,7 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
 // Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
 const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
@@ -702,10 +703,15 @@ function fitFig(v){
  const seg=(cls)=>([t,n])=>`<span class="seg${cls}${n<16?' sm':''}" style="--n:${n}">${esc(t)}</span>`,names=a=>a.map(([t])=>t).join(', ');
  return `<figure class="fig fit"><p class="fig-label">${esc(v.label)}</p><div class="fit-bar" role="img" aria-label="${esc(`Kept: ${names(v.keep)}. Cut: ${names(v.cut)}.`)}">${v.keep.map(seg('')).join('')}<span class="lim"><b>${esc(v.limit)}</b></span>${v.cut.map(seg(' cut')).join('')}</div>${caption(v)}</figure>`;
 }
-// bars: two counts for each row, and, when there is something to say, the difference or a verdict
+// bars: two counts for each row, and, when there is something to say, the difference or a verdict. A count of null is a run that failed
 function barsFig(v){
- const max=Math.max(...v.rows.flatMap(r=>[r[1],r[2]])),bar=(cls,n)=>`<span class="bar ${cls}" style="--w:${(n/max).toFixed(3)}"><i></i><b>${n}</b></span>`;
- return `<figure class="fig bars"><p class="fig-label key"><span class="a">${esc(v.a)}</span><span class="b">${esc(v.b)}</span></p>${v.rows.map(([t,a,b,d])=>`<div class="bars-row" role="img" aria-label="${esc(`${t}: ${v.a} ${a}, ${v.b} ${b}${d?`, ${d}`:''}`)}"><span class="bars-name">${esc(t)}</span><span class="bars-pair">${bar('a',a)}${bar('b',b)}</span>${d?`<span class="bars-diff${/^\+|too low/.test(d)?' over':''}">${esc(d.replace('-','−'))}</span>`:''}</div>`).join('')}${caption(v)}</figure>`;
+ const max=Math.max(...v.rows.flatMap(r=>[r[1],r[2]])),num=n=>n===null?v.failed:n+(v.unit||''),bar=(cls,n)=>`<span class="bar ${cls}${n===null?' miss':''}" style="--w:${n===null?.3:(n/max).toFixed(3)}"><i></i><b>${esc(num(n))}</b></span>`;
+ return `<figure class="fig bars"><p class="fig-label key"><span class="a">${esc(v.a)}</span><span class="b">${esc(v.b)}</span></p>${v.rows.map(([t,a,b,d])=>`<div class="bars-row" role="img" aria-label="${esc(`${t}: ${v.a} ${num(a)}, ${v.b} ${num(b)}${d?`, ${d}`:''}`)}"><span class="bars-name">${esc(t)}</span><span class="bars-pair">${bar('a',a)}${bar('b',b)}</span>${d?`<span class="bars-diff${/^\+|too low/.test(d)?' over':''}">${esc(d.replace('-','−'))}</span>`:''}</div>`).join('')}${caption(v)}</figure>`;
+}
+// range: one bar for each row. The solid part is the low end, the dashed part runs to the high end
+function rangeFig(v){
+ const max=Math.max(...v.rows.flatMap(r=>r.slice(1))),w=n=>`style="--w:${(n/max).toFixed(3)}"`,num=n=>v.unit+n.toFixed(2);
+ return `<figure class="fig range">${v.rows.map(([t,lo,hi],i)=>{const say=num(lo)+(hi?` to ${num(hi)}`:'');return `<div class="range-row" role="img" aria-label="${esc(`${t}: ${say}`)}"><span class="bars-name">${esc(t)}</span><span class="bar${i===v.rows.length-1?' b':''}" ${w(hi||lo)}><i>${hi?`<s style="width:${(lo/hi*100).toFixed(1)}%"></s>`:''}</i><b>${esc(say)}</b></span></div>`}).join('')}${caption(v)}</figure>`;
 }
 // chat: one row for each message, one block for each token: what was typed, then the format around it
 function chatFig(v){
@@ -720,6 +726,7 @@ function piecesFig(v){
 function block([type,v]){
  if(type==='fit')return fitFig(v);
  if(type==='bars')return barsFig(v);
+ if(type==='range')return rangeFig(v);
  if(type==='chat')return chatFig(v);
  if(type==='pieces')return piecesFig(v);
  if(type==='ul')return `<ul>${v.map(t=>`<li>${prose(t)}</li>`).join('')}</ul>`;
@@ -757,7 +764,7 @@ function postMain(p,i){
 }
 // ---------- Article cards, for the home page and the writing page (styles in src/articles.css) ----------
 const ART_CSS=fs.readFileSync(path.join(SRC,'articles.css'),'utf8').replace(/\r\n/g,'\n');
-// Covers are drawn from the article's own example, one block for each token, all on the same 458 x 206 canvas
+// Covers are drawn from the article's own example, one block for each token (or a few questions), all 458 wide
 const H=26,G=4,blk=(x,y,w,attr='')=>`<rect x="${+x.toFixed(2)}" y="${y}" width="${+w.toFixed(2)}" height="${H}" rx="3"${attr}/>`;
 // keep and cut: a prompt that runs past its limit (the dashed edge)
 function promptArt(c){
@@ -778,7 +785,12 @@ function chatArt(c){
  });
  return `<svg viewBox="0 0 458 ${c.chat.length*(H+G)-G}">${rows.join('')}</svg>`;
 }
-const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.chat?chatArt(c):promptArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
+// scored and failed: questions in a test, where the failed ones are empty
+function testArt(c){
+ const step=462/c.columns,n=c.scored+c.failed;
+ return `<svg viewBox="0 0 458 ${Math.ceil(n/c.columns)*(H+G)-G}">${[...Array(n).keys()].map(k=>blk(k%c.columns*step,Math.floor(k/c.columns)*(H+G),step-G,k<c.scored?' opacity=".5"':' class="miss"')).join('')}</svg>`;
+}
+const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.chat?chatArt(c):c.scored?testArt(c):promptArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
 // The series as a small climb, one stop for each part, with the flag on the last
 function seriesTrail(s){
  const X=i=>+(4+i*136/(s.of-1)).toFixed(1),Y=i=>+(42-28*Math.pow(i/(s.of-1),1.25)-(i%2?3:0)).toFixed(1),pts=[...Array(s.of).keys()],e=s.of-1;
