@@ -17,16 +17,25 @@
 .th-ca .row{fill:var(--surface-2)}.th-ca .hit,.th-ca .pl{fill:var(--accent);transition:opacity .45s}.th-ca .hit{opacity:calc(.14*var(--on))}.th-ca .pl{opacity:var(--on)}
 .th-ca .drop{opacity:calc(1 - .62*var(--on));transition:opacity .45s}
 .th-ca .cut{stroke:var(--text);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .4s,opacity .1s}
-/* NeuroGrad: the values go forward through the network, then the gradients come back */
-.th-ng path{fill:none;stroke-linecap:round}
-.th-ng .wire{stroke:var(--muted);stroke-width:1;opacity:.32}
-.th-ng .fw,.th-ng .bw{stroke-dasharray:1;transition-property:stroke-dashoffset,opacity;transition-duration:calc(.02s + .34s*var(--on)),calc(.3s - .25s*var(--on));transition-timing-function:ease-in-out}
-.th-ng .fw{stroke:var(--accent);stroke-width:1.4;opacity:calc(.75*var(--on));stroke-dashoffset:calc(1 - var(--on))}
-.th-ng .bw{stroke:var(--c-rose);stroke-width:var(--w);opacity:var(--on);stroke-dashoffset:calc(var(--on) - 1)}
-.th-ng circle{transition-property:opacity,transform;transition-duration:.3s;transform-box:fill-box;transform-origin:center}
-.th-ng .node{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
-.th-ng .lit{fill:var(--accent);opacity:var(--on);transform:scale(calc(.4 + .6*var(--on)));transition-timing-function:cubic-bezier(.3,1.5,.5,1)}
-.th-ng .ring{fill:none;stroke:var(--c-rose);stroke-width:2;opacity:var(--on);transform:scale(calc(1.5 - .5*var(--on)))}
+/* NeuroGrad: a wave of values goes forward through the network, then the gradients come back. Glacier forward, alpenglow back, as on the article cards */
+.th-ng{--ice-1:#a5f3e6;--ice-2:#4aa3d8;--ice-3:#7a74ee;--glow-1:#ff9d7c;--glow-2:#ec4fa6;--flash:#fff}
+.light .th-ng{--ice-1:#2fa99d;--ice-2:#3a83bd;--ice-3:#453d9e;--glow-1:#e0644f;--glow-2:#a3267f;--flash:var(--ice-3)}
+.th-ng .i1{stop-color:var(--ice-1)}.th-ng .i2{stop-color:var(--ice-2)}.th-ng .i3{stop-color:var(--ice-3)}.th-ng .g1{stop-color:var(--glow-1)}.th-ng .g2{stop-color:var(--glow-2)}
+.th-ng use{fill:none;stroke-linecap:round;transition:opacity .35s}
+.th-ng .wire{stroke:var(--muted);stroke-width:.6;opacity:.26}
+.th-ng .fw{stroke:url(#ng-ice);stroke-width:.75;opacity:calc(.5*var(--on))}
+.th-ng .bw{stroke:url(#ng-glow);stroke-width:1.7;opacity:var(--on)}.th-ng .bw.faint{stroke-width:.8;opacity:calc(.5*var(--on))}
+.th-ng .flash{stroke:var(--flash);stroke-width:.9;opacity:calc(.75*var(--on))}.th-ng .flash.warm{stroke:var(--glow-1)}
+/* The wave: a wipe that leaves the colour behind, and a bright band at its front. Going back to rest, both wait for the fade and then reset unseen */
+.th-ng .wipe,.th-ng .wave{--t:.95s;transition:transform calc(var(--t)*var(--on)) linear calc(var(--at,0s)*var(--on) + .35s*(1 - var(--on)))}
+.th-ng .back{--at:1.05s}
+.th-ng .wipe{transform:scaleX(var(--on))}.th-ng .wipe.back{transform-origin:320px 0}
+.th-ng .wave{transform:translateX(calc(400px*var(--on)))}.th-ng .wave.back{transform:translateX(calc(-400px*var(--on)))}
+.th-ng circle{transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--d)*var(--on))}
+.th-ng .node{fill:var(--surface);stroke:color-mix(in srgb,var(--muted) 75%,var(--surface));stroke-width:1}
+.th-ng .lit{fill:url(#ng-ice);opacity:calc(var(--v)*var(--on));transform:scale(calc(.3 + .7*var(--on)))}
+.th-ng .halo{fill:url(#ng-halo);opacity:calc(var(--v)*var(--on))}
+.th-ng .ring{fill:none;stroke:url(#ng-glow);stroke-width:1.1;opacity:calc(var(--v)*var(--on));transform:scale(calc(1.6 - .6*var(--on)));transition-delay:calc(var(--b)*var(--on))}
 /* Inquira: a loose answer, then the same answer in its five checked fields */
 .th-iq text{font:500 10px var(--mono);fill:var(--c-violet)}.th-iq :is(.ask,.ps){font-size:12px}.th-iq .ask{fill:var(--text)}.th-iq .ps{fill:var(--c-green)}
 .th-iq .rule{stroke:var(--line);fill:none}
