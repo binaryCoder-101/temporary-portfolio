@@ -312,7 +312,8 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .alt{display:flex;align-items:center;gap:6px;margin-right:6px;font:11px/1 var(--mono);color:var(--muted);white-space:nowrap}
 .alt svg{width:14px;height:11px;fill:var(--accent);flex:none}
 .alt b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
-.alt .wp{margin-left:4px;padding-left:10px;border-left:1px solid var(--line);letter-spacing:.12em;text-transform:uppercase}
+/* Always as wide as the longest name (Trailhead, 9 letters), so the menu beside it stays still when the name changes */
+.alt .wp{box-sizing:border-box;min-width:calc(9ch + 9*.12em + 11px);margin-left:4px;padding-left:10px;border-left:1px solid var(--line);letter-spacing:.12em;text-transform:uppercase}
 @media (max-width:900px){.ridge{height:104px}.alt .wp{display:none}.alt{margin-right:2px}}
 .trail-mark{display:flex;align-items:center;gap:16px;max-width:1120px;margin:0 auto;padding:40px 32px 28px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .trail-mark::before,.trail-mark::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}

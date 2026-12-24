@@ -74,7 +74,7 @@
     ],
     "decision": ["The score is the strategy.", "With hints after every guess, halving the range finds any number from 1 to 20 in five guesses at most. Losing a point each time rewards exactly that."],
     "code": {"file": "script.js", "text": "displayMessage(numberGuessed > numberGenerated ? '📈Too high' : '📉Too low')\nscore --;\ndisplayScore(score);\nif(score < 1){\n  displayMessage('💥You Lost!');\n}", "note": "excerpt"},
-    "limits": "The Again button resets the score but keeps the same number, so reload the page for a new one."
+    "limits": "Running out of points doesn’t end the round: you can keep guessing, and the score goes below zero."
   },
   "mini-shell": {
     "about": ["A small shell in a single Go file. It prints a prompt, reads a line, and either handles the command itself or finds the program and runs it. Only the standard library is used."],
