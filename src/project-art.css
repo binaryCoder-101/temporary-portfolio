@@ -7,7 +7,8 @@
 .feat a:is(:hover,:focus-visible) .th{border-color:color-mix(in srgb,var(--muted) 70%,var(--line));transform:translateY(-3px)}
 .th svg{display:block;width:100%;height:100%}
 .th :is(rect,path,circle,g,text){transition-delay:calc(var(--d,0s)*var(--on))}
-/* The colours the three share */
+/* The colours they share. --soft is how strong a mark's own colour is: muted at rest, full on hover */
+.th{--soft:calc(58% + 42%*var(--on))}
 .th{--ice-1:#a5f3e6;--ice-2:#4aa3d8;--ice-3:#7a74ee;--glow-1:#ff9d7c;--glow-2:#ec4fa6;--flash:#fff}
 .light .th{--ice-1:#2fa99d;--ice-2:#3a83bd;--ice-3:#453d9e;--glow-1:#e0644f;--glow-2:#a3267f;--flash:var(--ice-3)}
 .th .i1{stop-color:var(--ice-1)}.th .i2{stop-color:var(--ice-2)}.th .i3{stop-color:var(--ice-3)}.th .g1{stop-color:var(--glow-1)}.th .g2{stop-color:var(--glow-2)}
@@ -30,7 +31,7 @@
 .th-ca .fl{stop-color:var(--flash)}.th-ca .sweep{fill:url(#ca-soft);opacity:calc(.11*var(--on));transform:translateY(calc(200px*var(--on)));transition:transform calc(1.1s*var(--on)) cubic-bezier(.4,0,.6,1) calc(.1s*var(--on)),opacity .2s}
 /* NeuroGrad: a wave of values goes forward through the network, then the gradients come back. Glacier forward, alpenglow back, as on the article cards */
 .th-ng use{fill:none;stroke-linecap:round;transition:opacity .35s}
-.th-ng .wire{stroke:var(--muted);stroke-width:.6;opacity:.26}
+.th-ng .wire{stroke:url(#ng-ice);stroke-width:.6;opacity:calc(.36 - .1*var(--on))}
 .th-ng .fw{stroke:url(#ng-ice);stroke-width:.75;opacity:calc(.5*var(--on))}
 .th-ng .bw{stroke:url(#ng-glow);stroke-width:1.7;opacity:var(--on)}.th-ng .bw.faint{stroke-width:.8;opacity:calc(.5*var(--on))}
 .th-ng .flash{stroke:var(--flash);stroke-width:.9;opacity:calc(.75*var(--on))}.th-ng .flash.warm{stroke:var(--glow-1)}
@@ -40,8 +41,8 @@
 .th-ng .wipe{transform:scaleX(var(--on))}.th-ng .wipe.back{transform-origin:320px 0}
 .th-ng .wave{transform:translateX(calc(400px*var(--on)))}.th-ng .wave.back{transform:translateX(calc(-400px*var(--on)))}
 .th-ng circle{transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--d)*var(--on))}
-.th-ng .node{fill:var(--surface);stroke:color-mix(in srgb,var(--muted) 75%,var(--surface));stroke-width:1}
-.th-ng .lit{fill:url(#ng-ice);opacity:calc(var(--v)*var(--on));transform:scale(calc(.3 + .7*var(--on)))}
+.th-ng .node{fill:var(--surface);stroke:url(#ng-ice);stroke-width:1;stroke-opacity:.75}
+.th-ng .lit{fill:url(#ng-ice);opacity:calc(var(--v)*(.5 + .5*var(--on)));transform:scale(calc(.5 + .5*var(--on)))}
 .th-ng .halo{fill:url(#ng-halo);opacity:calc(var(--v)*var(--on))}
 .th-ng .ring{fill:none;stroke:url(#ng-glow);stroke-width:1.1;opacity:calc(var(--v)*var(--on));transform:scale(calc(1.6 - .6*var(--on)));transition-delay:calc(var(--b)*var(--on))}
 /* Inquira: a loose answer, then the same answer in its five checked fields */
@@ -51,7 +52,7 @@
 .th-iq .hair{fill:none;stroke:var(--line);stroke-width:.8;opacity:var(--on);transition:opacity .5s calc(var(--d)*var(--on))}
 .th-iq .key{opacity:var(--on);transform:translateX(calc(-8px*(1 - var(--on))));transition:opacity .35s calc((var(--d) + .12s)*var(--on)),transform .5s cubic-bezier(.2,.7,.2,1) calc((var(--d) + .12s)*var(--on))}
 .th .k0{--k:var(--ice-1)}.th .k1{--k:color-mix(in oklab,var(--ice-1) 50%,var(--ice-2))}.th .k2{--k:var(--ice-2)}.th .k3{--k:color-mix(in oklab,var(--ice-2) 50%,var(--ice-3))}
-.th-iq .word{fill:color-mix(in oklab,var(--k) calc(100%*var(--on)),color-mix(in srgb,var(--muted) 72%,var(--surface)));transform:translateX(calc(126px*var(--on)));transition:transform .65s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .3s calc(var(--d)*var(--on)),fill .5s calc(var(--d)*var(--on))}
+.th-iq .word{fill:color-mix(in oklab,var(--k) var(--soft),var(--surface));transform:translateX(calc(126px*var(--on)));transition:transform .65s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .3s calc(var(--d)*var(--on)),fill .5s calc(var(--d)*var(--on))}
 .th-iq .out{opacity:calc(1 - var(--on))}
 .th-iq .conf{--c:var(--c-green);opacity:var(--on);transition:opacity .35s calc((var(--d) + .3s)*var(--on))}.th-iq .conf rect{fill:color-mix(in srgb,var(--c) 14%,transparent);stroke:color-mix(in srgb,var(--c) 55%,transparent);stroke-width:.8}.th-iq .conf circle{fill:var(--c)}.th-iq .conf text{font-size:8.5px;fill:var(--c)}
 .th-iq .ring{fill:color-mix(in srgb,var(--c-green) calc(10%*var(--on)),transparent);stroke:var(--c-green);stroke-width:.9;stroke-opacity:.6}.th-iq .tick{fill:none;stroke:var(--c-green);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

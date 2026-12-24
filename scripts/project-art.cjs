@@ -73,7 +73,7 @@ Object.assign(projectArt,{
  'agentic-ai-coding-assistant'(){
   // The loop: at most 20 turns, one tick each. Every turn asks for one of the four tools, and the turn that asks for none is the answer
   const cx=90,cy=100,tools=['list files','read file','write file','run python'],turn=i=>.15+i*.28;
-  const ticks=each(20,i=>{const a=(i*18-90)*Math.PI/180,p=q=>`${r(cx+q*Math.cos(a))} ${r(cy+q*Math.sin(a))}`;return `<path class="turn ${i<4?`used k${i}`:i===4?'used last':''}" d="M${p(53)}L${p(64)}" style="--d:${s(turn(i))}"/>`});
+  const ticks=each(20,i=>{const a=(i*18-90)*Math.PI/180,p=q=>`${r(cx+q*Math.cos(a))} ${r(cy+q*Math.sin(a))}`;return `<path class="turn ${i<4?`used k${i}`:i===4?'used last k3':`k${3-((i/5|0)-1)}`}" d="M${p(53)}L${p(64)}" style="--d:${s(turn(i))}"/>`});
   const rows=tools.map((t,i)=>{const y=37+i*42,d=`M158 ${r(cy+(i-1.5)*9)}C176 ${r(cy+(i-1.5)*9)} 170 ${y} 190 ${y}`;
    return `<g class="k${i}" style="--d:${s(turn(i))}"><path class="link" d="${d}"/><path class="draw" pathLength="1" d="${d}"/><rect class="panel" x="190" y="${y-13}" width="106" height="26" rx="8"/><rect class="box" x="190" y="${y-13}" width="106" height="26" rx="8"/><text class="key" x="200" y="${y+3.5}">${t}</text></g>${done(283,y,turn(i)+.14)}`}).join('');
   return card('ag',`<circle class="hairline" cx="${cx}" cy="${cy}" r="43"/><circle class="orbit" pathLength="1" cx="${cx}" cy="${cy}" r="43" transform="rotate(-90 ${cx} ${cy})"/>${glow('ag',ticks)}<text class="big rest" x="${cx}" y="${cy+3}">20</text><text class="lbl mid rest" x="${cx}" y="${cy+17}">turns max</text><text class="big then" x="${cx}" y="${cy+3}">done</text><text class="lbl mid then" x="${cx}" y="${cy+17}">in 5 turns</text>${rows}`,'<linearGradient id="ag-ice" x2="0" y2="1"><stop class="i1" offset="0"/><stop class="i3" offset="1"/></linearGradient>');
@@ -105,14 +105,14 @@ Object.assign(projectArt,{
   // Finding 14 between 1 and 20 by halving: each row is a guess, and what it rules out goes dark in the next
   const guesses=[[10,'too low'],[15,'too high'],[12,'too low'],[13,'too low'],[14,'got it']];let lo=1,hi=20;
   const rows=guesses.map(([g,say],i)=>{const y=33+i*32,d=.1+i*.24,win=say==='got it',a=lo,b=hi;if(g<14)lo=g+1;if(g>14)hi=g-1;
-   const sticks=each(20,j=>{const n=j+1,x=r(24+j*10.6);return n===g?`<rect class="stick pick ${win?'win':''}" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d+.12)}"/>`:n>=a&&n<=b?`<rect class="stick in k${Math.min(3,i)}" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d)}"/>`:`<rect class="stick off" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d)}"/>`});
+   const sticks=each(20,j=>{const n=j+1,x=r(24+j*10.6);return n===g?`<rect class="stick pick k${Math.min(3,i)} ${win?'win':''}" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d+.12)}"/>`:n>=a&&n<=b?`<rect class="stick in k${Math.min(3,i)}" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d)}"/>`:`<rect class="stick off k${Math.min(3,i)}" x="${x}" y="${y-7}" width="3.4" height="14" rx="1.7" style="--d:${s(d)}"/>`});
    return `${glow('gg',sticks)}<text class="say ${win?'win':''}" x="296" y="${y+3.5}" style="--d:${s(d+.16)}">${say}</text><text class="lbl end hide" x="296" y="${y+3.5}" style="--d:${s(d+.1)}">?</text><text class="num ${win?'win':''}" x="${r(25.7+(g-1)*10.6)}" y="${y-11}" style="--d:${s(d+.12)}">${g}</text>`}).join('');
   return card('gg',rows);
  },
  'mini-shell'(){
   // What happens to a command: first the five built-ins, then the folders on the PATH, one after another, until something has that name
   let x=24;const chips=['cd','pwd','echo','type','exit'].map((c,i)=>{const w=c.length*6+16,g=`<g style="--d:${s(.05+i*.07)}"><rect class="panel" x="${x}" y="61" width="${w}" height="19" rx="9.5"/><rect class="pass" x="${x}" y="61" width="${w}" height="19" rx="9.5"/><text class="key mid" x="${x+w/2}" y="74">${c}</text></g>`;x+=w+7;return g}).join('');
-  const dirs=[['/usr/local/bin',9],['/usr/bin',26,17],['/bin',20]].map(([p,n,hit],i)=>{const y=99+i*22,d=.45+i*.3,files=each(n,j=>`<rect class="file ${j===hit?'hit':i<2?'seen':''}" x="${r(142+j*5)}" y="${y-5}" width="2.2" height="10" rx="1.1" style="--d:${s(d+j*.012)}"/>`);
+  const dirs=[['/usr/local/bin',9],['/usr/bin',26,17],['/bin',20]].map(([p,n,hit],i)=>{const y=99+i*22,d=.45+i*.3,files=each(n,j=>`<rect class="file k${i+1} ${j===hit?'hit':i<2?'seen':''}" x="${r(142+j*5)}" y="${y-5}" width="2.2" height="10" rx="1.1" style="--d:${s(d+j*.012)}"/>`);
    return `<text class="key" x="24" y="${y+3.4}">${p}</text>${i===1?glow('ms',files):files}`}).join('');
   return card('ms',`${prompt('$','type ls')}${chips}${dirs}${done(288,121,1)}<path class="hair" d="M24 157H296"/><text class="ask out" x="24" y="176">ls is /usr/bin/ls</text>`);
  },
