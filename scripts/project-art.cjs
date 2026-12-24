@@ -86,10 +86,11 @@ Object.assign(projectArt,{
   return card('ba',`${X.map((x,j)=>`<text class="key mid" x="${x}" y="36">${who[j]}</text>`).join('')}<text class="lbl" x="24" y="36">feeds</text><path class="hair" d="M24 46H296"/>${body}`);
  },
  'pokedexcli-ts'(){
-  // The project's own odds: a random number up to the Pokémon's base experience has to land on 40 or below. Bars are the real base experience
-  const land={magikarp:22,zubat:31,ditto:64,snorlax:28,mewtwo:210,chansey:330},all=Object.fromEntries(read('project-demos.json')['pokedexcli-ts'].pokemon.map(p=>[p[0],p[2]])),X=n=>r(98+n*.5);
-  const rows=Object.entries(land).map(([k,n],i)=>{const y=83+i*18,ok=n<=40,ball=`<g class="ball ${ok?'got':'ran'}" style="--x:${r(X(n)-88)};--d:${s(.1+i*.12)}"><circle cx="88" cy="${y}" r="4.6"/><path d="M83.4 ${y}h9.2"/></g>`;
-   return `<text class="key" x="24" y="${y+3.4}">${k}</text><rect class="track" x="98" y="${y-1.5}" width="${r(all[k]*.5)}" height="3" rx="1.5"/>${ok?glow('pk',ball):ball}`}).join('');
+  // The project's own odds: a random number up to the Pokémon's base experience has to land on 40 or below. Bars are the real base experience.
+  // A catch stays shut and gets a green ring; an escape leaves the ball open
+  const land={magikarp:25,zubat:19,ditto:64,snorlax:28,mewtwo:210,chansey:330},all=Object.fromEntries(read('project-demos.json')['pokedexcli-ts'].pokemon.map(p=>[p[0],p[2]])),X=n=>r(98+n*.5);
+  const rows=Object.entries(land).map(([k,n],i)=>{const y=83+i*18,ok=n<=40,B=5.6,ball=`<g class="ball ${ok?'got':'ran'}" style="--x:${r(X(n)-86)};--d:${s(.1+i*.12)}">${ok?`<g class="caught"><circle cx="86" cy="${y}" r="8" stroke-width="6" opacity=".12"/><circle cx="86" cy="${y}" r="8" stroke-width="3.4" opacity=".2"/><circle cx="86" cy="${y}" r="8" stroke-width="1.3"/></g>`:''}<path class="base" d="M${86-B} ${y}a${B} ${B} 0 0 0 ${2*B} 0z"/><path class="lid" d="M${86-B} ${y}a${B} ${B} 0 0 1 ${2*B} 0z" style="transform-origin:${86-B}px ${y}px"/><path class="band" d="M${86-B} ${y}h${2*B}"/><circle class="button" cx="86" cy="${y}" r="1.7"/></g>`;
+   return `<text class="key" x="24" y="${y+3.4}">${k}</text><rect class="track" x="98" y="${y-1.5}" width="${r(all[k]*.5)}" height="3" rx="1.5"/>${ball}`}).join('');
   return card('pk',`${prompt('❯','explore cerulean-cave')}<rect class="zone" x="98" y="73" width="20" height="110" rx="4"/><path class="lim" d="M118 73V183"/><text class="lbl" x="98" y="66">40 or less is a catch</text>${rows}`);
  },
  'heart-disease-prediction-system'(){

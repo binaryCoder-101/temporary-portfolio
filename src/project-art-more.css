@@ -31,11 +31,12 @@
 /* Pokédex: a throw that lands inside the zone is a catch */
 .th-pk .track{fill:color-mix(in srgb,var(--muted) 34%,var(--surface))}
 .th-pk .zone{fill:var(--c-green);opacity:calc(.05 + .1*var(--on));transition:opacity .5s}.th-pk .lim{fill:none;stroke:var(--c-green);stroke-width:1;stroke-dasharray:2 3;opacity:calc(.4 + .5*var(--on));transition:opacity .5s}
+.th-pk{--ball-red:#f0484c;--ball-white:#f3f4f2;--ball-ink:#14171c}.light .th-pk{--ball-red:#dd3a3e;--ball-white:#fff;--ball-ink:#33343a}
 .th-pk .ball{transform:translateX(calc(var(--x)*var(--on)*1px));transition:transform .75s cubic-bezier(.2,.75,.3,1) calc(var(--d)*var(--on))}
-.th-pk .ball circle{fill:var(--surface);stroke:var(--rest);stroke-width:1.3}.th-pk .ball path{fill:none;stroke:var(--rest);stroke-width:1.3}
-.th-pk .ball :is(circle,path){transition:stroke .3s calc((var(--d) + .55s)*var(--on)),fill .3s calc((var(--d) + .55s)*var(--on))}
-.th-pk .got circle{fill:color-mix(in oklab,var(--c-green) calc(100%*var(--on)),var(--surface));stroke:color-mix(in oklab,var(--c-green) calc(100%*var(--on)),var(--rest))}.th-pk .got path{stroke:color-mix(in oklab,var(--surface) calc(100%*var(--on)),var(--rest))}
-.th-pk .ran :is(circle,path){stroke:color-mix(in oklab,var(--glow-1) calc(100%*var(--on)),var(--rest))}
+.th-pk .base{fill:var(--ball-white)}.th-pk .lid{fill:var(--ball-red)}.th-pk .button{fill:var(--ball-white)}
+.th-pk :is(.base,.lid,.band,.button){stroke:var(--ball-ink);stroke-width:.9}.th-pk .band{fill:none;stroke-width:1.5}
+.th-pk .ran .lid{transform:rotate(calc(-48deg*var(--on)));transition:transform .3s cubic-bezier(.3,1.7,.5,1) calc((var(--d) + .7s)*var(--on))}
+.th-pk .caught{fill:none;stroke:var(--c-green);opacity:var(--on);transition:opacity .3s calc((var(--d) + .7s)*var(--on))}
 /* Heart disease: the model's answer spreads over the map, and the people it gets wrong are ringed */
 .th-hd .lat{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;opacity:.3}.th-hd g .lat{stroke-width:2.1;opacity:calc(.5*var(--on));transition:opacity .35s}.th-hd g .well{stroke:var(--ice-2)}.th-hd g .sick{stroke:var(--glow-2)}
 .th-hd .wipe{transform:scaleX(var(--on));transition:transform calc(1.1s*var(--on)) linear calc(.1s*var(--on) + .35s*(1 - var(--on)))}
