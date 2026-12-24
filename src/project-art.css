@@ -6,21 +6,28 @@
 .feat a:is(:hover,:focus-visible) .th{border-color:color-mix(in srgb,var(--muted) 70%,var(--line));transform:translateY(-3px)}
 .th svg{display:block;width:100%;height:100%}
 .th :is(rect,path,circle,g,text){transition-delay:calc(var(--d,0s)*var(--on))}
-/* ContextAnvil: a prompt too long for its budget, then trimmed to fit */
-.th-ca{--s-system:#338ced;--s-history:#e76624;--s-docs:#9887ef;--s-tools:#d28e05;--s-query:#e24d8b}
-.light .th-ca{--s-system:#257de0;--s-history:#f47230;--s-docs:#6a4ce2;--s-tools:#f2a600;--s-query:#ee7fac}
-.th-ca .seg,.th-ca .tx{transform-box:fill-box;transform-origin:0 50%;transition-property:transform;transition-duration:.7s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.th-ca .seg{transform:translateX(calc(var(--x)*(1 - var(--on))*1px)) scaleX(calc(1 + var(--s)*(1 - var(--on))))}
-.th-ca .tx{fill:var(--muted);transform:scaleX(calc(1 - var(--c,0)*var(--on)))}
-.th-ca .over{fill:color-mix(in srgb,var(--flag) 24%,transparent);opacity:calc(1 - var(--on));transition:opacity .4s}
-.th-ca .lim{stroke:var(--flag);stroke-width:1.5;stroke-dasharray:3 4;fill:none}
-.th-ca .row{fill:var(--surface-2)}.th-ca .hit,.th-ca .pl{fill:var(--accent);transition:opacity .45s}.th-ca .hit{opacity:calc(.14*var(--on))}.th-ca .pl{opacity:var(--on)}
-.th-ca .drop{opacity:calc(1 - .62*var(--on));transition:opacity .45s}
-.th-ca .cut{stroke:var(--text);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .4s,opacity .1s}
+/* The colours the three share */
+.th{--ice-1:#a5f3e6;--ice-2:#4aa3d8;--ice-3:#7a74ee;--glow-1:#ff9d7c;--glow-2:#ec4fa6;--flash:#fff}
+.light .th{--ice-1:#2fa99d;--ice-2:#3a83bd;--ice-3:#453d9e;--glow-1:#e0644f;--glow-2:#a3267f;--flash:var(--ice-3)}
+.th .i1{stop-color:var(--ice-1)}.th .i2{stop-color:var(--ice-2)}.th .i3{stop-color:var(--ice-3)}.th .g1{stop-color:var(--glow-1)}.th .g2{stop-color:var(--glow-2)}
+.th-ca .glow{fill:url(#ca-glow)}.th-iq .glow{fill:url(#iq-glow)}
+.th .glow{opacity:var(--on);transition:opacity .7s calc(.45s*var(--on))}.light .th .glow{opacity:calc(.5*var(--on))}
+/* ContextAnvil: a prompt too long for its budget, then trimmed to fit. A band of light passes down the rows as each one is decided */
+.th-ca{--s-system:#6fb2f2;--s-tools:#e8c069;--s-history:#f19a72;--s-docs:#a79df3;--s-query:#ee86b1}
+.light .th-ca{--s-system:#2f7fd3;--s-tools:#c08a10;--s-history:#d9612c;--s-docs:#6a55d6;--s-query:#d2528a}
+.th-ca .tok{fill:color-mix(in oklab,var(--k) calc(62% + 38%*var(--on)),var(--surface));transform:translateX(calc(var(--x)*var(--on)*1px));transition:transform .7s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .3s calc(var(--d)*var(--on)),fill .4s}
+.th-ca .out{opacity:calc(1 - var(--on))}
+.th-ca .over{fill:url(#ca-hatch);opacity:calc(.8*(1 - var(--on)));transition:opacity .4s calc(.25s*var(--on))}#ca-hatch rect{fill:var(--flag)}
+.th-ca .lim{fill:none;stroke-width:1.2;stroke-linecap:round}.th-ca .lim,.th-ca .knob{stroke:color-mix(in oklab,var(--ice-1) calc(100%*var(--on)),var(--flag));transition:stroke .4s calc(.5s*var(--on)),fill .4s calc(.5s*var(--on))}.th-ca .knob{stroke:none;fill:color-mix(in oklab,var(--ice-1) calc(100%*var(--on)),var(--flag))}
+.th-ca .r1{stop-color:var(--surface-2)}.th-ca .r2{stop-color:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}.th-ca .row{fill:url(#ca-row);stroke:var(--line);stroke-width:.8}
+.th-ca .edge{fill:none;stroke:url(#ca-edge);stroke-width:1;opacity:0;transition:opacity .45s calc(var(--d)*var(--on))}.th-ca .hit .edge{opacity:calc(.85*var(--on))}
+.th-ca .tag{fill:var(--k)}
+.th-ca .word{fill:color-mix(in srgb,var(--muted) 72%,var(--surface));transform:translateX(calc(var(--x)*var(--on)*1px));transition:transform .55s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .25s calc(var(--d)*var(--on))}
+.th-ca .cost{fill:color-mix(in oklab,var(--k) 80%,var(--surface));transition:opacity .3s calc((var(--d) + .1s)*var(--on))}.th-ca .cost.out{opacity:calc(1 - .8*var(--on))}
+.th-ca .drop{opacity:calc(1 - .5*var(--on));transition:opacity .45s calc(var(--d)*var(--on))}
+.th-ca .cut{stroke:var(--glow-1);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .4s calc(var(--d)*var(--on)),opacity .1s calc(var(--d)*var(--on))}
+.th-ca .fl{stop-color:var(--flash)}.th-ca .sweep{fill:url(#ca-soft);opacity:calc(.11*var(--on));transform:translateY(calc(200px*var(--on)));transition:transform calc(1.1s*var(--on)) cubic-bezier(.4,0,.6,1) calc(.1s*var(--on)),opacity .2s}
 /* NeuroGrad: a wave of values goes forward through the network, then the gradients come back. Glacier forward, alpenglow back, as on the article cards */
-.th-ng{--ice-1:#a5f3e6;--ice-2:#4aa3d8;--ice-3:#7a74ee;--glow-1:#ff9d7c;--glow-2:#ec4fa6;--flash:#fff}
-.light .th-ng{--ice-1:#2fa99d;--ice-2:#3a83bd;--ice-3:#453d9e;--glow-1:#e0644f;--glow-2:#a3267f;--flash:var(--ice-3)}
-.th-ng .i1{stop-color:var(--ice-1)}.th-ng .i2{stop-color:var(--ice-2)}.th-ng .i3{stop-color:var(--ice-3)}.th-ng .g1{stop-color:var(--glow-1)}.th-ng .g2{stop-color:var(--glow-2)}
 .th-ng use{fill:none;stroke-linecap:round;transition:opacity .35s}
 .th-ng .wire{stroke:var(--muted);stroke-width:.6;opacity:.26}
 .th-ng .fw{stroke:url(#ng-ice);stroke-width:.75;opacity:calc(.5*var(--on))}
@@ -37,9 +44,14 @@
 .th-ng .halo{fill:url(#ng-halo);opacity:calc(var(--v)*var(--on))}
 .th-ng .ring{fill:none;stroke:url(#ng-glow);stroke-width:1.1;opacity:calc(var(--v)*var(--on));transform:scale(calc(1.6 - .6*var(--on)));transition-delay:calc(var(--b)*var(--on))}
 /* Inquira: a loose answer, then the same answer in its five checked fields */
-.th-iq text{font:500 10px var(--mono);fill:var(--c-violet)}.th-iq :is(.ask,.ps){font-size:12px}.th-iq .ask{fill:var(--text)}.th-iq .ps{fill:var(--c-green)}
-.th-iq .rule{stroke:var(--line);fill:none}
-.th-iq .key{opacity:var(--on);transform:translateX(calc(-8px*(1 - var(--on))));transition:opacity .3s,transform .4s}
-.th-iq .val{fill:var(--muted);transform-box:fill-box;transform-origin:0 50%;transform:translateX(calc(-126px*(1 - var(--on)))) scaleX(calc(1 + var(--s)*(1 - var(--on))));transition:transform .55s cubic-bezier(.4,0,.2,1)}
-.th-iq .tick{fill:none;stroke:var(--c-green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .3s,opacity .1s}
-.th :is(.over,.hit,.pl,.drop,.cut,.key,.val,.tick){transition-delay:calc(var(--d,0s)*var(--on))}
+.th-iq text{font:500 10px var(--mono);fill:color-mix(in srgb,var(--text) 72%,var(--muted))}.th-iq :is(.ask,.ps){font-size:12px}.th-iq .ask{fill:var(--text)}.th-iq .ps{fill:var(--c-green)}
+.th-iq .caret{fill:var(--text);opacity:calc(.55*(1 - var(--on)));transition:opacity .2s}
+.th-iq .rule{fill:none;stroke:var(--line)}.th-iq .lit{stroke:url(#iq-rule);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1),opacity .15s}
+.th-iq .hair{fill:none;stroke:var(--line);stroke-width:.8;opacity:var(--on);transition:opacity .5s calc(var(--d)*var(--on))}
+.th-iq .key{opacity:var(--on);transform:translateX(calc(-8px*(1 - var(--on))));transition:opacity .35s calc((var(--d) + .12s)*var(--on)),transform .5s cubic-bezier(.2,.7,.2,1) calc((var(--d) + .12s)*var(--on))}
+.th-iq .k0{--k:var(--ice-1)}.th-iq .k1{--k:color-mix(in oklab,var(--ice-1) 50%,var(--ice-2))}.th-iq .k2{--k:var(--ice-2)}.th-iq .k3{--k:color-mix(in oklab,var(--ice-2) 50%,var(--ice-3))}
+.th-iq .word{fill:color-mix(in oklab,var(--k) calc(100%*var(--on)),color-mix(in srgb,var(--muted) 72%,var(--surface)));transform:translateX(calc(126px*var(--on)));transition:transform .65s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .3s calc(var(--d)*var(--on)),fill .5s calc(var(--d)*var(--on))}
+.th-iq .out{opacity:calc(1 - var(--on))}
+.th-iq .conf{--c:var(--c-green);opacity:var(--on);transition:opacity .35s calc((var(--d) + .3s)*var(--on))}.th-iq .conf rect{fill:color-mix(in srgb,var(--c) 14%,transparent);stroke:color-mix(in srgb,var(--c) 55%,transparent);stroke-width:.8}.th-iq .conf circle{fill:var(--c)}.th-iq .conf text{font-size:8.5px;fill:var(--c)}
+.th-iq .ring{fill:color-mix(in srgb,var(--c-green) calc(10%*var(--on)),transparent);stroke:var(--c-green);stroke-width:.9;stroke-opacity:.6}.th-iq .tick{fill:none;stroke:var(--c-green);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.th-iq :is(.ring,.tick){stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .35s calc(var(--d)*var(--on)),opacity .1s calc(var(--d)*var(--on)),fill .3s calc(var(--d)*var(--on))}.th-iq .tick{transition-delay:calc((var(--d) + .2s)*var(--on))}
