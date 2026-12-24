@@ -748,6 +748,9 @@ uv run main.py --demo</code></pre></figure>
 }
 
 // All projects
+// ---------- Project cards: drawn in scripts/project-art.cjs, styled in src/project-art.css (shared, and the home page's three) and src/project-art-more.css (the rest) ----------
+const projectArt=require('./project-art.cjs'),PICKED=['contextanvil','neurograd','inquira'];
+const artCss=f=>fs.readFileSync(path.join(SRC,f),'utf8').replace(/\r\n/g,'\n').trim(),PROJECT_ART_CSS=artCss('project-art.css');
 function indexMain(){
  return `<main id="main" class="wrap">
  <header class="p-hero">
@@ -760,8 +763,8 @@ function indexMain(){
   <div class="seg" role="group" aria-label="Show projects of one kind"><button type="button" data-f="all" aria-pressed="true">All</button>${Object.entries(KIND).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="false">${esc(v==='CLI tool'?'CLI tools':v)}</button>`).join('')}</div>
   <div class="find"><span class="mono" id="count" aria-live="polite">${P.length} projects</span><input id="q" type="search" placeholder="Search  /" aria-label="Search projects" autocomplete="off"></div>
  </div>
- <ol class="index" id="all">
-  ${P.map((p,i)=>`<li class="reveal" data-tags="${p.tags}"><a href="${p.slug}/"><span class="n">${num(i)}</span><span class="t">${esc(p.name)}${p.badge?`<span class="badge">${p.badge}</span>`:''}</span><span class="d">${esc(p.line)}</span><span class="s">${esc(p.short)}</span><span class="y">${p.year}</span></a></li>`).join('\n  ')}
+ <ol class="index feat" id="all">
+  ${P.map((p,i)=>`<li class="reveal" data-tags="${p.tags}"><a href="${p.slug}/">${projectArt[p.slug]()}<span class="n">${num(i)}</span><span class="t">${esc(p.name)}${p.badge?`<span class="badge">${p.badge}</span>`:''}</span><span class="d">${esc(p.line)}</span><span class="s">${esc(p.short)}</span><span class="y">${p.year}</span></a></li>`).join('\n  ')}
  </ol>
  <p class="empty" id="empty" hidden>Nothing matches. Try another word, or show all kinds.</p>
 </main>`;
@@ -802,7 +805,7 @@ const imgVer=(html,dir)=>html.replace(/src="((?:\.\.\/)*images\/[^"?]+)"/g,(m,u)
 // Share pictures need full addresses, with the same fingerprint, so apps fetch a new one when it changes
 const shareVer=html=>html.replace(/(og:image" content=")(https:\/\/[^/]+\/)([^"?]+)"/,(m,a,site,f)=>`${a}${site}${f}?v=${require('crypto').createHash('sha1').update(fs.readFileSync(path.join(DIST,f))).digest('hex').slice(0,10)}"`);
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel.endsWith('.html')?shareVer(imgVer(html,path.dirname(f))):html)};
-write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
+write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain(),css:PROJECT_ART_CSS+'\n'+artCss('project-art-more.css')}));
 P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,share:p.slug,shareAlt:`${p.name}, project illustration`,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),css:DEMOS[p.slug]?DEMO_CSS:'',scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:DEMOS[p.slug]?['project-demos.js']:[]})));
 
 
@@ -1000,48 +1003,7 @@ POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({...shareOf(p),head
 // ---------- Home, shared files, the old /about/ address, feeds ----------
 // The home page's progress tile shows the same milestone count as the ContextAnvil page
 const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
-// ---------- The drawings beside the three picked projects on the home page (styles and motion in src/project-art.css) ----------
-const PROJECT_ART_CSS=fs.readFileSync(path.join(SRC,'project-art.css'),'utf8').replace(/\r\n/g,'\n');
-const projectArt={
- contextanvil(){
-  // The bar is the prompt, one tick for a handful of tokens: each section's count before and after. Before, they run past the limit.
-  // --x is how far a tick or word moves to close the gaps left by the ones that go
-  const LIM=250,STEP=3.3,r=n=>+n.toFixed(1),parts=[['system',8,8],['tools',18,11],['history',22,15],['docs',25,22],['query',6,6]];
-  let a=24,b=24,n=0;
-  const bar=parts.map(([k,was,now])=>{let kept=0;const ticks=[...Array(was).keys()].map(i=>{const stays=Math.floor((i+1)*now/was)>Math.floor(i*now/was),x=a+i*STEP,to=b+kept*STEP;if(stays)kept++;
-    return `<rect class="tok${stays?'':' out'}" x="${r(x)}" y="25" width="2.1" height="16" rx="1" style="--x:${r((stays?to:x-6)-x)};--d:${(n++*.006).toFixed(2)}s"/>`}).join('');
-   a+=was*STEP+3;b+=now*STEP+3;return `<g style="--k:var(--s-${k})">${ticks}</g>`}).join('');
-  // The rows are single pieces of it: words on the left, their cost on the right. Compressed ones lose every other word, and one is dropped
-  const words=[[22,30,14,26],[18,34,12,24,16,28],[26,14,30,20,12,32],[30,18,24,36],[20,28,16,30]];
-  const rows=[['system',12],['tools',12,5],['history',12,6],['docs',12],['docs',12,0]].map(([k,cost,left=cost],i)=>{const y=58+i*25,cut=left<cost,drop=!left;let x=50,to=50;
-   const text=words[i].map((w,j)=>{const stays=!cut||drop||j%2===0,s=`<rect class="word${stays?'':' out'}" x="${x}" y="${y+7.6}" width="${w}" height="3.8" rx="1.9" style="--x:${stays?to-x:-8}"/>`;x+=w+5;if(stays)to+=w+5;return s}).join('');
-   const meter=[...Array(cost).keys()].map(j=>`<rect class="cost${j<left?'':' out'}" x="${r(240+j*3.9)}" y="${y+6}" width="1.7" height="7" rx=".85"/>`).join('');
-   return `<g class="${drop?'drop':cut?'hit':''}" style="--k:var(--s-${k});--d:${(.35+i*.11).toFixed(2)}s"><rect class="row" x="24" y="${y}" width="272" height="19" rx="6"/><rect class="edge" x="24" y="${y}" width="272" height="19" rx="6"/><circle class="tag" cx="36.5" cy="${y+9.5}" r="2.7"/>${text}<g class="aura">${meter}</g>${meter}${drop?`<path class="cut" pathLength="1" d="M46 ${y+9.5}H168"/>`:''}</g>`}).join('');
-  return `<span class="th th-ca" aria-hidden="true"><svg viewBox="0 0 320 200"><defs><filter id="ca-aura" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="200" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.1"/></filter><pattern id="ca-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.3" height="5"/></pattern><linearGradient id="ca-row"><stop class="r1" offset="0"/><stop class="r2" offset="1"/></linearGradient><linearGradient id="ca-edge"><stop class="i2" offset="0"/><stop class="i1" offset=".55"/><stop class="i2" offset="1" stop-opacity=".25"/></linearGradient><linearGradient id="ca-soft" x2="0" y2="1"><stop class="fl" offset="0" stop-opacity="0"/><stop class="fl" offset=".5"/><stop class="fl" offset="1" stop-opacity="0"/></linearGradient><clipPath id="ca-rows">${rows.match(/<rect class="row"[^>]*>/g).join('')}</clipPath></defs><g class="aura">${bar}</g>${bar}<rect class="over" x="${LIM}" y="21" width="49" height="24" rx="4"/><path class="lim" d="M${LIM} 17V49"/><circle class="knob" cx="${LIM}" cy="15" r="2.2"/>${rows}<g clip-path="url(#ca-rows)"><rect class="sweep" x="24" y="0" width="272" height="56"/></g></svg></span>`;
- },
- neurograd(){
-  // Five layers, every node joined to every node of the next. The wires are drawn once and reused: at rest, lit by the values going
-  // forward, and coloured by the gradients coming back, where a few strong ones (hi) stand out. --d is when the wave reaches a node
-  const X=[28,94,160,226,292],N=[6,9,9,7,3],R=[4.6,4.6,4.6,4.6,6.2],GO=.95,BACK=1.05,s=n=>n.toFixed(2)+'s';
-  const y=(l,i)=>+(100+(i-(N[l]-1)/2)*(N[l]>7?20:N[l]>3?22:34)).toFixed(1),noise=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
-  const lo=[],mid=[],hi=[];
-  X.slice(1).forEach((x,l)=>{for(let i=0;i<N[l];i++)for(let j=0;j<N[l+1];j++){const g=noise(l*211+i*17+j*3+1),dy=+(y(l+1,j)-y(l,i)).toFixed(1);(g>.88?hi:g>.6?mid:lo).push(`M${X[l]} ${y(l,i)}c26 0 40 ${dy} 66 ${dy}`)}});
-  const nodes=X.flatMap((x,l)=>[...Array(N[l]).keys()].map(i=>{const c=`cx="${x}" cy="${y(l,i)}"`,f=(x-X[0])/(X[4]-X[0]),v=l===4?[.25,1,.4][i]:.35+.65*noise(l*31+i*7+5);
-   return `<g style="--d:${s(f*GO)};--b:${s(BACK+(1-f)*GO)};--v:${v.toFixed(2)}"><circle class="halo" ${c} r="${(R[l]*2.7).toFixed(1)}"/><circle class="node" ${c} r="${R[l]}"/><circle class="lit" ${c} r="${R[l]}"/><circle class="ring" ${c} r="${R[l]+1.7}"/></g>`})).join('');
-  const across=(id,...stops)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="292" y2="0">${stops.map((k,i)=>`<stop class="${k}" offset="${i/(stops.length-1)}"/>`).join('')}</linearGradient>`;
-  return `<span class="th th-ng" aria-hidden="true"><svg viewBox="0 0 320 200"><defs><path id="ng-lo" d="${lo.join('')}"/><path id="ng-mid" d="${mid.join('')}"/><path id="ng-hi" d="${hi.join('')}"/><g id="ng-all"><use href="#ng-lo"/><use href="#ng-mid"/><use href="#ng-hi"/></g>${across('ng-ice','i1','i2','i3')}${across('ng-glow','g2','g1')}<linearGradient id="ng-soft"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="ng-halo"><stop class="i2" offset="0" stop-opacity=".55"/><stop class="i2" offset="1" stop-opacity="0"/></radialGradient><clipPath id="ng-go"><rect class="wipe go" width="320" height="200"/></clipPath><clipPath id="ng-back"><rect class="wipe back" width="320" height="200"/></clipPath><mask id="ng-wave" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect class="wave go" x="-80" width="80" height="200" fill="url(#ng-soft)"/></mask><mask id="ng-wave-back" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect class="wave back" x="320" width="80" height="200" fill="url(#ng-soft)"/></mask></defs><use class="wire" href="#ng-all"/><g clip-path="url(#ng-go)"><use class="fw" href="#ng-all"/></g><g clip-path="url(#ng-back)"><use class="bw faint" href="#ng-mid"/><use class="bw" href="#ng-hi"/></g><g mask="url(#ng-wave)"><use class="flash" href="#ng-all"/></g><g mask="url(#ng-wave-back)"><use class="flash warm" href="#ng-all"/></g>${nodes}</svg></span>`;
- },
- inquira(){
-  // The same words twice: at rest, five loose lines of text; on hover they move over to sit beside the names of QAResponse's fields.
-  // Words past the end of a field (--x runs out at 270) fade. Confidence turns into the badge the terminal shows
-  const rows=[['answer',[26,14,34,18,22,40,16,30],270],['confidence',[30,20,12,36,24,18,34],0],['reasoning',[16,36,20,28,12,32,24,38],258],['follow_up_questions',[34,18,24,14,30,22],244],['sources_needed',[22,28,16,26],176]],r=n=>+n.toFixed(2);
-  const lines=rows.map(([k,words,end],i)=>{const y=74+i*25,d=.05+i*.09;let x=24;
-   const text=words.map((w,j)=>{const stays=x+126+w<=end,s=`<rect class="word k${Math.min(3,(x-24)/29|0)}${stays?'':' out'}" x="${x}" y="${y-2.1}" width="${w}" height="4.2" rx="2.1" style="--d:${r(d+j*.03)}s"/>`;x+=w+5;return s}).join('');
-   return `<g style="--d:${r(d+.12)}s">${i?`<path class="hair" d="M24 ${y-12.5}H296"/>`:''}<text class="key" x="24" y="${y+3.4}">${k}</text><g class="aura">${text}</g>${text}${i===1?`<g class="conf"><rect x="150" y="${y-7}" width="43" height="14" rx="7"/><circle cx="159" cy="${y}" r="2"/><text x="165" y="${y+3}">high</text></g>`:''}<g style="--d:${r(.62+i*.1)}s"><circle class="ring" pathLength="1" cx="288" cy="${y}" r="6.6" transform="rotate(-90 288 ${y})"/><path class="tick" pathLength="1" d="M285.1 ${y+.2}l2.1 2.1l3.9-4.3"/></g></g>`}).join('');
-  return `<span class="th th-iq" aria-hidden="true"><svg viewBox="0 0 320 200"><defs><filter id="iq-aura" filterUnits="userSpaceOnUse" x="0" y="0" width="320" height="200" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.1"/></filter><linearGradient id="iq-rule" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="296" y2="0"><stop class="i1" offset="0"/><stop class="i2" offset=".5"/><stop class="i3" offset="1" stop-opacity=".1"/></linearGradient></defs><text class="ps" x="24" y="35">❯</text><text class="ask" x="40" y="35">why do LLMs hallucinate?</text><rect class="caret" x="215.5" y="25.5" width="6.4" height="12" rx="1"/><path class="rule" d="M24 50H296"/><path class="rule lit" pathLength="1" d="M24 50H296"/>${lines}</svg></span>`;
- }
-};
-write('index.html',fill(HOME,[['/* project-art-css */',PROJECT_ART_CSS.trim()],...Object.entries(projectArt).map(([k,draw])=>[`<!-- art:${k} -->`,draw()]),['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
+write('index.html',fill(HOME,[['/* project-art-css */',PROJECT_ART_CSS.trim()],...PICKED.map(k=>[`<!-- art:${k} -->`,projectArt[k]()]),['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
  .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
  .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))

@@ -238,10 +238,11 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .feat a{grid-template-columns:28px 288px minmax(0,1fr) 48px;grid-template-rows:1fr auto auto 1fr;gap:8px 28px;padding:24px 0}
 .feat .n{grid-column:1;grid-row:2}.feat .th{grid-column:2;grid-row:1/-1;align-self:center}.feat .t{grid-column:3;grid-row:2}.feat .y{grid-column:4;grid-row:2}
 .feat .d{grid-column:3;grid-row:3;font-size:15px;max-width:34em}.feat .s{grid-column:3;grid-row:4;align-self:start}
-/* The drawings beside the three picked projects on the home page. scripts/build-pages.cjs draws them (projectArt) and puts this inside the page.
+/* The drawings on the project cards: what they share, then the home page's three. scripts/project-art.cjs draws them and build-pages.cjs puts this inside the page.
    --on is 0 at rest and 1 on hover, focus or a touch screen: every part moves between the two, waits --d on the way in and returns at once */
 .feat a{--on:0}.feat a:is(:hover,:focus-visible){--on:1}
 @media (hover:none){.feat a{--on:1}}
+@media (max-width:350px){.index.feat a{grid-template-columns:96px minmax(0,1fr) auto}}
 .th{display:block;aspect-ratio:8/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--bg) 62%,var(--surface));transition:border-color .25s,transform .25s}
 .feat a:is(:hover,:focus-visible) .th{border-color:color-mix(in srgb,var(--muted) 70%,var(--line));transform:translateY(-3px)}
 .th svg{display:block;width:100%;height:100%}
@@ -289,7 +290,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .th-iq .rule{fill:none;stroke:var(--line)}.th-iq .lit{stroke:url(#iq-rule);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1),opacity .15s}
 .th-iq .hair{fill:none;stroke:var(--line);stroke-width:.8;opacity:var(--on);transition:opacity .5s calc(var(--d)*var(--on))}
 .th-iq .key{opacity:var(--on);transform:translateX(calc(-8px*(1 - var(--on))));transition:opacity .35s calc((var(--d) + .12s)*var(--on)),transform .5s cubic-bezier(.2,.7,.2,1) calc((var(--d) + .12s)*var(--on))}
-.th-iq .k0{--k:var(--ice-1)}.th-iq .k1{--k:color-mix(in oklab,var(--ice-1) 50%,var(--ice-2))}.th-iq .k2{--k:var(--ice-2)}.th-iq .k3{--k:color-mix(in oklab,var(--ice-2) 50%,var(--ice-3))}
+.th .k0{--k:var(--ice-1)}.th .k1{--k:color-mix(in oklab,var(--ice-1) 50%,var(--ice-2))}.th .k2{--k:var(--ice-2)}.th .k3{--k:color-mix(in oklab,var(--ice-2) 50%,var(--ice-3))}
 .th-iq .word{fill:color-mix(in oklab,var(--k) calc(100%*var(--on)),color-mix(in srgb,var(--muted) 72%,var(--surface)));transform:translateX(calc(126px*var(--on)));transition:transform .65s cubic-bezier(.5,0,.1,1) calc(var(--d)*var(--on)),opacity .3s calc(var(--d)*var(--on)),fill .5s calc(var(--d)*var(--on))}
 .th-iq .out{opacity:calc(1 - var(--on))}
 .th-iq .conf{--c:var(--c-green);opacity:var(--on);transition:opacity .35s calc((var(--d) + .3s)*var(--on))}.th-iq .conf rect{fill:color-mix(in srgb,var(--c) 14%,transparent);stroke:color-mix(in srgb,var(--c) 55%,transparent);stroke-width:.8}.th-iq .conf circle{fill:var(--c)}.th-iq .conf text{font-size:8.5px;fill:var(--c)}
@@ -433,7 +434,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
  .index a{grid-template-columns:28px minmax(0,1fr) auto;gap:6px 12px}
  .index .y{grid-row:1;grid-column:3}.index .d{grid-column:2/-1}.index .s{display:none}
  .index .t{font-size:26px}
- .feat a{grid-template-columns:112px minmax(0,1fr) auto;gap:6px 16px;padding:20px 0}.feat .n{display:none}.feat .th{grid-column:1;border-radius:9px}.feat .t{grid-column:2}.feat .y{display:none}.feat .d{grid-column:2/-1;font-size:14px}
+ .feat a{grid-template-columns:112px minmax(0,1fr) auto;gap:6px 16px;padding:20px 0}.feat .n{display:none}.feat .th{grid-column:1;border-radius:9px}.feat .t{grid-column:2/-1}.feat .y{display:none}.feat .d{grid-column:2/-1;font-size:14px}
  .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
  .posts a{grid-template-columns:1fr;gap:4px}.posts .tags{display:none}
 }

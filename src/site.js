@@ -268,10 +268,10 @@ if(postBody){
 // All projects: filter by kind, search by anything on the row
 const list=$('#all');
 if(list){
- const rows=[...list.children],q=$('#q'),chips=[...document.querySelectorAll('[data-f]')],count=$('#count'),empty=$('#empty');let kind='all';
+ const rows=[...list.children],q=$('#q'),chips=[...document.querySelectorAll('[data-f]')],count=$('#count'),empty=$('#empty'),words=rows.map(li=>[...li.querySelectorAll('a>span:not(.th)')].map(e=>e.textContent).join(' ').toLowerCase());let kind='all';
  function apply(){
   const t=q.value.trim().toLowerCase();let n=0;
-  rows.forEach(li=>{const ok=(kind==='all'||li.dataset.tags.split(' ').includes(kind))&&(!t||li.textContent.toLowerCase().includes(t));li.hidden=!ok;if(ok){n++;li.classList.add('in')}});
+  rows.forEach((li,i)=>{const ok=(kind==='all'||li.dataset.tags.split(' ').includes(kind))&&(!t||words[i].includes(t));li.hidden=!ok;if(ok){n++;li.classList.add('in')}});
   count.textContent=n===rows.length?`${n} projects`:`${n} of ${rows.length}`;empty.hidden=n>0;
  }
  chips.forEach(c=>c.addEventListener('click',()=>{kind=c.dataset.f;chips.forEach(o=>o.setAttribute('aria-pressed',o===c));apply()}));
