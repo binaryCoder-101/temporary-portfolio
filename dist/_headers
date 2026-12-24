@@ -6,6 +6,8 @@
   Cache-Control: public, max-age=2592000
 /scenery.js
   Cache-Control: public, max-age=2592000
+/project-demos.js
+  Cache-Control: public, max-age=2592000
 /ca-engine.js
   Cache-Control: public, max-age=2592000
 /ca-playground.js

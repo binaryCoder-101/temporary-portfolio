@@ -1,13 +1,18 @@
 {
   "cinexplore-ai": {
-    "about": ["Search over a movie catalogue, run from the command line. A keyword index catches the words you typed, embeddings catch what you meant, and the two rankings are merged into one."],
+    "about": ["Movie search from the command line, for when you remember the story but not the title. One ranking looks for the words you typed, another looks for what you meant, and the two are merged into one.",
+      "The drawing above shows why it takes both. Source Code matches a word in “breaking a secret code”, but it isn’t about breaking one. The Imitation Game does well in both lists, so it comes first. Move the slider and see when that changes."],
     "how": [
       ["Keywords, from scratch.", "An inverted index with BM25 scoring, written by hand. Text is lowercased, stripped of punctuation and stop words, then stemmed, so “running” and “runs” meet in the same place. My notes on <a class=\"ul\" href=\"../../posts/inverted-index/\">inverted indexes</a> and <a class=\"ul\" href=\"../../posts/tf-idf/\">TF-IDF</a> explain the ideas."],
       ["Meaning, by the chunk.", "Descriptions are split into groups of four sentences that overlap by one, and each chunk is embedded with <code>all-MiniLM-L6-v2</code>. A movie is ranked by its best chunk, so one matching scene is enough."],
-      ["Typos, only if you ask.", "An optional step sends the query to a small model through OpenRouter to fix clear spelling mistakes. The prompt tells it to leave everything else alone, and the original query is kept if nothing comes back."]
+      ["Typos, only if you ask.", "With <code>--enhance spell</code>, <code>rrf-search</code> first sends the query to a small model through OpenRouter to fix clear spelling mistakes. The prompt tells it to leave everything else alone, and the original query is kept if nothing comes back."]
     ],
-    "decision": ["Merge ranks, not scores.", "BM25 scores and cosine similarities live on different scales, so adding them up means normalizing first. Reciprocal rank fusion skips the problem: only each movie’s position in the two lists counts. The project has both ways, side by side."],
-    "code": {"file": "cli/lib/hybrid_search.py", "text": "def rrf_score(rank: int, k: int = RRF_K) -> float:\n    return 1 / (k + rank)\n\ndocument_ranks[doc_id][\"rrf_score\"] += rrf_score(rank, k)", "note": "excerpt"},
+    "ways": ["Two ways to merge", [
+      ["By score: <code>weighted-search</code>", "The two kinds of score live on different scales, so each list is rescaled first: its best movie gets 1 and its worst gets 0. Then <code>--alpha</code> sets how much each side counts. At 0.7, keywords count for 70% and meaning for 30%. It starts at 0.5, an even split, and a movie missing from one list gets 0 for that side."],
+      ["By place: <code>rrf-search</code>", "Reciprocal rank fusion ignores the scores and looks only at positions. A movie gets 1 / (60 + its place) from each list it’s in, and those are added up. There’s nothing to rescale and no alpha: both lists always count the same."]
+    ]],
+    "decision": ["Keep both ways.", "Scores know how strong a match is, but they need rescaling and a weight. Places need neither, but a runaway first place earns no more than a narrow one. So each way has its own command, and the same search can go through both. The starting values, 0.5 and 60, aren’t tuned: I haven’t measured which way ranks better."],
+    "code": {"file": "cli/lib/hybrid_search.py", "text": "def hybrid_score(\n    bm25_score: float, semantic_score: float, alpha: float = 0.5\n) -> float:\n    return alpha * bm25_score + (1 - alpha) * semantic_score\n\ndef rrf_score(rank: int, k: int = RRF_K) -> float:\n    return 1 / (k + rank)", "note": "excerpt"},
     "limits": "It finds and ranks movies; it doesn’t write answers about them yet."
   },
   "aetherx": {

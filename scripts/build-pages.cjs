@@ -7,7 +7,7 @@ const IMG_DIR=path.join(ROOT,'content','originals'); // the full-size illustrati
 // The write-ups of the smaller projects: about, how, decision, code and limits, as HTML (the code is plain text)
 const NOTES_ON=JSON.parse(fs.readFileSync(path.join(ROOT,'content','projects.json'),'utf8'));
 // A fingerprint of each shared file in its URL (?v=), so a deploy that changes it never meets a stale cached copy
-const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'scenery.css':path.join(SRC,'scenery.css'),'scenery.js':path.join(SRC,'scenery.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
+const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'scenery.css':path.join(SRC,'scenery.css'),'scenery.js':path.join(SRC,'scenery.js'),'project-demos.js':path.join(SRC,'project-demos.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
 const VER=Object.fromEntries(Object.entries(SHARED).map(([f,src])=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,10)]));
 const GH='https://github.com/binaryCoder-101/';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -114,9 +114,90 @@ function prevNext(i){
  return `<nav class="p-next" aria-label="More projects">${a?`<a class="prev" href="../${a.slug}/"><span class="mono">← Previous · ${num(i-1)}</span><span class="t">${esc(a.name)}</span></a>`:''}${b?`<a class="next" href="../${b.slug}/"><span class="mono">Next · ${num(i+1)} →</span><span class="t">${esc(b.name)}</span></a>`:''}</nav>`;
 }
 
+const cover=p=>{const [w,h]=pngSize(p.img);return `<figure class="shot"><img src="../../${coverOf(p)}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" fetchpriority="high" decoding="async"></figure>`};
+// What stands at the top of a project page in place of a picture (src/project-demos.css and .js)
+const DEMO_CSS=fs.readFileSync(path.join(SRC,'project-demos.css'),'utf8').replace(/\r\n/g,'\n');
+const demo=(cls,label,cap,btn,body)=>`<figure class="piece ${cls}" aria-label="${label}">
+  <figcaption class="piece-bar"><span>${cap}</span>${btn?`<button class="piece-btn" type="button">${btn}</button>`:''}</figcaption>
+  ${body}
+ </figure>`;
+const REC=JSON.parse(fs.readFileSync(path.join(ROOT,'content','project-demos.json'),'utf8')); // recorded from the projects
+const DEMOS={
+ 'number-guessing-game-javascript':()=>demo('gm','The guessing game, playable','Play it here, by the original’s rules','New number',
+  `<div class="gm-top"><div class="gm-face" aria-hidden="true">?</div><p class="gm-say" aria-live="polite" style="margin:0"><b>Pick a number.</b><span>It’s somewhere from 1 to 20.<noscript> The game needs JavaScript.</noscript></span></p><dl class="gm-score"><div><dt>Score</dt><dd class="score">20</dd></div><div><dt>Best</dt><dd class="best">0</dd></div></dl></div>
+  <div class="gm-nums" role="toolbar" aria-label="Pick a number from 1 to 20">${Array.from({length:20},(_,i)=>`<button type="button">${i+1}</button>`).join('')}</div>
+  <div class="gm-range" style="--lo:1;--hi:20" aria-hidden="true"><i></i></div>`),
+ // A real session, recorded from the repository's main.go: a line that starts with "$ " was typed, the rest is output
+ 'mini-shell':()=>{
+  const lines=fs.readFileSync(path.join(ROOT,'content','mini-shell-session.txt'),'utf8').trim().split(/\r?\n/);
+  const way=(h,d,list)=>`<div><h2>${h}</h2><p>${d}</p><ul>${list.map(c=>`<li class="${lines.some(l=>l.split(' ')[0]==='$'&&l.split(' ')[1]===c)?'ran':''}">${c}</li>`).join('')}</ul></div>`;
+  return demo('sh','A recorded session in the shell','A real session, recorded','Replay',
+  `<div class="sh-grid"><div class="sh-term">${lines.map(l=>l.startsWith('$ ')?`<p class="cmd">${esc(l.slice(2))}</p>`:`<p class="out">${esc(l)}</p>`).join('')}</div>
+  <div class="sh-ways">${way('Built in','The shell does it itself.',['cd','pwd','echo','type','exit'])}${way('Found on the PATH','Started as a program of its own.',['ls','wc'])}${way('Not found','Nothing by that name, so it says so.',['summit'])}</div></div>`)},
+ // Example scores, already scaled to 0–1. src/project-demos.js merges them the project's two ways: weighted_search with its alpha, and rrf_search. This is alpha 0.5
+ 'cinexplore-ai':()=>{
+  const key={'The Da Vinci Code':1,'The Imitation Game':.82,'Source Code':.74,'The Secret Garden':.56,'Enigma':.32},mean={'Enigma':1,'The Imitation Game':.9,'A Beautiful Mind':.84,'The Da Vinci Code':.58,'Windtalkers':.52};
+  const all=[...new Set([...Object.keys(key),...Object.keys(mean)])],sum=f=>((key[f]||0)+(mean[f]||0))/2,order=[...all].sort((a,b)=>sum(b)-sum(a)),f3=n=>n.toFixed(3);
+  const list=l=>`<ol>${Object.entries(l).map(([f,s],i)=>`<li data-film="${esc(f)}" data-score="${s}"${order.indexOf(f)>4?' class="out"':''}><i>${i+1}</i><span>${esc(f)}</span><b>${s.toFixed(2)}</b></li>`).join('')}</ol>`;
+  return demo('cx','Two rankings merged into one','Example scores, the project’s real formulas','Replay',
+  `<p class="cx-ask">“breaking a secret code”</p>
+  <div class="cx-set"><div class="cx-how" role="group" aria-label="How to merge"><button type="button" data-how="score" aria-pressed="true">By score</button><button type="button" data-how="place" aria-pressed="false">By place</button></div>
+   <label class="cx-mix"><span class="k">Keywords <b>50%</b></span><input type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Alpha: the share of the keyword score" aria-valuetext="50% keywords, 50% meaning"><span class="m"><b>50%</b> Meaning</span></label></div>
+  <div class="cx-map"><section class="key"><h2>Keywords</h2><p>The words you typed</p>${list(key)}</section><section class="mean"><h2>Meaning</h2><p>What you meant</p>${list(mean)}</section>
+  <section class="both"><h2>Merged <code class="cx-cmd">weighted-search</code></h2><p class="cx-sum">alpha 0.50</p><ol>${order.map((f,r)=>`<li data-film="${esc(f)}" class="${r?r>4?'gone':'':'top'}" style="--p:${r}"><i>${r+1}</i><span>${esc(f)}<small>${[[key,'k'],[mean,'m']].map(([l,c])=>l[f]?`<span class="${c}">${f3(l[f]/2)}</span>`:'').filter(Boolean).join(' + ')}</small></span><b>${f3(sum(f))}</b></li>`).join('')}</ol></section><svg aria-hidden="true"></svg></div>
+  <p class="cx-note" aria-live="polite"><b>${esc(order[0])} comes first.</b> It tops neither list, but it’s strong on both.</p>`)},
+ // Bookbot's report on Frankenstein. The script counts whatever the visitor types the same way
+ 'python-bookbot':()=>{
+  const {words,letters}=REC['python-bookbot'],n=x=>x.toLocaleString('en-US');
+  return demo('bk','Bookbot’s letter report, live','Counted the way the bot does it','Back to the book',
+  `<div class="bk-top"><p class="bk-say" aria-live="polite"><b>${n(words)} words</b><span>In <em>Frankenstein</em>, “${letters[0][0]}” comes first, found ${n(letters[0][1])} times.</span></p>
+   <label class="bk-in"><span>Count something else</span><textarea rows="3" maxlength="20000" placeholder="Type or paste a few lines" spellcheck="false"></textarea></label></div>
+  <ol class="bk-bars" aria-label="Letters, most common first">${letters.map(([c,k],i)=>`<li data-c="${c}" data-n="${k}" style="--p:${i};--h:${(k/letters[0][1]).toFixed(4)}"><i></i><b>${c}</b><span class="sr-only">${k} times</span></li>`).join('')}</ol>`)},
+ // Real base experience from PokéAPI; the throw is commandCatch's own rule
+ 'pokedexcli-ts':()=>{
+  const {area,pokemon}=REC['pokedexcli-ts'],max=Math.max(...pokemon.map(p=>p[2]));
+  return demo('pk','Throw a Pokéball, with the project’s odds',`explore ${area}`,'Start again',
+  `<div class="pk-top"><p class="pk-say" aria-live="polite"><b>Pick one to catch.</b><span>The ball has to land on 40 or below.<noscript> Throwing needs JavaScript.</noscript></span></p><p class="pk-got"><b>0</b> of ${pokemon.length} caught</p></div>
+  <ol class="pk-rows">${pokemon.map(([name,type,xp])=>`<li><button type="button" data-name="${name}" data-xp="${xp}"><span class="pk-n">${name}<small>${type}</small></span><span class="pk-bar"><span style="--w:${(xp/max).toFixed(4)};--z:${Math.min(1,41/xp).toFixed(4)}"><i></i><em></em></span></span><span class="pk-o">${Math.round(Math.min(1,41/xp)*100)}%<small>base ${xp}</small></span></button></li>`).join('')}</ol>`)},
+ // One character per model for each record: 1 where it was right
+ 'heart-disease-prediction-system':()=>{
+  const {models,right}=REC['heart-disease-prediction-system'],n=right.length,ones=s=>s.split('1').length-1,all=right.filter(s=>ones(s)===5).length;
+  return demo('hr','Five models, compared record by record','The notebook’s five models, trained again and tested','',
+  `<div class="hr-grid"><div class="hr-side"><p class="hr-h">Who gets it right?</p><div class="hr-pick" role="group" aria-label="Choose a model"><button type="button" aria-pressed="true"><span>All five together</span><b>${all}</b></button>${models.map((m,i)=>`<button type="button" aria-pressed="false"><span>${m}</span><b>${right.filter(s=>s[i]==='1').length}</b></button>`).join('')}</div></div>
+  <div class="hr-main"><div class="hr-dots" aria-hidden="true">${right.map(s=>`<i data-r="${s}" data-k="${ones(s)}"></i>`).join('')}</div>
+  <p class="hr-say" aria-live="polite"><b>All five were right on ${all} of ${n}.</b> <span>Each square is a record none of them had seen. The warmer it is, the more of them got it wrong.</span></p></div></div>`)},
+ // The project's four tools, run for real in its calculator folder. The model is the only part missing
+ 'agentic-ai-coding-assistant':()=>{
+  const calls=REC['agentic-ai-coding-assistant'],arg=a=>a.map(x=>JSON.stringify(x)).join(', '),out=c=>c.args[0].startsWith('../');
+  const file=(f,cls='')=>`<li data-f="${f}"${cls&&` class="${cls}"`}>${f.replace('../','')}</li>`,hit=calls[0].args[0];
+  return demo('ag','Ask for a tool the way the model does','The agent’s real tools and answers. You play the model','',
+  `<div class="ag-grid"><div class="ag-calls" role="group" aria-label="Choose a tool call">${calls.map((c,i)=>`<button type="button" aria-pressed="${!i}" data-f="${c.args[0]}"><span>${c.tool}</span><small>${esc(arg(c.args))}</small></button>`).join('')}</div>
+  <div class="ag-side"><div class="ag-out"><p>The agent’s own files</p><ul>${['../main.py','../config.py','../prompts.py'].map(f=>file(f)).join('')}</ul></div><div class="ag-in now" data-f="${hit}"><p>calculator/ <span>the folder it may use</span></p><ul>${['main.py','tests.py','lorem.txt','pkg/','notes.txt'].map(f=>file(f,f==='notes.txt'?'new':'')).join('')}</ul></div>
+  <div class="ag-back" aria-live="polite"><p>What the model gets back</p>${calls.map((c,i)=>`<pre tabindex="0"${i?' hidden':''}${out(c)?' class="no"':''}>${esc(c.out)}</pre>`).join('')}</div></div></div>`)},
+ // The same three addresses, asked for by a browser and by a script
+ 'aetherx':()=>{
+  const cases=REC.aetherx,label={1:'A post',99:'A missing post',abc:'A bad address'},day=d=>new Date(d+'Z').toLocaleDateString('en-US',{month:'long',day:'2-digit',year:'numeric',timeZone:'UTC'});
+  const status=(n)=>`<b class="${n<300?'ok':'no'}">${n}</b>`;
+  const json=j=>{const s=j.author?{...j,date_posted:j.date_posted.slice(0,19)+'…',author:{id:j.author.id,username:j.author.username,'…':0}}:j;return esc(JSON.stringify(s,null,2)).replace(/,\n\s*&quot;…&quot;: 0/,',\n    …').replace(/,\n\s*"…": 0/,',\n    …')};
+  return demo('ae','One address, two kinds of answer','Real answers from the running app','',
+  `<div class="ae-top"><div class="ae-pick" role="group" aria-label="Choose an address">${cases.map((c,i)=>`<button type="button" aria-pressed="${!i}">${label[c.id]}</button>`).join('')}</div></div>
+  <div class="ae-two" aria-live="polite">${cases.map((c,i)=>`<div class="ae-case"${i?' hidden':''}><section><h2>A person opens</h2><p class="ae-url"><code>/posts/${c.id}</code>${status(c.page)}</p><div class="ae-page">${c.json.author?`<p class="ae-by"><i aria-hidden="true">m</i>${esc(c.json.author.username)}<small>${day(c.json.date_posted)}</small></p>`:''}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></section>
+  <section><h2>A script asks for</h2><p class="ae-url"><code>/api/posts/${c.id}</code>${status(c.api)}</p><pre tabindex="0">${json(c.json)}</pre></section></div>`).join('')}</div>`)},
+ // A real session, recorded the same way as the shell's. The numbers are the commands each part of the drawing appears with
+ 'blog-aggregator-ts':()=>{
+  const lines=fs.readFileSync(path.join(ROOT,'content','blog-aggregator-session.txt'),'utf8').trim().split(/\r?\n/);
+  const node=(x,y,s,on,c)=>`<g class="${c} on" data-on="${on}"><rect x="${x}" y="${y}" width="118" height="44" rx="10"/><text x="${x+59}" y="${y+27}">${s}</text></g>`;
+  const link=(y1,y2,on,c='')=>`<path class="on ${c}" data-on="${on}" d="M130 ${y1}C190 ${y1} 190 ${y2} 250 ${y2}" pathLength="1"/>`;
+  return demo('sh fd','A recorded session with the blog aggregator','A real session on a throwaway database, output shortened','Replay',
+  `<div class="sh-grid"><div class="sh-term">${lines.map(l=>l.startsWith('$ ')?`<p class="cmd">${esc(l.slice(2))}</p>`:`<p class="out">${esc(l)}</p>`).join('')}</div>
+  <div class="fd-side"><div class="fd-heads" aria-hidden="true"><span>Users</span><span>Follows</span><span>Feeds</span></div><svg viewBox="0 0 380 200" role="img" aria-label="Ana follows Field notes and Night sky. Ben follows Night sky.">${link(44,44,2)}${link(44,156,3)}${link(156,156,5,'twice')}${node(12,22,'ana',1,'u')}${node(12,134,'ben',4,'u')}${node(250,22,'Field notes',2,'f')}${node(250,134,'Night sky',3,'f')}</svg>
+  <p class="fd-say on" data-on="6"><b>Once is enough.</b> Ben already follows Night sky, so the database refuses the second one.</p></div></div>`)},
+};
+
 // A standard project page
+const steps=l=>`<ol class="steps">${l.map(([t,d])=>`<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>`;
 function projectMain(p,i){
- const [w,h]=pngSize(p.img),kind=KIND[p.tags.split(' ')[0]],n=NOTES_ON[p.slug];
+ const kind=KIND[p.tags.split(' ')[0]],n=NOTES_ON[p.slug];
  const links=p.demo?ext(p.demo,'Open the live demo','btn primary')+ext(p.repo,'Source on GitHub'):ext(p.repo,'Source on GitHub','btn primary');
  const dd=[
   ['Language',esc(p.lang)],
@@ -133,12 +214,14 @@ function projectMain(p,i){
   <p class="lede">${esc(p.line)}</p>
   <div class="links">${links}</div>
  </header>
- <figure class="shot"><img src="../../${coverOf(p)}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" fetchpriority="high" decoding="async"></figure>
+ ${DEMOS[p.slug]?DEMOS[p.slug]():cover(p)}
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
    ${n.about.map(t=>`<p>${t}</p>`).join('\n   ')}
    <h2 class="label">How it works</h2>
-   <ol class="steps">${n.how.map(([t,d])=>`<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+   ${steps(n.how)}${n.ways?`
+   <h2 class="label">${n.ways[0]}</h2>
+   ${steps(n.ways[1])}`:''}
    <h2 class="label">One decision</h2>
    <h3>${n.decision[0]}</h3><p>${n.decision[1]}</p>
    <figure class="code"><figcaption class="bar"><span>${esc(n.code.file)}</span><span>${esc(n.code.note)}</span></figcaption><pre tabindex="0"><code>${esc(n.code.text)}</code></pre></figure>
@@ -716,7 +799,7 @@ const imgVer=(html,dir)=>html.replace(/src="((?:\.\.\/)*images\/[^"?]+)"/g,(m,u)
 const shareVer=html=>html.replace(/(og:image" content=")(https:\/\/[^/]+\/)([^"?]+)"/,(m,a,site,f)=>`${a}${site}${f}?v=${require('crypto').createHash('sha1').update(fs.readFileSync(path.join(DIST,f))).digest('hex').slice(0,10)}"`);
 const write=(rel,html)=>{const f=path.join(DIST,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,rel.endsWith('.html')?shareVer(imgVer(html,path.dirname(f))):html)};
 write('projects/index.html',page({title:'Projects · Misaq',url:'/projects/',sec:'work',desc:'Everything Misaq has built: LLM tooling, backend services, machine learning and small CLI tools.',root:'../',seed:91,scene:SCENES.projects,tag:`All projects · <b>${P.length}</b>`,main:indexMain()}));
-P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,share:p.slug,shareAlt:`${p.name}, project illustration`,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:[]})));
+P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} · Misaq`,desc:p.line,share:p.slug,shareAlt:`${p.name}, project illustration`,root:'../../',url:`/projects/${p.slug}/`,sec:'work',seed:301+i*17,scene:SCENES[p.slug],tag:`Project · <b>${num(i)} / ${TOTAL}</b>`,main:({contextanvil:caMain,neurograd:ngMain,inquira:iqMain}[p.slug]||(()=>projectMain(p,i)))(),css:DEMOS[p.slug]?DEMO_CSS:'',scripts:p.slug==='contextanvil'?['ca-engine.js','ca-playground.js']:DEMOS[p.slug]?['project-demos.js']:[]})));
 
 
 // ---------- Writing: posts/ and posts/<slug>/, from content/posts.json ----------

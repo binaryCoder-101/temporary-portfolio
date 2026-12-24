@@ -1,0 +1,16 @@
+$ npm start register ana
+User created successfully!
+$ npm start addfeed "Field notes" https://example.com/notes.xml
+Feed created successfully:
+Feed Name: Field notes
+$ npm start addfeed "Night sky" https://example.com/sky.xml
+Feed created successfully:
+Feed Name: Night sky
+$ npm start register ben
+User created successfully!
+$ npm start follow https://example.com/sky.xml
+Feed follow created:
+Current User: ben
+Feed Name: Night sky
+$ npm start follow https://example.com/sky.xml
+Error running command: Failed query: insert into "feeds_follow" …
