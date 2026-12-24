@@ -10,8 +10,8 @@
 .th{--ice-1:#a5f3e6;--ice-2:#4aa3d8;--ice-3:#7a74ee;--glow-1:#ff9d7c;--glow-2:#ec4fa6;--flash:#fff}
 .light .th{--ice-1:#2fa99d;--ice-2:#3a83bd;--ice-3:#453d9e;--glow-1:#e0644f;--glow-2:#a3267f;--flash:var(--ice-3)}
 .th .i1{stop-color:var(--ice-1)}.th .i2{stop-color:var(--ice-2)}.th .i3{stop-color:var(--ice-3)}.th .g1{stop-color:var(--glow-1)}.th .g2{stop-color:var(--glow-2)}
-.th-ca .glow{fill:url(#ca-glow)}.th-iq .glow{fill:url(#iq-glow)}
-.th .glow{opacity:var(--on);transition:opacity .7s calc(.45s*var(--on))}.light .th .glow{opacity:calc(.5*var(--on))}
+/* The sticks and bars glow in their own colours: a blurred copy sits right behind each one, and the card stays flat */
+.th .aura{opacity:calc(.8*var(--on));transition:opacity .6s calc(.3s*var(--on))}.light .th .aura{opacity:calc(.5*var(--on))}.th-ca .aura{filter:url(#ca-aura)}.th-iq .aura{filter:url(#iq-aura)}
 /* ContextAnvil: a prompt too long for its budget, then trimmed to fit. A band of light passes down the rows as each one is decided */
 .th-ca{--s-system:#6fb2f2;--s-tools:#e8c069;--s-history:#f19a72;--s-docs:#a79df3;--s-query:#ee86b1}
 .light .th-ca{--s-system:#2f7fd3;--s-tools:#c08a10;--s-history:#d9612c;--s-docs:#6a55d6;--s-query:#d2528a}
