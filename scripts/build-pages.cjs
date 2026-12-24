@@ -307,7 +307,7 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
  </figure>
  <ul class="cards c3 cab-found">
   <li class="card reveal"><div class="k"><span>Finding</span><span>documents</span></div><h3>More text made it worse.</h3><p>Sending everything always included the answer, yet the model got 53% right. ContextAnvil’s prompts held it 97% of the time and got 61%, with 77% fewer tokens.</p></li>
-  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Shared words aren’t enough.</h3><p>Top-k edges ahead on documents, 63% to 61%. The second paragraph often shares no words with the question, scores zero and is left out. Scoring by meaning, next on the route, is one way to fix that.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Order matters too.</h3><p>Top-k edges ahead on documents, 63% to 61%. Paragraph order explains most of it: ContextAnvil puts the best ones at the start and end. The same paragraphs, best first, score 64%, and that order is planned for M4.</p></li>
   <li class="card reveal"><div class="k"><span>Finding</span><span>budget</span></div><h3>The limit held.</h3><p>No prompt in the run went over budget, by its own count or OpenAI’s. For text the two counts match exactly. For tools it counts high, which is safe but leaves some room unused.</p></li>
  </ul>
 </section>
@@ -693,6 +693,7 @@ const SCENES={
  'agent-loop':note('pines:flip','crag',72),
  'inverted-index':note('lake','pines',73),
  'your-prompt-fits':note('gondola','lake:flip',74),
+ 'the-rarest-word-wins':note('pines','bridge:flip',79),
  'the-average-hid-100-failed-calls':note('bridge:flip','towers',78),
  'a-token-is-not-four-letters':note('trailhead','lake',77),
  tokens:note('towers','crag',75),
@@ -712,7 +713,7 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
 // Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
 const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
@@ -741,6 +742,16 @@ function rangeFig(v){
  const max=Math.max(...v.rows.flatMap(r=>r.slice(1))),w=n=>`style="--w:${(n/max).toFixed(3)}"`,num=n=>v.unit+n.toFixed(2);
  return `<figure class="fig range">${v.rows.map(([t,lo,hi],i)=>{const say=num(lo)+(hi?` to ${num(hi)}`:'');return `<div class="range-row" role="img" aria-label="${esc(`${t}: ${say}`)}"><span class="bars-name">${esc(t)}</span><span class="bar${i===v.rows.length-1?' b':''}" ${w(hi||lo)}><i>${hi?`<s style="width:${(lo/hi*100).toFixed(1)}%"></s>`:''}</i><b>${esc(say)}</b></span></div>`}).join('')}${caption(v)}</figure>`;
 }
+// columns: one bar for each number in a row. Each column has its own scale; "best" is the bar to look at, "apart" a row that isn't part of the climb
+function columnsFig(v){
+ const cols=v.rows[0].length-1,num=(n,c)=>n.toFixed(v.digits?.[c]||0),max=[...Array(cols).keys()].map(c=>Math.max(...v.rows.map(r=>r[c+1])));
+ return `<figure class="fig columns" style="--cols:${cols}${cols===1?';--name:178px':''}">${v.heads?`<p class="fig-label col-heads" aria-hidden="true">${v.heads.map(h=>`<span>${esc(h)}</span>`).join('')}</p>`:''}${v.rows.map(([t,...ns])=>`<div class="col-row${t===v.apart?' apart':''}" role="img" aria-label="${esc(`${t}: ${ns.map((n,c)=>(v.heads?v.heads[c]+' ':'')+num(n,c)).join(', ')}`)}"><span class="bars-name">${esc(t)}</span>${ns.map((n,c)=>`<span class="bar${v.best[0]===t&&v.best[1]===c?' b':''}" style="--w:${(n/max[c]).toFixed(3)}">${n?'<i></i>':''}<b>${num(n,c)}</b></span>`).join('')}</div>`).join('')}${caption(v)}</figure>`;
+}
+// ranking: a question, then the pages it finds, best first, with the word that matched marked
+function rankingFig(v){
+ const mark=t=>esc(t).replace(new RegExp(`\\b${v.word}\\b`),m=>`<mark>${m}</mark>`);
+ return `<figure class="fig ranking"><p class="rk-q">${mark(v.query)}</p><ol>${v.rows.map(([name,text,score],i)=>`<li${i?'':' class="top"'}><b>${esc(name)}</b><span>${mark(text)}</span><span class="rk-s">${esc(score)}</span></li>`).join('')}</ol>${caption(v)}</figure>`;
+}
 // chat: one row for each message, one block for each token: what was typed, then the format around it
 function chatFig(v){
  return `<figure class="fig chat"><p class="fig-label key"><span class="b">${esc(v.a)}</span><span class="a">${esc(v.b)}</span></p>${v.rows.map(([t,a,b])=>`<div class="chat-row" role="img" aria-label="${esc(`${t}: ${a} typed, ${b} hidden`)}"><span class="bars-name">${esc(t)}</span><span class="cells">${'<i class="t"></i>'.repeat(a)}${'<i></i>'.repeat(b)}<b>${a+b}</b></span></div>`).join('')}${caption(v)}</figure>`;
@@ -755,6 +766,8 @@ function block([type,v]){
  if(type==='fit')return fitFig(v);
  if(type==='bars')return barsFig(v);
  if(type==='range')return rangeFig(v);
+ if(type==='columns')return columnsFig(v);
+ if(type==='ranking')return rankingFig(v);
  if(type==='chat')return chatFig(v);
  if(type==='pieces')return piecesFig(v);
  if(type==='ul')return `<ul>${v.map(t=>`<li>${prose(t)}</li>`).join('')}</ul>`;
@@ -792,33 +805,47 @@ function postMain(p,i){
 }
 // ---------- Article cards, for the home page and the writing page (styles in src/articles.css) ----------
 const ART_CSS=fs.readFileSync(path.join(SRC,'articles.css'),'utf8').replace(/\r\n/g,'\n');
-// Covers are drawn from the article's own example, one block for each token (or a few questions), all 458 wide
-const H=26,G=4,blk=(x,y,w,attr='')=>`<rect x="${+x.toFixed(2)}" y="${y}" width="${+w.toFixed(2)}" height="${H}" rx="3"${attr}/>`;
-// keep and cut: a prompt that runs past its limit (the dashed edge)
-function promptArt(c){
- const W=18,x=k=>(k%c.columns)*(W+G),y=k=>Math.floor(k/c.columns)*(H+G);
- const shade=[.5,.26,.4,.26,.5],width=c.columns*(W+G)-G;
- let k=0;const run=(n,attr)=>{let s='';for(const end=k+n;k<end;k++)s+=blk(x(k),y(k),W);return `<g${attr}>${s}</g>`};
- const keep=c.keep.map((n,i)=>run(n,` opacity="${shade[i%shade.length]}"`)).join(''),at=k;
- const cut=c.cut.map(n=>run(n,'')).join(''),col=at%c.columns,top=y(at)-G/2,low=top+H+G,mid=x(at)-G/2;
- const edge=col?`M-8 ${low}H${mid}V${top}H${width+8}`:`M-8 ${top}H${width+8}`;
- return `<svg viewBox="0 0 ${width} ${y(k-1)+H}">${keep}<g class="cut">${cut}</g><path class="edge" d="${edge}"/></svg>`;
+// Covers are drawn from the article's own example, all 458 wide
+// keep and cut: the prompt as a page of text, torn at its limit. Each part is a run of the line, sized by its tokens; what is cut is on the strip below
+function tornArt(c){
+ const X=34,W=390,PAD=24,ROW=23,BAR=12,U=(W-2*PAD)/c.columns,shade=[.62,.3,.46,.3,.62];
+ const line=(k,n,y,attr)=>`<rect x="${(X+PAD+k*U).toFixed(1)}" y="${y}" width="${(n*U-5).toFixed(1)}" height="${BAR}" rx="3"${attr}/>`;
+ let at=0,out='';
+ c.keep.forEach((n,i)=>{for(let left=n;left>0;){const k=at%c.columns,m=Math.min(left,c.columns-k);out+=line(k,m,PAD+Math.floor(at/c.columns)*ROW,` opacity="${shade[i%shade.length]}"`);at+=m;left-=m}});
+ const edge=PAD+Math.ceil(at/c.columns)*ROW+6,teeth=[0,9,2,11,4,8,0,12,3,9,1,10,4,11,2,8,0,10,3,9,1],step=W/(teeth.length-1),low=c.cut.length*ROW+PAD+10;
+ const tear=(y,back)=>{const p=teeth.map((d,i)=>`${(X+i*step).toFixed(1)} ${y+d}`);return (back?p.reverse():p).join('L')};
+ const page=`M${X} ${edge}V10a10 10 0 0 1 10-10H${X+W-10}a10 10 0 0 1 10 10V${edge}L${tear(edge,true)}z`;
+ const strip=`M${tear(edge+9)}V${edge+9+low}H${X}z`;
+ return `<svg viewBox="0 0 458 ${edge+low+22}"><path class="page" d="${page}"/>${out}<g class="strip"><path d="${strip}"/>${c.cut.map((n,i)=>line(0,n,edge+30+i*ROW,'')).join('')}</g></svg>`;
 }
-// chat: messages as bubbles, the user's on the right. Each is wrapped in hidden tokens: who is speaking before the text, and the end marker after it
+// chat: four messages from the middle of the chat as bubbles, the user's on the right, sized by the tokens typed. The format around each one
+// (who is speaking, the end marker) is a stack of violet tokens tucked behind the bubble; on hover it opens out, one block for each token
 function chatArt(c){
- const cols=16,step=462/cols,W=step-G;
- const rows=c.chat.map(([who,typed,hidden],r)=>{
-  const n=typed+hidden,from=who==='user'?cols-n:0,before=typed?hidden-1:hidden;
-  return [...Array(n).keys()].map(i=>blk((from+i)*step,r*(H+G),W,i>=before&&i<before+typed?' opacity=".5"':' class="hid"')).join('');
+ const TOK=48,CHIP=24,STEP=29,HIGH=46,ROW=60,PEEK=9,some=c.chat.slice(2,6);
+ const rows=some.map(([who,typed,hidden],r)=>{
+  const me=who==='user',w=typed*TOK+8,before=hidden-1,y=r*ROW,x=me?458-STEP-w:before*STEP,[bl,br]=me?[14,3]:[3,14];
+  // [where a token ends up, where it waits behind the bubble]
+  const chips=[...[...Array(before).keys()].map(i=>[x-(before-i)*STEP,x-(before-i)*PEEK]),[x+w+STEP-CHIP,x+w+PEEK-CHIP]];
+  const line=(dy,share)=>`<rect class="line" x="${x+16}" y="${y+dy}" width="${((w-32)*share).toFixed(1)}" height="6" rx="3"/>`;
+  return `<g style="--d:${r*90}ms">${chips.map(([to,from])=>`<rect class="hid" style="--in:${from-to}px" x="${to}" y="${y+4}" width="${CHIP}" height="${HIGH-8}" rx="5"/>`).join('')}<path class="said${me?' me':''}" d="M${x+14} ${y}h${w-28}a14 14 0 0 1 14 14v${HIGH-14-br}a${br} ${br} 0 0 1 -${br} ${br}h-${w-bl-br}a${bl} ${bl} 0 0 1 -${bl} -${bl}v-${HIGH-14-bl}a14 14 0 0 1 14 -14z"/>${typed>1?line(13,1)+line(27,.6):line(20,1)}</g>`;
  });
- return `<svg viewBox="0 0 458 ${c.chat.length*(H+G)-G}">${rows.join('')}</svg>`;
+ return `<svg viewBox="0 0 458 ${some.length*ROW-ROW+HIGH}">${rows.join('')}</svg>`;
 }
-// scored and failed: questions in a test, where the failed ones are empty
-function testArt(c){
- const step=462/c.columns,n=c.scored+c.failed;
- return `<svg viewBox="0 0 458 ${Math.ceil(n/c.columns)*(H+G)-G}">${[...Array(n).keys()].map(k=>blk(k%c.columns*step,Math.floor(k/c.columns)*(H+G),step-G,k<c.scored?' opacity=".5"':' class="miss"')).join('')}</svg>`;
+// scores: one bar for each test, an empty slot for one that failed (null), and the average drawn across them.
+// The line starts at the average that skips the failure; on hover it falls to the one that counts it
+function averageArt(c){
+ const HI=230,W=94,step=(458-W)/(c.scores.length-1),y=n=>HI*(1-n/100),fall=y(c.scores.reduce((a,n)=>a+(n||0),0)/c.scores.length)-y(c.average);
+ return `<svg viewBox="0 0 458 ${HI+2}"><defs><linearGradient id="glacier" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${HI}"><stop class="ice-1"/><stop class="ice-2" offset=".5"/><stop class="ice-3" offset="1"/></linearGradient></defs>${c.scores.map((n,i)=>{const x=i*step,m=x+W/2;return n===null?`<g class="gone"><rect x="${x+1}" y="${y(c.average-3).toFixed(1)}" width="${W-2}" height="${(HI-y(c.average-3)).toFixed(1)}" rx="6"/><path d="M${m-15} ${HI*.6-15}l30 30m0-30l-30 30"/></g>`:`<rect class="ok" x="${x.toFixed(1)}" y="${y(n).toFixed(1)}" width="${W}" height="${(HI-y(n)).toFixed(1)}" rx="6"/>`}).join('')}<path class="base" d="M0 ${HI}H458"/><path class="mean" style="--fall:${fall.toFixed(1)}px" d="M-10 ${y(c.average).toFixed(1)}H468"/></svg>`;
 }
-const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.chat?chatArt(c):c.scored?testArt(c):promptArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
+// scale: a common word many times against a rare one once. By count the many are heavier; on hover the scale weighs them as BM25 does, and tips to the rare one
+function scaleArt(c){
+ const [[many,n],[rare]]=c.scale,MID=229,ARM=146,TOP=38,DROP=92,W=50,B=25;
+ const word=(x,y,w,h,t,cls)=>`<g class="${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x+w/2}" y="${y+h/2+4}">${esc(t)}</text></g>`;
+ const pan=(x,cls,load)=>`<g class="pan ${cls}"><path class="cord" d="M${x} ${TOP}L${x-78} ${TOP+DROP}M${x} ${TOP}L${x+78} ${TOP+DROP}"/>${load}<path class="dish" d="M${x-84} ${TOP+DROP}H${x+84}q-14 17 -40 17H${x-44}q-26 0 -40 -17z"/></g>`;
+ const L=MID-ARM,R=MID+ARM,low=Math.ceil(n/2),pile=[...Array(n).keys()].map(i=>{const up=i>=low,k=up?n-low:low,j=up?i-low:i;return word(L-(k*(W+3)-3)/2+j*(W+3),TOP+DROP-(up?2:1)*(B+2),W,B,many,'many')}).join('');
+ return `<svg viewBox="0 0 458 222"><defs><linearGradient id="alpenglow" x1="0" y1="0" x2="1" y2="1"><stop class="glow-1"/><stop class="glow-2" offset="1"/></linearGradient></defs><path class="stand" d="M${MID} ${TOP}V206M${MID-52} 214q52 -20 104 0z"/>${pan(L,'left',pile)}${pan(R,'right',word(R-31,TOP+DROP-34,62,32,rare,'rare'))}<path class="beam" d="M${L} ${TOP}H${R}"/><circle class="pin" cx="${MID}" cy="${TOP}" r="7"/></svg>`;
+}
+const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.scale?scaleArt(c):c.chat?chatArt(c):c.scores?averageArt(c):tornArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
 // The series as a small climb, one stop for each part, with the flag on the last
 function seriesTrail(s){
  const X=i=>+(4+i*136/(s.of-1)).toFixed(1),Y=i=>+(42-28*Math.pow(i/(s.of-1),1.25)-(i%2?3:0)).toFixed(1),pts=[...Array(s.of).keys()],e=s.of-1;

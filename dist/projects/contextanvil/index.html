@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=1c4921b082">
+<link rel="stylesheet" href="../../site.css?v=3997b44677">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
@@ -159,7 +159,7 @@ result.report.summary()  <span class="cm"># every cut, and why</span></code></pr
  </figure>
  <ul class="cards c3 cab-found">
   <li class="card reveal"><div class="k"><span>Finding</span><span>documents</span></div><h3>More text made it worse.</h3><p>Sending everything always included the answer, yet the model got 53% right. ContextAnvil’s prompts held it 97% of the time and got 61%, with 77% fewer tokens.</p></li>
-  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Shared words aren’t enough.</h3><p>Top-k edges ahead on documents, 63% to 61%. The second paragraph often shares no words with the question, scores zero and is left out. Scoring by meaning, next on the route, is one way to fix that.</p></li>
+  <li class="card reveal"><div class="k"><span>Finding</span><span>where it loses</span></div><h3>Order matters too.</h3><p>Top-k edges ahead on documents, 63% to 61%. Paragraph order explains most of it: ContextAnvil puts the best ones at the start and end. The same paragraphs, best first, score 64%, and that order is planned for M4.</p></li>
   <li class="card reveal"><div class="k"><span>Finding</span><span>budget</span></div><h3>The limit held.</h3><p>No prompt in the run went over budget, by its own count or OpenAI’s. For text the two counts match exactly. For tools it counts high, which is safe but leaves some room unused.</p></li>
  </ul>
 </section>

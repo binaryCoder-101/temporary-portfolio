@@ -8,6 +8,16 @@
     <language>en</language>
     <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>The rarest word wins.</title>
+      <link>https://misaque.dev/posts/the-rarest-word-wins/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/the-rarest-word-wins/</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+      <category>ContextAnvil</category>
+      <category>Search</category>
+      <category>BM25</category>
+      <description>Building a context assembler from scratch, part 4 of 9: scoring what goes into a prompt.</description>
+    </item>
+    <item>
       <title>The average hid 100 failed calls.</title>
       <link>https://misaque.dev/posts/the-average-hid-100-failed-calls/</link>
       <guid isPermaLink="true">https://misaque.dev/posts/the-average-hid-100-failed-calls/</guid>

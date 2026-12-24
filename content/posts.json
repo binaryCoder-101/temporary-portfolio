@@ -1,5 +1,289 @@
 [
   {
+    "title": "The rarest word wins.",
+    "slug": "the-rarest-word-wins",
+    "kind": "article",
+    "series": {
+      "name": "Building ContextAnvil",
+      "part": 4,
+      "of": 9,
+      "next": "your prompt is a suitcase"
+    },
+    "cover": {
+      "scale": [["parcel", 5], ["lost", 1]],
+      "top": ["“parcel” five times", "“lost” once"],
+      "bottom": "By count, five beat one. By weight, the rare one wins."
+    },
+    "date": "2026-12-24",
+    "tags": [
+      "ContextAnvil",
+      "Search",
+      "BM25"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2135997937708945792",
+    "excerpt": "Building a context assembler from scratch, part 4 of 9: scoring what goes into a prompt.",
+    "blocks": [
+      [
+        "p",
+        "You lose a bag at the airport and describe it at the desk: “It's black, it has wheels, and there's a yellow duck sticker on it.”"
+      ],
+      [
+        "p",
+        "Nobody searches for black, or for wheels. Half the room is black with wheels. They look for the duck."
+      ],
+      [
+        "p",
+        "Search engines have worked that way for decades. A word that appears everywhere tells you nothing. A word that appears once tells you almost everything."
+      ],
+      [
+        "p",
+        "In [part 1](../your-prompt-fits/), a customer asked: “My parcel is lost. Can I get my money back?” There were four help pages, and only one had the answer. Filling the prompt in order kept shipping, warranty and gift cards, and dropped refunds. This part is about giving every page a score, so the right one stops losing to the first one in line."
+      ],
+      [
+        "h2",
+        "Counting words isn't enough"
+      ],
+      [
+        "p",
+        "The obvious score: count how often the question's words appear on each page."
+      ],
+      [
+        "p",
+        "First, throw away words like “my”, “is” and “can”, which say nothing about the topic. That leaves four: parcel, lost, money, back. Refunds matches two of them, shipping one, the others none. Refunds wins."
+      ],
+      [
+        "p",
+        "Now add a fifth page: “Parcel lockers. Pick up your parcel at any parcel locker. A parcel waits 5 days, then the parcel is returned.”"
+      ],
+      [
+        "columns",
+        {
+          "heads": [
+            "words matched",
+            "BM25 score"
+          ],
+          "digits": [
+            0,
+            2
+          ],
+          "rows": [
+            [
+              "parcel lockers",
+              5,
+              0.56
+            ],
+            [
+              "refunds",
+              2,
+              1
+            ],
+            [
+              "shipping",
+              1,
+              0.24
+            ],
+            [
+              "warranty",
+              0,
+              0
+            ],
+            [
+              "gift cards",
+              0,
+              0
+            ]
+          ],
+          "best": [
+            "refunds",
+            1
+          ],
+          "strong": "Counting picks the page that repeats itself. BM25 picks the page with the answer."
+        }
+      ],
+      [
+        "p",
+        "That page matches five times, all with the same word. Counting puts it first. It doesn't say a thing about lost parcels."
+      ],
+      [
+        "h2",
+        "Three rules"
+      ],
+      [
+        "p",
+        "ContextAnvil uses BM25, a formula from the 1990s that many search engines still use. It fixes counting with three rules."
+      ],
+      [
+        "p",
+        "Rare words count more. With five pages, “parcel” is on three of them and gets a weight of 0.54. “Lost” is on one and gets 1.39. The idea is older than BM25: Karen Spärck Jones published it in 1972."
+      ],
+      [
+        "p",
+        "Repeats help less each time. On a page of average length, a word that appears once counts 1, twice 1.43, five times 1.92, twenty times 2.33. It never reaches 2.5. Saying “parcel” over and over stops paying off."
+      ],
+      [
+        "p",
+        "Long pages get no bonus. A long page contains more words, so it matches more by accident. BM25 compares each page with the average length and corrects for it."
+      ],
+      [
+        "p",
+        "With all three, refunds scores 1.00 and the lockers page 0.56."
+      ],
+      [
+        "p",
+        "There's no AI model in this step and no API call. In ContextAnvil it's one file of 99 lines, and most of them aren't the formula."
+      ],
+      [
+        "h2",
+        "Making words match"
+      ],
+      [
+        "p",
+        "“Parcels” on the page has to match “parcel” in the question, so plurals are cut to one form before anything is compared."
+      ],
+      [
+        "p",
+        "Tools need a bit more. Their names look like lookupOrder or get_refund_status, which to a computer is one long unknown word. So names are split first: lookup, order, refund, status."
+      ],
+      [
+        "p",
+        "I checked this on 100 questions from BFCL, a public tool-calling test, with 200 tools for each question. The right tool scored highest for 80 of them, and was in the top five for 99."
+      ],
+      [
+        "h2",
+        "Which rule does the work?"
+      ],
+      [
+        "p",
+        "The title of this part says the rarest word wins. To check that outside a made-up shop, I switched the rules on one at a time."
+      ],
+      [
+        "p",
+        "The test: 100 questions from HotpotQA, each with 100 paragraphs, of which two are needed. How often is the top-scored paragraph one of those two?"
+      ],
+      [
+        "columns",
+        {
+          "rows": [
+            [
+              "count words",
+              18
+            ],
+            [
+              "+ rare words count more",
+              29
+            ],
+            [
+              "+ repeats help less",
+              61
+            ],
+            [
+              "+ length",
+              75
+            ],
+            [
+              "all of it, minus rarity",
+              71
+            ]
+          ],
+          "best": [
+            "+ length",
+            0
+          ],
+          "apart": "all of it, minus rarity",
+          "strong": "Questions out of 100 where the top paragraph is one that's needed."
+        }
+      ],
+      [
+        "p",
+        "Counting words gets it right 18 times out of 100. Adding rarity: 29. Adding the rule for repeats: 61. Adding length: 75."
+      ],
+      [
+        "p",
+        "So rarity helps, but limiting repeats helped far more. And if I take the full formula and remove only rarity, it still gets 71."
+      ],
+      [
+        "p",
+        "Rarity matters more when you need both paragraphs, not just one. With the full formula, the two needed paragraphs take the top two places for 26 questions. Without rarity, that's 13."
+      ],
+      [
+        "p",
+        "The title is half right. The rarest word breaks the close races. The dull rules about repeats and length do most of the work."
+      ],
+      [
+        "h2",
+        "Where it breaks"
+      ],
+      [
+        "p",
+        "BM25 matches words. It has no idea what they mean."
+      ],
+      [
+        "p",
+        "Take the same four pages and the same problem, written by a different customer: “It never arrived. I want a reimbursement.”"
+      ],
+      [
+        "ranking",
+        {
+          "query": "It never arrived. I want a reimbursement.",
+          "word": "never",
+          "rows": [
+            [
+              "gift cards",
+              "Gift cards never expire. …",
+              "1.00"
+            ],
+            [
+              "refunds",
+              "… Lost parcels are refunded in full …",
+              "0.00"
+            ]
+          ],
+          "strong": "The only word that matches is “never”. That's enough to win."
+        }
+      ],
+      [
+        "p",
+        "The refunds page scores 0. It says “refunds” and “refunded”, never “reimbursement”. The winner, with a perfect 1.00, is gift cards. Because gift cards never expire, and the customer wrote “never”."
+      ],
+      [
+        "p",
+        "One word is enough to flip it the other way too. End the lockers page with “goes back to us” instead of “is returned”, and it beats refunds, 1.00 to 0.78. The customer wrote “money back”."
+      ],
+      [
+        "p",
+        "That perfect score is a problem of its own. ContextAnvil divides every score by the best one, so the top page always gets 1.00, even when the best is bad. A 1.00 means “better than the others”. It doesn't mean “good”."
+      ],
+      [
+        "h2",
+        "What I'm not claiming"
+      ],
+      [
+        "p",
+        "The shop pages are made up, and I wrote the lockers page to fool simple counting. The two larger tests use public questions, but only 100 each, and they measure ranking, not whether a model then answers correctly. [Part 3](../the-average-hid-100-failed-calls/) covers how that gets measured."
+      ],
+      [
+        "p",
+        "The list of ignored words and the plural rule are for English only."
+      ],
+      [
+        "p",
+        "Matching by meaning is the usual answer to the reimbursement problem. It's planned for ContextAnvil and not built yet."
+      ],
+      [
+        "h2",
+        "Next"
+      ],
+      [
+        "p",
+        "Part 5: your prompt is a suitcase. Every page now has a score and a size. Picking the best set that fits sounds like simple sorting, and sorting can go badly wrong."
+      ],
+      [
+        "p",
+        "The repo is [on GitHub](https://github.com/binaryCoder-101/contextanvil) (still building!), and you can try the early demo in the [ContextAnvil playground](../../projects/contextanvil/#playground)."
+      ]
+    ]
+  },
+  {
     "title": "The average hid 100 failed calls.",
     "slug": "the-average-hid-100-failed-calls",
     "kind": "article",
@@ -10,9 +294,8 @@
       "next": "the rarest word wins"
     },
     "cover": {
-      "columns": 20,
-      "scored": 75,
-      "failed": 25,
+      "scores": [97, 94, 92, null],
+      "average": 94,
       "top": [
         "400 questions",
         "300 scored"
@@ -297,7 +580,7 @@
       ],
       [
         "p",
-        "Part 4: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
+        "[Part 4: the rarest word wins.](../the-rarest-word-wins/) How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
       ],
       [
         "p",
@@ -692,7 +975,7 @@
       ],
       [
         "p",
-        "Part 4: the rarest word wins. How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
+        "[Part 4: the rarest word wins.](../the-rarest-word-wins/) How the library decides which document matters for the question, using an old idea from search engines: a word that appears everywhere tells you nothing."
       ],
       [
         "p",
@@ -1101,7 +1384,7 @@
       "next": "a token is not four letters"
     },
     "cover": {
-      "columns": 21,
+      "columns": 20,
       "keep": [
         17,
         40,

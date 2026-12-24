@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The rarest word wins. · Misaq</title>
+<meta name="description" content="Building a context assembler from scratch, part 4 of 9: scoring what goes into a prompt.">
+<link rel="canonical" href="https://misaque.dev/posts/the-rarest-word-wins/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/the-rarest-word-wins/"><meta property="og:title" content="The rarest word wins. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 4 of 9: scoring what goes into a prompt.">
+<meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:79,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;pines&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;bridge:flip&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>04 / 04</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head reveal">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-gold">Article 04 · <time datetime="2026-12-24">Dec 24, 2026</time> · 5 min read</p>
+   <h1 id="post-title">The rarest word wins.</h1>
+   <p class="lede">Building a context assembler from scratch, part 4 of 9: scoring what goes into a prompt.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">ContextAnvil</li><li class="chip">Search</li><li class="chip">BM25</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#counting-words-isn-t-enough">Counting words isn't enough</a></li><li><a href="#three-rules">Three rules</a></li><li><a href="#making-words-match">Making words match</a></li><li><a href="#which-rule-does-the-work">Which rule does the work?</a></li><li><a href="#where-it-breaks">Where it breaks</a></li><li><a href="#what-i-m-not-claiming">What I'm not claiming</a></li><li><a href="#next">Next</a></li></ol></nav>
+   <div class="post-body">
+    <p>You lose a bag at the airport and describe it at the desk: “It's black, it has wheels, and there's a yellow duck sticker on it.”</p>
+    <p>Nobody searches for black, or for wheels. Half the room is black with wheels. They look for the duck.</p>
+    <p>Search engines have worked that way for decades. A word that appears everywhere tells you nothing. A word that appears once tells you almost everything.</p>
+    <p>In <a href="../your-prompt-fits/">part 1</a>, a customer asked: “My parcel is lost. Can I get my money back?” There were four help pages, and only one had the answer. Filling the prompt in order kept shipping, warranty and gift cards, and dropped refunds. This part is about giving every page a score, so the right one stops losing to the first one in line.</p>
+    <h2 id="counting-words-isn-t-enough">Counting words isn't enough</h2>
+    <p>The obvious score: count how often the question's words appear on each page.</p>
+    <p>First, throw away words like “my”, “is” and “can”, which say nothing about the topic. That leaves four: parcel, lost, money, back. Refunds matches two of them, shipping one, the others none. Refunds wins.</p>
+    <p>Now add a fifth page: “Parcel lockers. Pick up your parcel at any parcel locker. A parcel waits 5 days, then the parcel is returned.”</p>
+    <figure class="fig columns" style="--cols:2"><p class="fig-label col-heads" aria-hidden="true"><span>words matched</span><span>BM25 score</span></p><div class="col-row" role="img" aria-label="parcel lockers: words matched 5, BM25 score 0.56"><span class="bars-name">parcel lockers</span><span class="bar" style="--w:1.000"><i></i><b>5</b></span><span class="bar" style="--w:0.560"><i></i><b>0.56</b></span></div><div class="col-row" role="img" aria-label="refunds: words matched 2, BM25 score 1.00"><span class="bars-name">refunds</span><span class="bar" style="--w:0.400"><i></i><b>2</b></span><span class="bar b" style="--w:1.000"><i></i><b>1.00</b></span></div><div class="col-row" role="img" aria-label="shipping: words matched 1, BM25 score 0.24"><span class="bars-name">shipping</span><span class="bar" style="--w:0.200"><i></i><b>1</b></span><span class="bar" style="--w:0.240"><i></i><b>0.24</b></span></div><div class="col-row" role="img" aria-label="warranty: words matched 0, BM25 score 0.00"><span class="bars-name">warranty</span><span class="bar" style="--w:0.000"><b>0</b></span><span class="bar" style="--w:0.000"><b>0.00</b></span></div><div class="col-row" role="img" aria-label="gift cards: words matched 0, BM25 score 0.00"><span class="bars-name">gift cards</span><span class="bar" style="--w:0.000"><b>0</b></span><span class="bar" style="--w:0.000"><b>0.00</b></span></div><figcaption><b>Counting picks the page that repeats itself. BM25 picks the page with the answer.</b> </figcaption></figure>
+    <p>That page matches five times, all with the same word. Counting puts it first. It doesn't say a thing about lost parcels.</p>
+    <h2 id="three-rules">Three rules</h2>
+    <p>ContextAnvil uses BM25, a formula from the 1990s that many search engines still use. It fixes counting with three rules.</p>
+    <p>Rare words count more. With five pages, “parcel” is on three of them and gets a weight of 0.54. “Lost” is on one and gets 1.39. The idea is older than BM25: Karen Spärck Jones published it in 1972.</p>
+    <p>Repeats help less each time. On a page of average length, a word that appears once counts 1, twice 1.43, five times 1.92, twenty times 2.33. It never reaches 2.5. Saying “parcel” over and over stops paying off.</p>
+    <p>Long pages get no bonus. A long page contains more words, so it matches more by accident. BM25 compares each page with the average length and corrects for it.</p>
+    <p>With all three, refunds scores 1.00 and the lockers page 0.56.</p>
+    <p>There's no AI model in this step and no API call. In ContextAnvil it's one file of 99 lines, and most of them aren't the formula.</p>
+    <h2 id="making-words-match">Making words match</h2>
+    <p>“Parcels” on the page has to match “parcel” in the question, so plurals are cut to one form before anything is compared.</p>
+    <p>Tools need a bit more. Their names look like lookupOrder or get_refund_status, which to a computer is one long unknown word. So names are split first: lookup, order, refund, status.</p>
+    <p>I checked this on 100 questions from BFCL, a public tool-calling test, with 200 tools for each question. The right tool scored highest for 80 of them, and was in the top five for 99.</p>
+    <h2 id="which-rule-does-the-work">Which rule does the work?</h2>
+    <p>The title of this part says the rarest word wins. To check that outside a made-up shop, I switched the rules on one at a time.</p>
+    <p>The test: 100 questions from HotpotQA, each with 100 paragraphs, of which two are needed. How often is the top-scored paragraph one of those two?</p>
+    <figure class="fig columns" style="--cols:1;--name:178px"><div class="col-row" role="img" aria-label="count words: 18"><span class="bars-name">count words</span><span class="bar" style="--w:0.240"><i></i><b>18</b></span></div><div class="col-row" role="img" aria-label="+ rare words count more: 29"><span class="bars-name">+ rare words count more</span><span class="bar" style="--w:0.387"><i></i><b>29</b></span></div><div class="col-row" role="img" aria-label="+ repeats help less: 61"><span class="bars-name">+ repeats help less</span><span class="bar" style="--w:0.813"><i></i><b>61</b></span></div><div class="col-row" role="img" aria-label="+ length: 75"><span class="bars-name">+ length</span><span class="bar b" style="--w:1.000"><i></i><b>75</b></span></div><div class="col-row apart" role="img" aria-label="all of it, minus rarity: 71"><span class="bars-name">all of it, minus rarity</span><span class="bar" style="--w:0.947"><i></i><b>71</b></span></div><figcaption><b>Questions out of 100 where the top paragraph is one that's needed.</b> </figcaption></figure>
+    <p>Counting words gets it right 18 times out of 100. Adding rarity: 29. Adding the rule for repeats: 61. Adding length: 75.</p>
+    <p>So rarity helps, but limiting repeats helped far more. And if I take the full formula and remove only rarity, it still gets 71.</p>
+    <p>Rarity matters more when you need both paragraphs, not just one. With the full formula, the two needed paragraphs take the top two places for 26 questions. Without rarity, that's 13.</p>
+    <p>The title is half right. The rarest word breaks the close races. The dull rules about repeats and length do most of the work.</p>
+    <h2 id="where-it-breaks">Where it breaks</h2>
+    <p>BM25 matches words. It has no idea what they mean.</p>
+    <p>Take the same four pages and the same problem, written by a different customer: “It never arrived. I want a reimbursement.”</p>
+    <figure class="fig ranking"><p class="rk-q">It <mark>never</mark> arrived. I want a reimbursement.</p><ol><li class="top"><b>gift cards</b><span>Gift cards <mark>never</mark> expire. …</span><span class="rk-s">1.00</span></li><li><b>refunds</b><span>… Lost parcels are refunded in full …</span><span class="rk-s">0.00</span></li></ol><figcaption><b>The only word that matches is “never”. That's enough to win.</b> </figcaption></figure>
+    <p>The refunds page scores 0. It says “refunds” and “refunded”, never “reimbursement”. The winner, with a perfect 1.00, is gift cards. Because gift cards never expire, and the customer wrote “never”.</p>
+    <p>One word is enough to flip it the other way too. End the lockers page with “goes back to us” instead of “is returned”, and it beats refunds, 1.00 to 0.78. The customer wrote “money back”.</p>
+    <p>That perfect score is a problem of its own. ContextAnvil divides every score by the best one, so the top page always gets 1.00, even when the best is bad. A 1.00 means “better than the others”. It doesn't mean “good”.</p>
+    <h2 id="what-i-m-not-claiming">What I'm not claiming</h2>
+    <p>The shop pages are made up, and I wrote the lockers page to fool simple counting. The two larger tests use public questions, but only 100 each, and they measure ranking, not whether a model then answers correctly. <a href="../the-average-hid-100-failed-calls/">Part 3</a> covers how that gets measured.</p>
+    <p>The list of ignored words and the plural rule are for English only.</p>
+    <p>Matching by meaning is the usual answer to the reimbursement problem. It's planned for ContextAnvil and not built yet.</p>
+    <h2 id="next">Next</h2>
+    <p>Part 5: your prompt is a suitcase. Every page now has a score and a size. Picking the best set that fits sounds like simple sorting, and sorting can go badly wrong.</p>
+    <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">on GitHub</a> (still building!), and you can try the early demo in the <a href="../../projects/contextanvil/#playground">ContextAnvil playground</a>.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This article was first published on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2135997937708945792" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="next" href="../the-average-hid-100-failed-calls/"><span class="mono">Older · Article 03 →</span><span class="t">The average hid 100 failed calls.</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=bb08222397"></script>
+<script src="../../scenery.js?v=bbb76c5d29"></script>
+</body>
+</html>
