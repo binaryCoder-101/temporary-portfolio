@@ -60,15 +60,23 @@
     "limits": "Your Pokédex lives in memory, so it empties when you exit."
   },
   "heart-disease-prediction-system": {
-    "about": ["A web app that estimates heart disease risk from 13 medical values, such as age, chest pain type, cholesterol and maximum heart rate. Five models are trained in a notebook, saved, and served by a small Flask app."],
+    "about": [
+      "A web app that estimates heart disease risk from 13 medical values, such as age, chest pain type, cholesterol and maximum heart rate. Five models are trained in a notebook, saved, and served by a small Flask app.",
+      "The map above shows how differently the five think. Each dot is one of 91 people they never saw in training, and the shading is what the chosen model would say about anyone at that spot. Pick a model to see where it draws the line, and who ends up on the wrong side."
+    ],
     "how": [
       ["Five ways to decide.", "Logistic regression, a support vector machine, a decision tree, a random forest and k-nearest neighbours, all trained on the same split of the same data."],
-      ["Settings compared, not guessed.", "The notebook sweeps the main setting of four of them: 19 values of <em>k</em>, four SVM kernels, the number of features a tree may use, and five forest sizes. Each sweep is plotted."],
-      ["Trained once, loaded once.", "All five are saved to one file that the web app loads at startup, so a prediction doesn’t wait for training."]
+      ["Settings compared, not guessed.", "The notebook sweeps the main setting of four of them: 19 values of <em>k</em>, four SVM kernels, the number of features a tree may use, and five forest sizes. Asking 2 neighbours gets 48% of the test records right. Asking 11 or 15 does best, at 70%, and the saved model asks 11."],
+      ["Trained once, loaded once.", "All five are saved to one file that the web app loads at startup, so a prediction doesn’t wait for training."],
+      ["Every vote shown.", "The result page lists what each of the five models said, so a split decision looks like one."]
     ],
-    "decision": ["Show every vote.", "The result isn’t a single verdict. You see what each of the five models said, along with the share that flagged a high risk, so a split decision looks like one."],
-    "code": {"file": "app.py", "text": "for model in all_models:\n    res = model.predict([features])\n    if res[0] == 1:\n        dict[model] = \"High Chance of Heart Disease\"\n    else:\n        dict[model] = \"Low Chance of Heart Disease\"\n    avg += res", "note": "excerpt"},
-    "limits": "It’s a machine learning project, not a medical tool: nothing here has been validated on patients."
+    "ways": ["Reading the map", [
+      ["Two values instead of 13.", "A flat map only has room for two, so these are smaller copies of the models, trained on age and highest heart rate alone. They get 55 to 62 of the 91 people right. With all 13 values, the saved models get 64 to 75."],
+      ["The notebook’s own settings.", "The kernels, forest sizes and neighbours you can change are the ones the notebook tries, and each starts at the one I saved: the linear kernel, 10 trees and 11 neighbours. Slide down to 2 neighbours and the map breaks into bands, because each answer rests on so few people."]
+    ]],
+    "decision": ["Drop the repeats first.", "The data file has 1,025 rows but only 302 different records. The notebook removes the repeats before it splits the data, so nobody is in both the training and the test set. With the repeats left in, a model could score well just by remembering people. The cost is a much smaller dataset: 211 records to train on and 91 to test."],
+    "code": {"file": "Heart-Disease-Prediction.ipynb", "text": "heartData=heartData.drop_duplicates()\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size = 0.30, random_state = 0)\n\nfor k in range(2,21):\n    knn_classifier = KNeighborsClassifier(n_neighbors = k)\n    knn_classifier.fit(X_train.values, y_train.values)\n    knn_score=round(knn_classifier.score(X_test.values, y_test.values),2)\n    knn_scores.append(knn_score)", "note": "excerpts"},
+    "limits": "It’s a machine learning project, not a medical tool: nothing here has been validated on patients. And 302 records is a small dataset, so a few people either way can change which model looks best."
   },
   "number-guessing-game-javascript": {
     "about": ["Guess a number from 1 to 20 in the browser. You start with 20 points, and every wrong guess costs one and tells you whether you were too high or too low."],

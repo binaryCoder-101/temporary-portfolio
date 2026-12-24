@@ -159,13 +159,17 @@ const DEMOS={
   return demo('pk','Throw a Pokéball, with the project’s odds',`explore ${area}`,'Start again',
   `<div class="pk-top"><p class="pk-say" aria-live="polite"><b>Pick one to catch.</b><span>The ball has to land on 40 or below.<noscript> Throwing needs JavaScript.</noscript></span></p><p class="pk-got"><b>0</b> of ${pokemon.length} caught</p></div>
   <ol class="pk-rows">${pokemon.map(([name,type,xp])=>`<li><button type="button" data-name="${name}" data-xp="${xp}"><span class="pk-n">${name}<small>${type}</small></span><span class="pk-bar"><span style="--w:${(xp/max).toFixed(4)};--z:${Math.min(1,41/xp).toFixed(4)}"><i></i><em></em></span></span><span class="pk-o">${Math.round(Math.min(1,41/xp)*100)}%<small>base ${xp}</small></span></button></li>`).join('')}</ol>`)},
- // One character per model for each record: 1 where it was right
+ // Small versions of the notebook's five models, on two values so they fit on a map. src/project-demos.js draws the areas
  'heart-disease-prediction-system':()=>{
-  const {models,right}=REC['heart-disease-prediction-system'],n=right.length,ones=s=>s.split('1').length-1,all=right.filter(s=>ones(s)===5).length;
-  return demo('hr','Five models, compared record by record','The notebook’s five models, trained again and tested','',
-  `<div class="hr-grid"><div class="hr-side"><p class="hr-h">Who gets it right?</p><div class="hr-pick" role="group" aria-label="Choose a model"><button type="button" aria-pressed="true"><span>All five together</span><b>${all}</b></button>${models.map((m,i)=>`<button type="button" aria-pressed="false"><span>${m}</span><b>${right.filter(s=>s[i]==='1').length}</b></button>`).join('')}</div></div>
-  <div class="hr-main"><div class="hr-dots" aria-hidden="true">${right.map(s=>`<i data-r="${s}" data-k="${ones(s)}"></i>`).join('')}</div>
-  <p class="hr-say" aria-live="polite"><b>All five were right on ${all} of ${n}.</b> <span>Each square is a record none of them had seen. The warmer it is, the more of them got it wrong.</span></p></div></div>`)},
+  const {_,...d}=JSON.parse(fs.readFileSync(path.join(ROOT,'content','heart-disease-maps.json'),'utf8')),now=m=>m.sets[m.at],n=d.people.length,one=now(d.models[0]);
+  const x=a=>((a-27)/52*100).toFixed(2),y=h=>((205-h)/137*100).toFixed(2),press=i=>`type="button" aria-pressed="${!i}"`;
+  return demo('hr','How five models split the same people','A smaller version of the notebook’s models: age and heart rate only','',
+  `<div class="hr-grid"><div class="hr-side"><p class="hr-h">Where do they draw the line?</p><div class="hr-pick" role="group" aria-label="Choose a model">${d.models.map((m,i)=>`<button ${press(i)}><span>${m.name}</span><b>${now(m).right}</b></button>`).join('')}</div>
+  <p class="hr-say" aria-live="polite">One straight line. Anyone below it counts as heart disease. Right for ${one.right} of ${n} people.<noscript> Drawing it needs JavaScript.</noscript></p>
+  <div class="hr-set" hidden><div class="hr-kern"><p id="hr-kn">Change the kernel</p><div role="group" aria-labelledby="hr-kn">${d.models[1].sets.map((s,i)=>`<button ${press(i)}>${s.v}</button>`).join('')}</div></div><div class="hr-num"><label for="hr-k">Setting</label><input id="hr-k" type="range" min="0" max="4" value="0"></div><button class="piece-btn hr-who" type="button">Show one person</button></div></div>
+  <div class="hr-main"><div class="hr-key"><span><i class="ill"></i>Heart disease</span><span><i class="well"></i>No heart disease</span><span><i class="ring"></i>On the wrong side</span><span class="hr-sq" hidden><i class="sq"></i>Record it copies (some overlap)</span></div>
+  <div class="hr-map"><canvas></canvas><svg aria-hidden="true"></svg><p class="hr-yn">Highest heart rate reached</p>${d.people.map(([a,h,t],i)=>`<i class="${t?'ill':'well'} ${one.ok[i]==='1'?'ok':'off'}" style="left:${x(a)}%;top:${y(h)}%"></i>`).join('')}<div class="hr-y">${[200,175,150,125,100,75].map(v=>`<span style="top:${y(v)}%">${v}</span>`).join('')}</div><div class="hr-x">${[30,40,50,60,70].map(v=>`<span style="left:${x(v)}%">${v}</span>`).join('')}</div><p class="hr-xn">Age</p></div></div></div>
+  <script type="application/json" class="hr-data">${JSON.stringify(d)}</script>`)},
  // The project's four tools, run for real in its calculator folder. The model is the only part missing
  'agentic-ai-coding-assistant':()=>{
   const calls=REC['agentic-ai-coding-assistant'],arg=a=>a.map(x=>JSON.stringify(x)).join(', '),out=c=>c.args[0].startsWith('../');

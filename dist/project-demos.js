@@ -172,15 +172,34 @@ if(pk){
  pk.querySelector('.piece-btn').addEventListener('click',()=>{turn++;rows.forEach(r=>r.classList.remove('thrown','got'));[head.textContent,sub.textContent]=first;got.textContent=0});
 }
 
-// Heart disease: which records one model missed, and what the other four made of them
+// Heart disease: five small models on two values. The areas, scores and nearest records are recorded; this only draws them
 const hr=document.querySelector('.hr');
 if(hr){
- const dots=[...hr.querySelectorAll('.hr-dots i')],say=hr.querySelector('.hr-say'),first=say.innerHTML;
- choose(hr.querySelector('.hr-pick'),(n,b)=>{
-  const miss=dots.filter(d=>n&&d.dataset.r[n-1]==='0'),most=miss.filter(d=>+d.dataset.k>2).length;
-  dots.forEach(d=>d.className=n?miss.includes(d)?'miss':'yes':'');
-  say.innerHTML=n?`<b>${b.firstChild.textContent}: right on ${dots.length-miss.length} of ${dots.length}.</b> <span>The ${miss.length} misses stand out here. A majority vote of all five would have got ${most||'none'} of them right.</span>`:first;
- });
+ const q=s=>hr.querySelector(s),all=s=>[...hr.querySelectorAll(s)],D=JSON.parse(q('.hr-data').textContent),M=D.models,P=D.people,N=P.length;
+ const cv=q('canvas'),cx=cv.getContext('2d'),map=q('.hr-map'),dots=all('.hr-map>i'),scores=all('.hr-pick b'),svg=q('.hr-map svg'),kr=q('#hr-k'),who=q('.hr-who');
+ M.forEach(m=>m.sets.forEach(s=>{const b=atob(s.area);s.bit=i=>b.charCodeAt(i>>3)>>(7-(i&7))&1}));
+ const SVM=1,RF=3,NN=4;let W,H,now,fr=0,cur=0,me=-1,ill,well;const set=()=>M[cur].sets[M[cur].at],K=()=>M[NN].sets[M[NN].at].v;
+ // The recorded grid, smoothed to the chart's own size so the borders stay clean
+ const field=s=>{const key=W+'x'+H;if(s.key===key)return s.f;const f=new Float32Array(W*H);for(let y=0;y<H;y++){const v=y/(H-1)*(s.h-1),j=Math.min(s.h-2,v|0),b=v-j;for(let x=0;x<W;x++){const u=x/(W-1)*(s.w-1),i=Math.min(s.w-2,u|0),a=u-i,p=j*s.w+i,t=(s.bit(p)*(1-a)+s.bit(p+1)*a)*(1-b)+(s.bit(p+s.w)*(1-a)+s.bit(p+s.w+1)*a)*b;f[y*W+x]=Math.min(1,Math.max(0,(t-.5)*3+.5))}}s.key=key;return s.f=f};
+ const rgb=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;hr.append(e);const c=getComputedStyle(e).color.match(/[\d.]+/g).map(Number);e.remove();return c};
+ const paint=()=>{const im=cx.createImageData(W,H),o=im.data;for(let i=0,p=0;i<now.length;i++,p+=4){const t=now[i];for(let c=0;c<3;c++)o[p+c]=well[c]+(ill[c]-well[c])*t;o[p+3]=62}cx.putImageData(im,0,0)};
+ const near=n=>D.nearAt[n+','+K()]||D.near[n].slice(0,K()),px=a=>(a-27)/52*W,py=h=>(205-h)/137*H;
+ const links=()=>{const on=cur===NN&&me>=0;map.classList.toggle('one',on);q('.hr-sq').hidden=!on;dots.forEach((e,i)=>e.classList.toggle('me',on&&i===me));if(!on){svg.textContent='';return}
+  const [a,h]=P[me],s=[...new Set(near(me))].map(i=>D.rows[i]);svg.innerHTML=s.map(r=>`<line x1="${px(a)}" y1="${py(h)}" x2="${px(r[0])}" y2="${py(r[1])}"/>`).join('')+s.map(r=>`<rect x="${px(r[0])-5}" y="${py(r[1])-5}" width="10" height="10" rx="1" style="fill:var(${r[2]?'--warm':'--cool'})"/>`).join('')};
+ const SAY=['One straight line. Anyone below it counts as heart disease.',{linear:'Also a straight line, placed by the people closest to it.',poly:'Now the line is allowed to curve, though here it barely does.',rbf:'Judges people by who they’re close to, but lands on nearly the same line.',sigmoid:'This one breaks down and calls everyone healthy.'},'Yes-or-no cuts on one value at a time, so the areas come out as blocks.'];
+ const words=()=>{const s=set(),r=` Right for ${s.right} of ${N} people.`;if(cur===SVM)return SAY[1][s.v]+r;if(cur===RF)return `${s.v} trees vote, so one odd tree matters less.`+r;if(cur!==NN)return SAY[cur]+r;const k=K();if(me<0)return `Goes with the majority of the ${k} most similar records.`+r;
+  const [a,h,t]=P[me],n=near(me).reduce((s,i)=>s+D.rows[i][2],0),yes=n*2>=k;return `Aged ${a}, reached ${h}. ${n} of the ${k} closest records had heart disease${n*2===k?', and a tie counts as yes':''}, so it says ${yes?'heart disease':'no heart disease'}. That’s ${yes===!!t?'right':'wrong'}.`};
+ const draw=ms=>{const m=M[cur],s=set(),n=m.sets.length;scores.forEach((b,i)=>b.textContent=M[i].sets[M[i].at].right);
+  q('.hr-set').hidden=n<2;q('.hr-kern').hidden=cur!==SVM;q('.hr-num').hidden=cur!==RF&&cur!==NN;who.hidden=cur!==NN;map.classList.toggle('tune',cur===NN);
+  if(cur===RF||cur===NN){const t=cur===RF?`Grow ${s.v} trees`:`Ask ${s.v} neighbours`;kr.max=n-1;kr.value=m.at;kr.style.setProperty('--a',m.at/(n-1));kr.setAttribute('aria-valuetext',`${s.v} ${cur===RF?'trees':'neighbours'}, right for ${s.right} of ${N}`);q('.hr-num label').textContent=t}
+  who.textContent=me<0?'Show one person':'Show everyone';dots.forEach((e,i)=>{e.classList.toggle('off',s.ok[i]==='0');e.classList.toggle('ok',s.ok[i]==='1')});q('.hr-say').textContent=words();if(!now)return;links();
+  const to=field(s),from=now.slice(),t0=performance.now();cancelAnimationFrame(fr);const go=t=>{const k=still?1:Math.min(1,Math.max(0,(t-t0)/ms)),e=k*k*(3-2*k);for(let i=0;i<now.length;i++)now[i]=from[i]+(to[i]-from[i])*e;paint();if(k<1)fr=requestAnimationFrame(go)};fr=requestAnimationFrame(go)};
+ const fit=force=>{const w=Math.round(cv.clientWidth),h=Math.round(cv.clientHeight);if(!w||!h||force!==1&&w===W&&h===H)return;cancelAnimationFrame(fr);W=cv.width=w;H=cv.height=h;ill=rgb('--warm');well=rgb('--cool');now=field(set()).slice();paint();links()};
+ fit();draw(420);new ResizeObserver(()=>fit()).observe(cv);
+ choose(q('.hr-pick'),i=>{cur=i;draw(420)});choose(q('.hr-kern'),i=>{M[SVM].at=i;draw(420)});kr.addEventListener('input',()=>{M[cur].at=+kr.value;draw(160)});
+ who.addEventListener('click',()=>{me=me<0?D.first:-1;draw(160)});
+ map.addEventListener('click',e=>{if(cur!==NN)return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=-1,d=24;P.forEach((p,i)=>{const s=Math.hypot(px(p[0])-x,py(p[1])-y);if(s<d){d=s;best=i}});me=best;draw(160)});
+ new MutationObserver(()=>fit(1)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 }
 
 // Coding agent: shows which file a call reaches for, and the recorded answer
