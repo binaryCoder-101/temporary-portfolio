@@ -2,7 +2,7 @@
 1200x630 JPEG shown when someone shares the link (dist/images/share/). share/home.jpg and share/contextanvil.jpg
 were rendered from the home page banner, so this leaves them alone.
 
-The PNGs in "dist/images/Portfolio Project Images/" stay as the originals. After replacing one, run this
+The PNGs in content/originals/ are the originals; they aren't published. After replacing one, run this
 (needs Pillow), then build the pages:  python scripts/make-covers.py
 """
 import pathlib, re
@@ -15,7 +15,7 @@ for project in re.split(r"(?=\{slug:')", pages)[1:]:
     slug, img = re.match(r"\{slug:'([^']+)'", project)[1], re.search(r"img:'([^']+\.png)'", project)
     if not img or slug == 'contextanvil':
         continue
-    src = root / 'dist' / 'images' / 'Portfolio Project Images' / img[1]
+    src = root / 'content' / 'originals' / img[1]
     art = Image.open(src).convert('RGB')
     h = round(art.width * 630 / 1200)
     top = (art.height - h) // 2

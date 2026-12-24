@@ -2,6 +2,7 @@
 // Shared by the home page and the inner pages. Each page describes its own route in the data-scene attribute of #backdrop:
 //  camps     [{at: selector, show: [landmarks], leg: screens to the camp before it}]; "name:flip" mirrors a landmark to the other side.
 //            Without a leg the real distance is used; leg 0 pins the camp to the top of the page.
+//            dim, 0 to 1, fades the camp's landmarks where they pass behind small text
 //            phone: true shows the camp on small screens even if its landmark is normally left out there
 //  strength  0 to 1, how solid the landmarks and the sky are behind text (1 on the home page)
 //  light     the same for the light theme, where dark shapes take more contrast from the text. Defaults to strength
@@ -226,7 +227,7 @@
     const left=x+w/2<W/2,lane=left?col[0]:vw-col[1];if(lane<120)continue;
     const fit=Math.min(w,lane*1.15);h*=Math.max(.62,fit/w);w=fit;x=left?Math.min(x,lane-20-w):Math.max(x,vw-lane+20);
    }
-   defs.push({el:c.el,k:K.k,clouds:name==='clouds',flip:!!flip,x,w,h,d:K.draw(w,h,rng(K.seed+plan.seed)),a:(K.a||1)*strength*(sm&&name!=='clouds'?.5:1)});
+   defs.push({el:c.el,k:K.k,clouds:name==='clouds',flip:!!flip,x,w,h,d:K.draw(w,h,rng(K.seed+plan.seed)),a:(K.a||1)*strength*(c.dim||1)*(sm&&name!=='clouds'?.5:1)});
   }
   for(const L of lms){L.anim?.cancel();for(const M of L.movers)M.anim?.cancel()}
   // Inner pages are for reading: no fire or lantern glows behind the text, only beside it

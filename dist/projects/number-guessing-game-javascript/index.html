@@ -15,30 +15,42 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../site.css?v=acc6312279">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.8,&quot;light&quot;:0.46,&quot;seed&quot;:57,&quot;camps&quot;:[{&quot;at&quot;:&quot;.p-body&quot;,&quot;leg&quot;:1.1,&quot;phone&quot;:true,&quot;show&quot;:[&quot;gondola&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
 <div class="p-ridge ridge" data-seed="454" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Project · <b>10 / 12</b></span></div>
 <main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 10 · Web · 2025</p>
   <h1>Number guessing game<span class="period">.</span></h1>
   <p class="lede">A small number guessing game in the browser.</p>
   <div class="links"><a class="btn primary" href="https://github.com/binaryCoder-101/Number-Guessing-Game-JavaScript" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
  </header>
- <figure class="shot reveal"><img src="../../images/projects/number-guessing-game-javascript/cover.webp?v=a271b64736" alt="Number guessing game, project illustration" width="1681" height="936" fetchpriority="high" decoding="async"></figure>
+ <figure class="shot"><img src="../../images/projects/number-guessing-game-javascript/cover.webp?v=a271b64736" alt="Number guessing game, project illustration" width="1681" height="936" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
-   <p>A simple number guessing game in JavaScript.</p>
-   <p class="aside">Setup steps and the rest of the details are in the <a href="https://github.com/binaryCoder-101/Number-Guessing-Game-JavaScript#readme" target="_blank" rel="noopener">README on GitHub ↗</a></p>
+   <p>Guess a number from 1 to 20 in the browser. You start with 20 points, and every wrong guess costs one and tells you whether you were too high or too low.</p>
+   <h2 class="label">How it works</h2>
+   <ol class="steps"><li><h3>Plain JavaScript.</h3><p>No framework and no build step: one HTML file, one stylesheet and one script. Open the page and it runs.</p></li><li><h3>A hint every time.</h3><p>Each guess is compared once and answered in place: too high, too low, or right, which turns the whole page green.</p></li><li><h3>Something to beat.</h3><p>Your best score stays on screen between rounds, until you reload the page.</p></li></ol>
+   <h2 class="label">One decision</h2>
+   <h3>The score is the strategy.</h3><p>With hints after every guess, halving the range finds any number from 1 to 20 in five guesses at most. Losing a point each time rewards exactly that.</p>
+   <figure class="code"><figcaption class="bar"><span>script.js</span><span>excerpt</span></figcaption><pre tabindex="0"><code>displayMessage(numberGuessed &gt; numberGenerated ? '📈Too high' : '📉Too low')
+score --;
+displayScore(score);
+if(score &lt; 1){
+  displayMessage('💥You Lost!');
+}</code></pre></figure>
+   <h2 class="label">Where it stops</h2>
+   <p>The Again button resets the score but keeps the same number, so reload the page for a new one.</p>
+   <p class="aside">The rest of the code is <a href="https://github.com/binaryCoder-101/Number-Guessing-Game-JavaScript" target="_blank" rel="noopener">on GitHub ↗</a></p>
   </section>
   <aside class="route-card reveal" aria-label="Project facts"><div class="log-head"><span>Route card</span><span>10 / 12</span></div>
    <dl><div><dt>Language</dt><dd>JavaScript</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">JavaScript</li><li class="chip">HTML</li><li class="chip">CSS</li></ul></dd></div><div><dt>Last updated</dt><dd>Mar 2025 <span class="mono">· on GitHub</span></dd></div><div><dt>Credit</dt><dd>The Complete JavaScript Course by Jonas Schmedtmann</dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/Number-Guessing-Game-JavaScript" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
@@ -54,7 +66,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../../site.js?v=bb08222397"></script>
-<script src="../../scenery.js?v=bbb76c5d29"></script>
+<script src="../../site.js?v=862fda7ac1"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

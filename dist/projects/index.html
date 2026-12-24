@@ -15,19 +15,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../rss.xml">
-<link rel="stylesheet" href="../site.css?v=3997b44677">
+<link rel="stylesheet" href="../site.css?v=acc6312279">
 <link rel="stylesheet" href="../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.7,&quot;light&quot;:0.45,&quot;seed&quot;:40,&quot;camps&quot;:[{&quot;at&quot;:&quot;#all&quot;,&quot;leg&quot;:0.6,&quot;show&quot;:[&quot;pines&quot;]},{&quot;at&quot;:&quot;.site-foot&quot;,&quot;leg&quot;:1,&quot;show&quot;:[&quot;lake&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../#about">About</a><a href="../projects/" aria-current="page">Work</a><a href="../posts/">Writing</a><a href="../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../#about">About</a><a href="../projects/" aria-current="page">Work</a><a href="../posts/">Writing</a><a href="../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
 <div class="p-ridge ridge" data-seed="91" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">All projects · <b>12</b></span></div>
 <main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
   <p class="eyebrow c-violet">Projects · 12</p>
   <h1>Things I’ve built<span class="period">.</span></h1>
@@ -41,8 +41,8 @@
   <li class="reveal" data-tags="llm backend"><a href="contextanvil/"><span class="n">01</span><span class="t">ContextAnvil<span class="badge">Now</span></span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span><span class="s">Python · tiktoken · LiteLLM</span><span class="y">2026</span></a></li>
   <li class="reveal" data-tags="ml"><a href="neurograd/"><span class="n">02</span><span class="t">NeuroGrad<span class="badge">Live demo</span></span><span class="d">An autograd engine built from scratch, with a playground that runs it in your browser.</span><span class="s">Python · NumPy · Pyodide</span><span class="y">2026</span></a></li>
   <li class="reveal" data-tags="llm"><a href="inquira/"><span class="n">03</span><span class="t">Inquira</span><span class="d">A terminal Q&amp;A assistant where every answer comes back in one validated shape.</span><span class="s">LangChain · Pydantic · Rich</span><span class="y">2026</span></a></li>
-  <li class="reveal" data-tags="llm backend"><a href="cinexplore-ai/"><span class="n">04</span><span class="t">CineXplore AI</span><span class="d">RAG search microservice for movie streaming catalogues.</span><span class="s">RAG · Vector search</span><span class="y">2026</span></a></li>
-  <li class="reveal" data-tags="backend web"><a href="aetherx/"><span class="n">05</span><span class="t">AetherX</span><span class="d">Microblogging platform with JWT auth, profiles and image uploads.</span><span class="s">FastAPI · JWT</span><span class="y">2026</span></a></li>
+  <li class="reveal" data-tags="llm backend"><a href="cinexplore-ai/"><span class="n">04</span><span class="t">CineXplore AI</span><span class="d">Movie search that fuses keyword and meaning-based results into one ranking.</span><span class="s">BM25 · Embeddings</span><span class="y">2026</span></a></li>
+  <li class="reveal" data-tags="backend web"><a href="aetherx/"><span class="n">05</span><span class="t">AetherX</span><span class="d">A microblogging app: one FastAPI service for both the JSON API and the pages.</span><span class="s">FastAPI · SQLAlchemy</span><span class="y">2026</span></a></li>
   <li class="reveal" data-tags="llm cli"><a href="agentic-ai-coding-assistant/"><span class="n">06</span><span class="t">Coding agent</span><span class="d">A CLI coding assistant built on the Gemini API.</span><span class="s">Python · Gemini API</span><span class="y">2026</span></a></li>
   <li class="reveal" data-tags="backend cli"><a href="blog-aggregator-ts/"><span class="n">07</span><span class="t">Blog aggregator</span><span class="d">A command-line blog aggregator in TypeScript.</span><span class="s">TypeScript · Node.js</span><span class="y">2026</span></a></li>
   <li class="reveal" data-tags="cli"><a href="pokedexcli-ts/"><span class="n">08</span><span class="t">Pokédex CLI</span><span class="d">A Pokédex in the terminal, backed by a REST API.</span><span class="s">TypeScript · REST API</span><span class="y">2025</span></a></li>
@@ -61,7 +61,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../site.js?v=bb08222397"></script>
-<script src="../scenery.js?v=bbb76c5d29"></script>
+<script src="../site.js?v=862fda7ac1"></script>
+<script src="../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

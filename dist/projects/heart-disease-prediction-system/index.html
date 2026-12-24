@@ -15,33 +15,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../site.css?v=acc6312279">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.8,&quot;light&quot;:0.46,&quot;seed&quot;:56,&quot;camps&quot;:[{&quot;at&quot;:&quot;.p-body&quot;,&quot;leg&quot;:1.1,&quot;phone&quot;:true,&quot;show&quot;:[&quot;crag&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
 <div class="p-ridge ridge" data-seed="437" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Project · <b>09 / 12</b></span></div>
 <main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 09 · Machine learning · 2025</p>
   <h1>Heart disease prediction<span class="period">.</span></h1>
   <p class="lede">Estimates heart disease risk from medical parameters, across several ML models.</p>
   <div class="links"><a class="btn primary" href="https://github.com/binaryCoder-101/btech-final-year-project" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
  </header>
- <figure class="shot reveal"><img src="../../images/projects/heart-disease-prediction-system/cover.webp?v=4cff905b7a" alt="Heart disease prediction, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
+ <figure class="shot"><img src="../../images/projects/heart-disease-prediction-system/cover.webp?v=4cff905b7a" alt="Heart disease prediction, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
-   <p>A web app that predicts the likelihood of heart disease from a patient’s medical parameters. Several machine learning algorithms are trained and evaluated to build the predictive models.</p>
-   <p class="aside">Setup steps and the rest of the details are in the <a href="https://github.com/binaryCoder-101/btech-final-year-project#readme" target="_blank" rel="noopener">README on GitHub ↗</a></p>
+   <p>A web app that estimates heart disease risk from 13 medical values, such as age, chest pain type, cholesterol and maximum heart rate. Five models are trained in a notebook, saved, and served by a small Flask app.</p>
+   <h2 class="label">How it works</h2>
+   <ol class="steps"><li><h3>Five ways to decide.</h3><p>Logistic regression, a support vector machine, a decision tree, a random forest and k-nearest neighbours, all trained on the same split of the same data.</p></li><li><h3>Settings compared, not guessed.</h3><p>The notebook sweeps the main setting of four of them: 19 values of <em>k</em>, four SVM kernels, the number of features a tree may use, and five forest sizes. Each sweep is plotted.</p></li><li><h3>Trained once, loaded once.</h3><p>All five are saved to one file that the web app loads at startup, so a prediction doesn’t wait for training.</p></li></ol>
+   <h2 class="label">One decision</h2>
+   <h3>Show every vote.</h3><p>The result isn’t a single verdict. You see what each of the five models said, along with the share that flagged a high risk, so a split decision looks like one.</p>
+   <figure class="code"><figcaption class="bar"><span>app.py</span><span>excerpt</span></figcaption><pre tabindex="0"><code>for model in all_models:
+    res = model.predict([features])
+    if res[0] == 1:
+        dict[model] = &quot;High Chance of Heart Disease&quot;
+    else:
+        dict[model] = &quot;Low Chance of Heart Disease&quot;
+    avg += res</code></pre></figure>
+   <h2 class="label">Where it stops</h2>
+   <p>It’s a machine learning project, not a medical tool: nothing here has been validated on patients.</p>
+   <p class="aside">The rest of the code is <a href="https://github.com/binaryCoder-101/btech-final-year-project" target="_blank" rel="noopener">on GitHub ↗</a></p>
   </section>
   <aside class="route-card reveal" aria-label="Project facts"><div class="log-head"><span>Route card</span><span>09 / 12</span></div>
-   <dl><div><dt>Language</dt><dd>Python</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">Machine learning</li><li class="chip">Jupyter</li></ul></dd></div><div><dt>Last updated</dt><dd>Jul 2025 <span class="mono">· on GitHub</span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/btech-final-year-project" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
+   <dl><div><dt>Language</dt><dd>Python</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">scikit-learn</li><li class="chip">pandas</li><li class="chip">Flask</li><li class="chip">Jupyter</li></ul></dd></div><div><dt>Last updated</dt><dd>Jul 2025 <span class="mono">· on GitHub</span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/btech-final-year-project" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
   </aside>
  </div>
  <nav class="p-next" aria-label="More projects"><a class="prev" href="../pokedexcli-ts/"><span class="mono">← Previous · 08</span><span class="t">Pokédex CLI</span></a><a class="next" href="../number-guessing-game-javascript/"><span class="mono">Next · 10 →</span><span class="t">Number guessing game</span></a></nav>
@@ -54,7 +67,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../../site.js?v=bb08222397"></script>
-<script src="../../scenery.js?v=bbb76c5d29"></script>
+<script src="../../site.js?v=862fda7ac1"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

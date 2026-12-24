@@ -1,7 +1,7 @@
 Add-Type -AssemblyName System.Drawing
 # Normalize the near-neutral charcoal returned by image generation to the
 # requested exact color, preserving colored artwork and bright labels.
-$imageDirectory = Join-Path $PSScriptRoot '../dist/images/Portfolio Project Images'
+$imageDirectory = Join-Path $PSScriptRoot '../content/originals'
 foreach ($file in Get-ChildItem -LiteralPath $imageDirectory -Filter '*.png') {
     $bitmap = [System.Drawing.Bitmap]::new($file.FullName)
     $rect = [System.Drawing.Rectangle]::new(0, 0, $bitmap.Width, $bitmap.Height)

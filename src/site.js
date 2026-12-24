@@ -13,6 +13,14 @@ themeBtn.addEventListener('click',()=>setTheme(!root.classList.contains('light')
 const bar=$('#top-bar'),onScroll=()=>bar.classList.toggle('scrolled',scrollY>8);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
+// Small screens: the menu button opens the main links; a link, a click elsewhere or Escape closes them
+const menuBtn=document.getElementById('menu'),siteNav=document.getElementById('site-nav');
+function setMenu(open){siteNav.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',String(open))}
+menuBtn.addEventListener('click',()=>setMenu(!siteNav.classList.contains('open')));
+siteNav.addEventListener('click',()=>setMenu(false));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#site-nav'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&siteNav.classList.contains('open')){setMenu(false);menuBtn.focus()}});
+
 // Sections ease in as they arrive
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.05,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*40+'ms';io.observe(el)});

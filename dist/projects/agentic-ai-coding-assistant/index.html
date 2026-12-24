@@ -15,30 +15,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../site.css?v=acc6312279">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.8,&quot;light&quot;:0.46,&quot;seed&quot;:53,&quot;camps&quot;:[{&quot;at&quot;:&quot;.p-body&quot;,&quot;leg&quot;:1.1,&quot;phone&quot;:true,&quot;show&quot;:[&quot;bridge&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
 <div class="p-ridge ridge" data-seed="386" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Project · <b>06 / 12</b></span></div>
 <main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 06 · AI &amp; LLMs · 2026</p>
   <h1>Coding agent<span class="period">.</span></h1>
   <p class="lede">A CLI coding assistant built on the Gemini API.</p>
   <div class="links"><a class="btn primary" href="https://github.com/binaryCoder-101/agentic-ai-coding-assistant" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
  </header>
- <figure class="shot reveal"><img src="../../images/projects/agentic-ai-coding-assistant/cover.webp?v=a980b37414" alt="Coding agent, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
+ <figure class="shot"><img src="../../images/projects/agentic-ai-coding-assistant/cover.webp?v=a980b37414" alt="Coding agent, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
-   <p>A command-line AI coding assistant built on the Gemini API.</p>
-   <p class="aside">Setup steps and the rest of the details are in the <a href="https://github.com/binaryCoder-101/agentic-ai-coding-assistant#readme" target="_blank" rel="noopener">README on GitHub ↗</a></p>
+   <p>Give it a request in plain English and it works on a folder of Python code: it lists files, reads them, writes changes and runs the result, until it has an answer. There’s no agent framework in it, only the Gemini API and a loop.</p>
+   <h2 class="label">How it works</h2>
+   <ol class="steps"><li><h3>Four tools.</h3><p>List a folder, read a file, write a file, run a Python file. The model asks for one, the program runs it, and the output goes back into the conversation.</p></li><li><h3>The loop is the agent.</h3><p>Each turn sends the whole conversation again with the newest results. When the model replies without asking for a tool, that’s the answer. The note on <a class="ul" href="../../posts/agent-loop/">the agent loop</a> explains the idea.</p></li><li><h3>Limits on everything.</h3><p>At most 20 turns, 10,000 characters from a file and 30 seconds for a script, so a confused run ends by itself.</p></li></ol>
+   <h2 class="label">One decision</h2>
+   <h3>The model never picks the folder.</h3><p>The working folder is added by the program after the model has chosen its arguments, and every path is resolved and checked before use. Asking for <code>../</code> anything gets an error message back, which the model can read and recover from.</p>
+   <figure class="code"><figcaption class="bar"><span>functions/run_python_file.py</span><span>excerpt</span></figcaption><pre tabindex="0"><code>valid_file_path = os.path.commonpath([working_directory_abs, file_path_abs]) == working_directory_abs
+if not valid_file_path:
+    return f'Error: Cannot execute &quot;{file_path}&quot; as it is outside the permitted working directory'
+
+result = subprocess.run(command, capture_output=True, timeout=30, text=True)</code></pre></figure>
+   <h2 class="label">Where it stops</h2>
+   <p>The path check keeps the tools inside one folder, but a script it runs can still do anything Python can. Use it on code you have in Git.</p>
+   <p class="aside">The rest of the code is <a href="https://github.com/binaryCoder-101/agentic-ai-coding-assistant" target="_blank" rel="noopener">on GitHub ↗</a></p>
   </section>
   <aside class="route-card reveal" aria-label="Project facts"><div class="log-head"><span>Route card</span><span>06 / 12</span></div>
    <dl><div><dt>Language</dt><dd>Python</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">Gemini API</li><li class="chip">AI agents</li><li class="chip">CLI</li></ul></dd></div><div><dt>Last updated</dt><dd>May 2026 <span class="mono">· on GitHub</span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/agentic-ai-coding-assistant" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
@@ -54,7 +65,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../../site.js?v=bb08222397"></script>
-<script src="../../scenery.js?v=bbb76c5d29"></script>
+<script src="../../site.js?v=862fda7ac1"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

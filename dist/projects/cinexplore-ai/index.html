@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CineXplore AI · Misaq</title>
-<meta name="description" content="RAG search microservice for movie streaming catalogues.">
+<meta name="description" content="Movie search that fuses keyword and meaning-based results into one ranking.">
 <link rel="canonical" href="https://misaque.dev/projects/cinexplore-ai/">
-<meta property="og:site_name" content="Misaq"><meta property="og:type" content="website"><meta property="og:url" content="https://misaque.dev/projects/cinexplore-ai/"><meta property="og:title" content="CineXplore AI · Misaq"><meta property="og:description" content="RAG search microservice for movie streaming catalogues.">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="website"><meta property="og:url" content="https://misaque.dev/projects/cinexplore-ai/"><meta property="og:title" content="CineXplore AI · Misaq"><meta property="og:description" content="Movie search that fuses keyword and meaning-based results into one ranking.">
 <meta property="og:image" content="https://misaque.dev/images/share/cinexplore-ai.jpg?v=2574fd524f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="CineXplore AI, project illustration">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
 <link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
@@ -15,33 +15,43 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../site.css?v=acc6312279">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.8,&quot;light&quot;:0.46,&quot;seed&quot;:51,&quot;camps&quot;:[{&quot;at&quot;:&quot;.p-body&quot;,&quot;leg&quot;:1.1,&quot;phone&quot;:true,&quot;show&quot;:[&quot;lake&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/" aria-current="page">Work</a><a href="../../posts/">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
 <div class="p-ridge ridge" data-seed="352" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Project · <b>04 / 12</b></span></div>
 <main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 04 · AI &amp; LLMs · 2026</p>
   <h1>CineXplore AI<span class="period">.</span></h1>
-  <p class="lede">RAG search microservice for movie streaming catalogues.</p>
+  <p class="lede">Movie search that fuses keyword and meaning-based results into one ranking.</p>
   <div class="links"><a class="btn primary" href="https://github.com/binaryCoder-101/rag-search-engine" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
  </header>
- <figure class="shot reveal"><img src="../../images/projects/cinexplore-ai/cover.webp?v=9c7f5a778d" alt="CineXplore AI, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
+ <figure class="shot"><img src="../../images/projects/cinexplore-ai/cover.webp?v=9c7f5a778d" alt="CineXplore AI, project illustration" width="1683" height="935" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
-   <p>A RAG-based search engine microservice for movie streaming platforms.</p>
-   <p class="aside">Setup steps and the rest of the details are in the <a href="https://github.com/binaryCoder-101/rag-search-engine#readme" target="_blank" rel="noopener">README on GitHub ↗</a></p>
+   <p>Search over a movie catalogue, run from the command line. A keyword index catches the words you typed, embeddings catch what you meant, and the two rankings are merged into one.</p>
+   <h2 class="label">How it works</h2>
+   <ol class="steps"><li><h3>Keywords, from scratch.</h3><p>An inverted index with BM25 scoring, written by hand. Text is lowercased, stripped of punctuation and stop words, then stemmed, so “running” and “runs” meet in the same place. My notes on <a class="ul" href="../../posts/inverted-index/">inverted indexes</a> and <a class="ul" href="../../posts/tf-idf/">TF-IDF</a> explain the ideas.</p></li><li><h3>Meaning, by the chunk.</h3><p>Descriptions are split into groups of four sentences that overlap by one, and each chunk is embedded with <code>all-MiniLM-L6-v2</code>. A movie is ranked by its best chunk, so one matching scene is enough.</p></li><li><h3>Typos, only if you ask.</h3><p>An optional step sends the query to a small model through OpenRouter to fix clear spelling mistakes. The prompt tells it to leave everything else alone, and the original query is kept if nothing comes back.</p></li></ol>
+   <h2 class="label">One decision</h2>
+   <h3>Merge ranks, not scores.</h3><p>BM25 scores and cosine similarities live on different scales, so adding them up means normalizing first. Reciprocal rank fusion skips the problem: only each movie’s position in the two lists counts. The project has both ways, side by side.</p>
+   <figure class="code"><figcaption class="bar"><span>cli/lib/hybrid_search.py</span><span>excerpt</span></figcaption><pre tabindex="0"><code>def rrf_score(rank: int, k: int = RRF_K) -&gt; float:
+    return 1 / (k + rank)
+
+document_ranks[doc_id][&quot;rrf_score&quot;] += rrf_score(rank, k)</code></pre></figure>
+   <h2 class="label">Where it stops</h2>
+   <p>It finds and ranks movies; it doesn’t write answers about them yet.</p>
+   <p class="aside">The rest of the code is <a href="https://github.com/binaryCoder-101/rag-search-engine" target="_blank" rel="noopener">on GitHub ↗</a></p>
   </section>
   <aside class="route-card reveal" aria-label="Project facts"><div class="log-head"><span>Route card</span><span>04 / 12</span></div>
-   <dl><div><dt>Language</dt><dd>Python</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">RAG</li><li class="chip">LangChain</li><li class="chip">Vector search</li></ul></dd></div><div><dt>Last updated</dt><dd>Aug 2026 <span class="mono">· on GitHub</span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/rag-search-engine" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
+   <dl><div><dt>Language</dt><dd>Python</dd></div><div><dt>Built with</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">BM25</li><li class="chip">sentence-transformers</li><li class="chip">NumPy</li><li class="chip">NLTK</li><li class="chip">OpenRouter</li></ul></dd></div><div><dt>Last updated</dt><dd>Aug 2026 <span class="mono">· on GitHub</span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/binaryCoder-101/rag-search-engine" target="_blank" rel="noopener">Repository ↗</a></dd></div></dl>
   </aside>
  </div>
  <nav class="p-next" aria-label="More projects"><a class="prev" href="../inquira/"><span class="mono">← Previous · 03</span><span class="t">Inquira</span></a><a class="next" href="../aetherx/"><span class="mono">Next · 05 →</span><span class="t">AetherX</span></a></nav>
@@ -54,7 +64,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../../site.js?v=bb08222397"></script>
-<script src="../../scenery.js?v=bbb76c5d29"></script>
+<script src="../../site.js?v=862fda7ac1"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

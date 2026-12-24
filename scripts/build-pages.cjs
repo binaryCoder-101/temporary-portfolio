@@ -3,7 +3,9 @@
 // Shared look for the inner pages: src/site.css and src/site.js. Run: node scripts/build-pages.cjs
 const fs=require('fs'),path=require('path');
 const HERE=__dirname,ROOT=path.join(HERE,'..'),SRC=path.join(ROOT,'src'),DIST=path.join(ROOT,'dist'),SITE='https://misaque.dev',HOME=fs.readFileSync(path.join(SRC,'index.html'),'utf8');
-const IMG_DIR=path.join(DIST,'images','Portfolio Project Images');
+const IMG_DIR=path.join(ROOT,'content','originals'); // the full-size illustrations, not published
+// The write-ups of the smaller projects: about, how, decision, code and limits, as HTML (the code is plain text)
+const NOTES_ON=JSON.parse(fs.readFileSync(path.join(ROOT,'content','projects.json'),'utf8'));
 // A fingerprint of each shared file in its URL (?v=), so a deploy that changes it never meets a stale cached copy
 const SHARED={'site.css':path.join(SRC,'site.css'),'site.js':path.join(SRC,'site.js'),'scenery.css':path.join(SRC,'scenery.css'),'scenery.js':path.join(SRC,'scenery.js'),'ca-engine.js':path.join(SRC,'ca-engine.js'),'ca-playground.js':path.join(SRC,'ca-playground.js'),'ca-playground.json':path.join(ROOT,'content','ca-playground.json')};
 const VER=Object.fromEntries(Object.entries(SHARED).map(([f,src])=>[f,require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,10)]));
@@ -23,40 +25,32 @@ const P=[
   about:['A lightweight AI-powered Q&A app built with LangChain, with structured responses, confidence scoring, error handling and LangSmith observability.'],
   stack:['Python','LangChain','Pydantic','LangSmith','OpenAI API'],img:'(1)Inquira.png'},
  {slug:'cinexplore-ai',name:'CineXplore AI',year:2026,updated:'Aug 2026',lang:'Python',tags:'llm backend',repo:GH+'rag-search-engine',
-  line:'RAG search microservice for movie streaming catalogues.',short:'RAG · Vector search',
-  about:['A RAG-based search engine microservice for movie streaming platforms.'],
-  stack:['Python','RAG','LangChain','Vector search'],img:'(4)rag-search-engine.png'},
+  line:'Movie search that fuses keyword and meaning-based results into one ranking.',short:'BM25 · Embeddings',
+  stack:['Python','BM25','sentence-transformers','NumPy','NLTK','OpenRouter'],img:'(4)rag-search-engine.png'},
  {slug:'aetherx',name:'AetherX',year:2026,updated:'Sep 2026',lang:'Python',tags:'backend web',repo:GH+'AetherX',
-  line:'Microblogging platform with JWT auth, profiles and image uploads.',short:'FastAPI · JWT',
-  about:['A microblogging platform built with FastAPI: JWT authentication, user profiles, post management, image uploads and a clean HTML frontend.'],
-  stack:['Python','FastAPI','JWT','HTML'],img:'(3)AetherX.png'},
+  line:'A microblogging app: one FastAPI service for both the JSON API and the pages.',short:'FastAPI · SQLAlchemy',
+  stack:['Python','FastAPI','SQLAlchemy','Pydantic','Jinja2','SQLite'],img:'(3)AetherX.png'},
  {slug:'agentic-ai-coding-assistant',name:'Coding agent',year:2026,updated:'May 2026',lang:'Python',tags:'llm cli',repo:GH+'agentic-ai-coding-assistant',
   line:'A CLI coding assistant built on the Gemini API.',short:'Python · Gemini API',
-  about:['A command-line AI coding assistant built on the Gemini API.'],
   stack:['Python','Gemini API','AI agents','CLI'],img:'(5)agentic ai coding assistant.png'},
  {slug:'blog-aggregator-ts',name:'Blog aggregator',year:2026,updated:'Feb 2026',lang:'TypeScript',tags:'backend cli',repo:GH+'blog-aggregator-ts',
   line:'A command-line blog aggregator in TypeScript.',short:'TypeScript · Node.js',
-  about:['A command-line blog aggregator, written in TypeScript on Node.js.'],
-  stack:['TypeScript','Node.js','HTTP APIs','CLI'],img:'(6)Blog aggregator ts.png'},
+  stack:['TypeScript','Node.js','PostgreSQL','Drizzle ORM','CLI'],img:'(6)Blog aggregator ts.png'},
  {slug:'pokedexcli-ts',name:'Pokédex CLI',year:2025,updated:'Nov 2025',lang:'TypeScript',tags:'cli',repo:GH+'pokedexcli-ts',
   line:'A Pokédex in the terminal, backed by a REST API.',short:'TypeScript · REST API',
-  about:['A Pokédex you use from the terminal, written in TypeScript on Node.js and backed by a REST API.'],
-  stack:['TypeScript','Node.js','REST API','CLI'],img:'(7)Pokedex.png'},
+  stack:['TypeScript','Node.js','PokéAPI','Vitest','CLI'],img:'(7)Pokedex.png'},
  {slug:'heart-disease-prediction-system',name:'Heart disease prediction',year:2025,updated:'Jul 2025',lang:'Python',tags:'ml web',repo:GH+'btech-final-year-project',
   line:'Estimates heart disease risk from medical parameters, across several ML models.',short:'Python · ML',
-  about:['A web app that predicts the likelihood of heart disease from a patient’s medical parameters. Several machine learning algorithms are trained and evaluated to build the predictive models.'],
-  stack:['Python','Machine learning','Jupyter'],img:'(8)btech final year project.png'},
+  stack:['Python','scikit-learn','pandas','Flask','Jupyter'],img:'(8)btech final year project.png'},
  {slug:'number-guessing-game-javascript',name:'Number guessing game',year:2025,updated:'Mar 2025',lang:'JavaScript',tags:'web',repo:GH+'Number-Guessing-Game-JavaScript',
   line:'A small number guessing game in the browser.',short:'JavaScript · CSS',
-  about:['A simple number guessing game in JavaScript.'],credit:'The Complete JavaScript Course by Jonas Schmedtmann',
+  credit:'The Complete JavaScript Course by Jonas Schmedtmann',
   stack:['JavaScript','HTML','CSS'],img:'(9)Number guessing game.png'},
  {slug:'mini-shell',name:'Mini shell',year:2025,updated:'Feb 2025',lang:'Go',tags:'cli',repo:GH+'mini_shell',
   line:'A basic clone of the Linux terminal, written in Go.',short:'Go · CLI',
-  about:['A basic clone of the Linux terminal, written in Go.'],
   stack:['Go','CLI','Shell'],img:'(10)Minishell.png'},
  {slug:'python-bookbot',name:'Bookbot',year:2025,updated:'Feb 2025',lang:'Python',tags:'cli',repo:GH+'python-bookbot',
   line:'Parses a book and prints a report on it.',short:'Python · CLI',
-  about:['A small command-line bookbot: give it a book and it parses the text and generates a report.'],
   stack:['Python','CLI'],img:'(11)bookbot.png'},
 ];
 const KIND={llm:'AI & LLMs',ml:'Machine learning',backend:'Backend',cli:'CLI tool',web:'Web'};
@@ -71,7 +65,7 @@ const follow=HOME.match(/<nav class="foot-col" aria-labelledby="foot-follow">[\s
 
 // The picture X, WhatsApp, LinkedIn and others show with a link: the project's own, or the night ridge
 const SHARE_ALT=HOME.match(/og:image:alt" content="([^"]*)"/)[1];
-function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],css='',scene,share='home',shareAlt=SHARE_ALT}){
+function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scripts=[],css='',scene,share='home',shareAlt=SHARE_ALT,noindex=false,head=''}){
  const cur=s=>sec===s?' aria-current="page"':'';
  return `<!doctype html>
 <html lang="en">
@@ -80,10 +74,10 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scr
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${SITE}${url}">
+${noindex?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${SITE}${url}">`}
 <meta property="og:site_name" content="Misaq"><meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/images/share/${share}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(shareAlt)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">${head}
 <link rel="icon" href="${root}favicon.ico?v=2" sizes="32x32"><link rel="icon" href="${root}favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="${root}favicon-180.png?v=2">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,8 +89,8 @@ function page({title,desc,root,url,sec,seed,tag,main,progress,type='website',scr
 <body>
 ${scene?`<div id="backdrop" aria-hidden="true" data-scene="${esc(JSON.stringify(scene))}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>\n`:''}<header class="top-bar" id="top-bar"><div class="wrap top">
  ${mark.replace('href="#about"',`href="${root}"`).replace('Misaq, back to top','Misaq, home')}
- <nav aria-label="Main"><a href="${root}#about">About</a><a href="${root}projects/"${cur('work')}>Work</a><a href="${root}posts/"${cur('writing')}>Writing</a><a href="${root}#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="${root}#about">About</a><a href="${root}projects/"${cur('work')}>Work</a><a href="${root}posts/"${cur('writing')}>Writing</a><a href="${root}#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div>${progress?'<div class="read-progress" aria-hidden="true"><i></i></div>':''}</header>
 <div class="p-ridge ridge" data-seed="${seed}" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">${tag}</span></div>
 ${main}
@@ -122,7 +116,7 @@ function prevNext(i){
 
 // A standard project page
 function projectMain(p,i){
- const [w,h]=pngSize(p.img),kind=KIND[p.tags.split(' ')[0]];
+ const [w,h]=pngSize(p.img),kind=KIND[p.tags.split(' ')[0]],n=NOTES_ON[p.slug];
  const links=p.demo?ext(p.demo,'Open the live demo','btn primary')+ext(p.repo,'Source on GitHub'):ext(p.repo,'Source on GitHub','btn primary');
  const dd=[
   ['Language',esc(p.lang)],
@@ -132,18 +126,25 @@ function projectMain(p,i){
   ['Links',[p.demo&&`<a href="${p.demo}" target="_blank" rel="noopener">Live demo ↗</a>`,`<a href="${p.repo}" target="_blank" rel="noopener">Repository ↗</a>`].filter(Boolean).join(' &nbsp;·&nbsp; ')]
  ];
  return `<main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project ${num(i)} · ${esc(kind)} · ${p.year}</p>
   <h1>${esc(p.name)}<span class="period">.</span></h1>
   <p class="lede">${esc(p.line)}</p>
   <div class="links">${links}</div>
  </header>
- <figure class="shot reveal"><img src="../../${coverOf(p)}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" fetchpriority="high" decoding="async"></figure>
+ <figure class="shot"><img src="../../${coverOf(p)}" alt="${esc(p.name)}, project illustration" width="${w}" height="${h}" fetchpriority="high" decoding="async"></figure>
  <div class="p-body">
   <section class="prose reveal" aria-labelledby="about-h"><h2 class="label" id="about-h">About</h2>
-   ${p.about.map(t=>`<p>${esc(t)}</p>`).join('\n   ')}
-   <p class="aside">Setup steps and the rest of the details are in the <a href="${p.repo}#readme" target="_blank" rel="noopener">README on GitHub ↗</a></p>
+   ${n.about.map(t=>`<p>${t}</p>`).join('\n   ')}
+   <h2 class="label">How it works</h2>
+   <ol class="steps">${n.how.map(([t,d])=>`<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+   <h2 class="label">One decision</h2>
+   <h3>${n.decision[0]}</h3><p>${n.decision[1]}</p>
+   <figure class="code"><figcaption class="bar"><span>${esc(n.code.file)}</span><span>${esc(n.code.note)}</span></figcaption><pre tabindex="0"><code>${esc(n.code.text)}</code></pre></figure>
+   <h2 class="label">Where it stops</h2>
+   <p>${n.limits}</p>
+   <p class="aside">The rest of the code is <a href="${p.repo}" target="_blank" rel="noopener">on GitHub ↗</a></p>
   </section>
   <aside class="route-card reveal" aria-label="Project facts"><div class="log-head"><span>Route card</span><span>${num(i)} / ${TOTAL}</span></div>
    <dl>${dd.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -184,7 +185,7 @@ function caMain(){
  return `<main id="main">
 <section class="wrap p-hero ca-hero ng-hero has-topo" aria-labelledby="ca-title">
  <svg class="topo" data-seed="21" data-x="0.8" data-y="0.45" data-alt="2410" aria-hidden="true"></svg>
- <div class="reveal">
+ <div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 01 · Python library · 2026</p>
   <h1 id="ca-title">ContextAnvil<span class="period">.</span></h1>
@@ -192,6 +193,15 @@ function caMain(){
   <div class="links"><a class="btn primary" href="#playground">Try the playground ↓</a>${ext(p.repo,'Source on GitHub')}<a class="btn" href="#results">Benchmarks ↓</a><a class="btn" href="#how">How it works ↓</a></div>
   <p class="status"><i aria-hidden="true"></i><span>Building v0.1 · <b>${DONE} of ${MILESTONES.length}</b> milestones done · <a href="#route">see the route</a></span></p>
  </div>
+</section>
+
+<section class="wrap proof" aria-label="Benchmark summary">
+ <ul>
+  <li><b>40–83%</b><span>fewer tokens than sending everything</span></li>
+  <li><b>4 of 4</b><span>tests where it matches or beats sending everything</span></li>
+  <li><b>0</b><span>prompts over the limit</span></li>
+ </ul>
+ <p>About 1,080 questions at a 2,000-token budget, answered by gpt-4o-mini in one run. On documents, a simpler method scored 2 points higher. <a class="ul" href="#results">See the full results ↓</a></p>
 </section>
 
 <section class="wrap cap" id="playground" aria-labelledby="cap-title" data-src="../../ca-playground.json?v=${VER['ca-playground.json']}">
@@ -382,7 +392,7 @@ function ngMain(){
  return `<main id="main">
 <section class="wrap p-hero ca-hero ng-hero has-topo" aria-labelledby="ng-title">
  <svg class="topo" data-seed="34" data-x="0.78" data-y="0.5" data-alt="2380" aria-hidden="true"></svg>
- <div class="reveal">
+ <div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 02 · Machine learning · 2026</p>
   <h1 id="ng-title">NeuroGrad<span class="period">.</span></h1>
@@ -545,7 +555,7 @@ function iqMain(){
  return `<main id="main">
 <section class="wrap p-hero ca-hero has-topo" aria-labelledby="iq-title">
  <svg class="topo" data-seed="61" data-x="0.8" data-y="0.45" data-alt="2240" aria-hidden="true"></svg>
- <div class="reveal">
+ <div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All projects</a></nav>
   <p class="eyebrow c-violet">Project 03 · AI &amp; LLMs · 2026</p>
   <h1 id="iq-title">Inquira<span class="period">.</span></h1>
@@ -653,7 +663,7 @@ uv run main.py --demo</code></pre></figure>
 // All projects
 function indexMain(){
  return `<main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
   <p class="eyebrow c-violet">Projects · ${P.length}</p>
   <h1>Things I’ve built<span class="period">.</span></h1>
@@ -782,7 +792,7 @@ function postMain(p,i){
  const a=POSTS[i-1],b=POSTS[i+1];
  return `<main id="main" class="wrap">
  <article class="post" aria-labelledby="post-title">
-  <header class="post-head reveal">
+  <header class="post-head">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
    <p class="eyebrow ${isArticle(p)?'c-gold':'c-rose'}">${nameOf(p)} · <time datetime="${p.date}">${day(p.date)}</time> · ${readTime(p)} min read</p>
    <h1 id="post-title">${esc(titleOf(p))}</h1>
@@ -878,7 +888,7 @@ function postsIndex(){
   </ul>`}
  </section>`:'';
  return `<main id="main" class="wrap">
- <header class="p-hero reveal">
+ <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
   <p class="eyebrow c-rose">Writing · ${count(ARTICLES.length,'article')}, ${count(NOTES.length,'note')}</p>
   <h1>What I’ve been learning<span class="period">.</span></h1>
@@ -891,12 +901,43 @@ function postsIndex(){
 </main>`;
 }
 write('posts/index.html',page({title:'Writing · Misaq',desc:'Articles and short notes on LLMs, search and AI agents.',root:'../',url:'/posts/',sec:'writing',seed:83,css:ART_CSS,scene:SCENES.writing,tag:`All writings · <b>${POSTS.length}</b>`,main:postsIndex()}));
-POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,scene:SCENES[p.slug],tag:`${kindOf(p)} · <b>${noOf(p)} / ${two(sameKind(p).length)}</b>`,main:postMain(p,i)})));
+// Each piece has its own share picture, made by scripts/make-share.py; a new one uses the home picture until that has run
+const shareOf=p=>fs.existsSync(path.join(DIST,'images','share','posts',p.slug+'.jpg'))?{share:`posts/${p.slug}`,shareAlt:`${titleOf(p)} ${p.excerpt}`}:{};
+const articleHead=p=>{
+ const url=`${SITE}/posts/${p.slug}/`,ld={'@context':'https://schema.org','@type':'BlogPosting',headline:titleOf(p),description:p.excerpt,datePublished:p.date,dateModified:p.date,url,mainEntityOfPage:url,image:`${SITE}/images/share/${shareOf(p).share||'home'}.jpg`,keywords:p.tags.join(', '),inLanguage:'en',
+  author:{'@type':'Person',name:'Syed Misaqueuddin Ahmed',alternateName:'Misaq',url:SITE+'/'},...(p.series?{isPartOf:{'@type':'CreativeWorkSeries',name:p.series.name},position:p.series.part}:{})};
+ return `\n<meta property="article:published_time" content="${p.date}"><meta property="article:author" content="${SITE}/">${p.tags.map(t=>`<meta property="article:tag" content="${esc(t)}">`).join('')}\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>`;
+};
+POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({...shareOf(p),head:articleHead(p),title:`${titleOf(p)} · Misaq`,desc:p.excerpt,root:'../../',url:`/posts/${p.slug}/`,type:'article',sec:'writing',progress:true,seed:701+i*13,scene:SCENES[p.slug],tag:`${kindOf(p)} · <b>${noOf(p)} / ${two(sameKind(p).length)}</b>`,main:postMain(p,i)})));
 
 // ---------- Home, shared files, the old /about/ address, feeds ----------
 // The home page's progress tile shows the same milestone count as the ContextAnvil page
 const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
-write('index.html',fill(HOME,[['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
+// ---------- The drawings beside the three picked projects on the home page (styles and motion in src/project-art.css) ----------
+const PROJECT_ART_CSS=fs.readFileSync(path.join(SRC,'project-art.css'),'utf8').replace(/\r\n/g,'\n');
+const projectArt={
+ contextanvil(){
+  // Each section of the prompt: its width before and after. Before, they run past the limit at 252
+  const X0=24,LIM=252,GAP=3,parts=[['system',28,28],['tools',62,34],['history',74,48],['docs',86,72],['query',18,18]];
+  let a=X0,b=X0;
+  const bar=parts.map(([k,w0,w1],i)=>{const s=`<rect class="seg" x="${b}" y="26" width="${w1}" height="14" style="fill:var(--s-${k});--x:${a-b};--s:${+(w0/w1-1).toFixed(3)};--d:${(.04*i).toFixed(2)}s"/>`;a+=w0+GAP;b+=w1+GAP;return s}).join('');
+  const rows=[['system',104],['tools',150,.55],['history',168,.5],['docs',132],['docs',112,0,1]].map(([k,w,cut,drop],i)=>{const y=58+i*25,d=`--d:${(.12+i*.09).toFixed(2)}s`;
+   return `<g${drop?' class="drop"':''} style="${d}"><rect class="row" x="24" y="${y}" width="272" height="19" rx="5"/>${cut?`<rect class="hit" x="24" y="${y}" width="272" height="19" rx="5"/>`:''}<rect x="33" y="${y+6.5}" width="6" height="6" rx="1.5" style="fill:var(--s-${k})"/><rect class="tx" x="50" y="${y+7.5}" width="${w}" height="4" rx="2"${cut?` style="--c:${cut}"`:''}/>${cut?`<rect class="pl" x="246" y="${y+4.5}" width="40" height="10" rx="5"/>`:''}${drop?`<path class="cut" pathLength="1" d="M46 ${y+9.5}H168"/>`:''}</g>`}).join('');
+  return `<span class="th th-ca" aria-hidden="true"><svg viewBox="0 0 320 200">${bar}<rect class="over" x="${LIM}" y="18" width="${a-GAP-LIM+6}" height="30" rx="4"/><path class="lim" d="M${LIM} 14V50"/>${rows}</svg></span>`;
+ },
+ neurograd(){
+  // Three inputs, two hidden layers, one output. --d is when each part starts: forward by layer, then back from the output
+  const X=[42,121,200,279],N=[3,4,4,1],R=[9,9,9,11],T=.24,BACK=1.05,y=(l,i)=>+(100+(i-(N[l]-1)/2)*(N[l]===3?46:42)).toFixed(1);
+  const wires=[0,1,2].flatMap(l=>[...Array(N[l]).keys()].flatMap(i=>[...Array(N[l+1]).keys()].map(j=>({l,w:[2.6,.7,1.5,.5,2,1,.6][(i*5+j*3+l)%7],d:`M${X[l]} ${y(l,i)}L${X[l+1]} ${y(l+1,j)}`}))));
+  const each=f=>X.flatMap((x,l)=>[...Array(N[l]).keys()].map(i=>f(l,`cx="${x}" cy="${y(l,i)}"`))).join(''),s=n=>n.toFixed(2)+'s';
+  return `<span class="th th-ng" aria-hidden="true"><svg viewBox="0 0 320 200"><path class="wire" d="${wires.map(w=>w.d).join('')}"/>${wires.map(w=>`<path class="fw" pathLength="1" d="${w.d}" style="--d:${s(.08+w.l*T)}"/>`).join('')}${wires.map(w=>`<path class="bw" pathLength="1" d="${w.d}" style="--w:${w.w};--d:${s(BACK+(2-w.l)*T)}"/>`).join('')}${each((l,c)=>`<circle class="node" ${c} r="${R[l]}"/><circle class="lit" ${c} r="${R[l]-3.5}" style="--d:${s(l*T)}"/><circle class="ring" ${c} r="${R[l]}" style="--d:${s(BACK+(3-l)*T-.12)}"/>`)}</svg></span>`;
+ },
+ inquira(){
+  const rows=[['answer',112,248],['confidence',38,226],['reasoning',98,256],['follow_up_questions',80,196],['sources_needed',26,122]];
+  return `<span class="th th-iq" aria-hidden="true"><svg viewBox="0 0 320 200"><text class="ps" x="24" y="35">❯</text><text class="ask" x="40" y="35">why do LLMs hallucinate?</text><path class="rule" d="M24 50H296"/>${rows.map(([k,w1,w0],i)=>{const y=74+i*25,d=`--d:${(i*.1).toFixed(2)}s`;return `<g style="${d}"><text class="key" x="24" y="${y+4}">${k}</text><rect class="val" x="150" y="${y-2.5}" width="${w1}" height="5" rx="2.5" style="--s:${+(w0/w1-1).toFixed(3)}"/><path class="tick" pathLength="1" d="M284 ${y}l4 4l8-8" style="--d:${(.35+i*.1).toFixed(2)}s"/></g>`}).join('')}</svg></span>`;
+ }
+};
+write('index.html',fill(HOME,[['/* project-art-css */',PROJECT_ART_CSS.trim()],...Object.entries(projectArt).map(([k,draw])=>[`<!-- art:${k} -->`,draw()]),['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
  .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
  .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))
@@ -905,14 +946,36 @@ for(const[f,src]of Object.entries(SHARED))fs.copyFileSync(src,path.join(DIST,f))
 // How long browsers may keep files (Cloudflare Pages reads _headers): a month for the fingerprinted ones, a week for the icons. Pages are always checked for a newer version
 const keep=(glob,days)=>`${glob}\n  Cache-Control: public, max-age=${days*86400}\n`;
 write('_headers',[...Object.keys(SHARED).map(f=>keep('/'+f,30)),keep('/images/*',30),keep('/icons/*',7)].join(''));
+// Two pages nobody links to: one for a wrong address (Cloudflare Pages serves 404.html, at any depth, so its links start from the root) and one after the contact form
+const small=(eyebrow,h1,lede,links)=>`<main id="main" class="wrap">
+ <header class="p-hero small-page">
+  <p class="eyebrow c-gold">${eyebrow}</p>
+  <h1>${h1}<span class="period">.</span></h1>
+  <p class="lede">${lede}</p>
+  <div class="links">${links}</div>
+ </header>
+</main>`;
+write('404.html',page({title:'Page not found · Misaq',desc:'There is nothing at this address.',root:'/',url:'/404',noindex:true,seed:404,scene:{strength:.8,light:.45,seed:44,camps:[{at:'#main',leg:0,phone:true,show:['bridge']}]},tag:'Off the trail · <b>404</b>',
+ main:small('404 · off the trail','No trail here','This page moved, or never existed. The marked routes are below.','<a class="btn primary" href="/">Back to the trailhead</a><a class="btn" href="/projects/">Projects</a><a class="btn" href="/posts/">Writing</a>')}));
+write('thanks/index.html',page({title:'Message sent · Misaq',desc:'Thanks for writing.',root:'../',url:'/thanks/',noindex:true,seed:352,scene:{strength:.8,light:.45,seed:35,camps:[{at:'#main',leg:0,phone:true,show:['trailhead']}]},tag:'Summit log · <b>signed</b>',
+ main:small('Summit log','Thanks, it’s in the log','Your message is on its way to me. I read every one and reply by email.','<a class="btn primary" href="../">Back home</a><a class="btn" href="../posts/">Read something</a>')}));
 write('about/index.html',`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>About · Misaq</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/#about"><meta http-equiv="refresh" content="0; url=../#about"></head>
 <body><p>About moved to the <a href="../#about">home page</a>.</p></body></html>
 `);
 const xml=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
 const rfc=d=>new Date(d+'T12:00:00Z').toUTCString();
+// The whole post, for feed readers. They drop the site's styles, so a diagram becomes a list of what it shows; links become full addresses
+const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const feedBlock=b=>{
+ const h=block(b);if(!h.startsWith('<figure'))return h;
+ const rows=[...h.matchAll(/role="img" aria-label="([^"]*)"/g)].map(m=>m[1]),cap=h.match(/<figcaption>([\s\S]*?)<\/figcaption>/);
+ if(!rows.length){const q=h.match(/<p class="rk-q">([\s\S]*?)<\/p>/);if(q)rows.push(plain(q[1]));rows.push(...[...h.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m=>plain(m[1].replace(/<\/b>/,':</b>'))))}
+ return `<ul>${rows.map(r=>`<li>${r}</li>`).join('')}</ul>${cap?`<p><em>${plain(cap[1])}</em></p>`:''}`;
+};
+const feedHtml=p=>p.blocks.map(feedBlock).join('\n').replace(/href="([^"]+)"/g,(m,u)=>`href="${new URL(u,`${SITE}/posts/${p.slug}/`)}"`).replace(/ (?:id|target|rel)="[^"]*"/g,'').replace(/]]>/g,']]]]><![CDATA[>');
 write('rss.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Misaq · Writing</title>
     <link>${SITE}/posts/</link>
@@ -927,6 +990,7 @@ ${POSTS.map(p=>`    <item>
       <pubDate>${rfc(p.date)}</pubDate>
 ${p.tags.map(t=>`      <category>${xml(t)}</category>`).join('\n')}
       <description>${xml(p.excerpt)}</description>
+      <content:encoded><![CDATA[${feedHtml(p)}]]></content:encoded>
     </item>`).join('\n')}
   </channel>
 </rss>
@@ -943,4 +1007,4 @@ ${urls.map(([u,d])=>`  <url><loc>${SITE}${u}</loc>${d?`<lastmod>${d}</lastmod>`:
 </urlset>
 `);
 write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`Built the home page, ${P.length+1} project pages, ${POSTS.length+1} writing pages, /about/ redirect, rss.xml, sitemap.xml and robots.txt.`);
+console.log(`Built the home page, ${P.length+1} project pages, ${POSTS.length+1} writing pages, the 404 and thanks pages, /about/ redirect, rss.xml, sitemap.xml and robots.txt.`);

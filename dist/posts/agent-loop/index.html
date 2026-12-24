@@ -7,28 +7,30 @@
 <meta name="description" content="How reasoning, tools, and feedback turn a single model response into a sequence of actions.">
 <link rel="canonical" href="https://misaque.dev/posts/agent-loop/">
 <meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/agent-loop/"><meta property="og:title" content="The agent loop: how AI agents get things done · Misaq"><meta property="og:description" content="How reasoning, tools, and feedback turn a single model response into a sequence of actions.">
-<meta property="og:image" content="https://misaque.dev/images/share/home.jpg?v=153b6a83b7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A night ridge with a trail to the summit, and the words: Misaq. I build AI apps, APIs and libraries for LLMs.">
+<meta property="og:image" content="https://misaque.dev/images/share/posts/agent-loop.jpg?v=734ba5a903"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The agent loop: how AI agents get things done How reasoning, tools, and feedback turn a single model response into a sequence of actions.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta property="article:published_time" content="2026-06-08"><meta property="article:author" content="https://misaque.dev/"><meta property="article:tag" content="AI Agents"><meta property="article:tag" content="LLMs"><meta property="article:tag" content="Tool Use">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The agent loop: how AI agents get things done","description":"How reasoning, tools, and feedback turn a single model response into a sequence of actions.","datePublished":"2026-06-08","dateModified":"2026-06-08","url":"https://misaque.dev/posts/agent-loop/","mainEntityOfPage":"https://misaque.dev/posts/agent-loop/","image":"https://misaque.dev/images/share/posts/agent-loop.jpg","keywords":"AI Agents, LLMs, Tool Use","inLanguage":"en","author":{"@type":"Person","name":"Syed Misaqueuddin Ahmed","alternateName":"Misaq","url":"https://misaque.dev/"}}</script>
 <link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
-<link rel="stylesheet" href="../../site.css?v=3997b44677">
+<link rel="stylesheet" href="../../site.css?v=acc6312279">
 <link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:72,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;pines:flip&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;crag&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
 <header class="top-bar" id="top-bar"><div class="wrap top">
  <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
- <nav aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
- <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button></div>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div><div class="read-progress" aria-hidden="true"><i></i></div></header>
 <div class="p-ridge ridge" data-seed="792" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Note · <b>02 / 05</b></span></div>
 <main id="main" class="wrap">
  <article class="post" aria-labelledby="post-title">
-  <header class="post-head reveal">
+  <header class="post-head">
    <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
    <p class="eyebrow c-rose">Note 02 · <time datetime="2026-06-08">Jun 8, 2026</time> · 2 min read</p>
    <h1 id="post-title">The agent loop: how AI agents get things done</h1>
@@ -77,7 +79,7 @@
  </div>
  <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
 </footer>
-<script src="../../site.js?v=bb08222397"></script>
-<script src="../../scenery.js?v=bbb76c5d29"></script>
+<script src="../../site.js?v=862fda7ac1"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
 </body>
 </html>

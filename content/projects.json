@@ -1,0 +1,101 @@
+{
+  "cinexplore-ai": {
+    "about": ["Search over a movie catalogue, run from the command line. A keyword index catches the words you typed, embeddings catch what you meant, and the two rankings are merged into one."],
+    "how": [
+      ["Keywords, from scratch.", "An inverted index with BM25 scoring, written by hand. Text is lowercased, stripped of punctuation and stop words, then stemmed, so “running” and “runs” meet in the same place. My notes on <a class=\"ul\" href=\"../../posts/inverted-index/\">inverted indexes</a> and <a class=\"ul\" href=\"../../posts/tf-idf/\">TF-IDF</a> explain the ideas."],
+      ["Meaning, by the chunk.", "Descriptions are split into groups of four sentences that overlap by one, and each chunk is embedded with <code>all-MiniLM-L6-v2</code>. A movie is ranked by its best chunk, so one matching scene is enough."],
+      ["Typos, only if you ask.", "An optional step sends the query to a small model through OpenRouter to fix clear spelling mistakes. The prompt tells it to leave everything else alone, and the original query is kept if nothing comes back."]
+    ],
+    "decision": ["Merge ranks, not scores.", "BM25 scores and cosine similarities live on different scales, so adding them up means normalizing first. Reciprocal rank fusion skips the problem: only each movie’s position in the two lists counts. The project has both ways, side by side."],
+    "code": {"file": "cli/lib/hybrid_search.py", "text": "def rrf_score(rank: int, k: int = RRF_K) -> float:\n    return 1 / (k + rank)\n\ndocument_ranks[doc_id][\"rrf_score\"] += rrf_score(rank, k)", "note": "excerpt"},
+    "limits": "It finds and ranks movies; it doesn’t write answers about them yet."
+  },
+  "aetherx": {
+    "about": ["A small microblogging app on FastAPI. The same service answers JSON requests under <code>/api</code> and renders the pages people read, from one set of models."],
+    "how": [
+      ["Two faces, one app.", "The API routes return Pydantic models and show up in the generated docs. The page routes render Jinja2 templates and stay out of them."],
+      ["Checked at the door.", "Pydantic validates what comes in: name and title lengths, a real email address, no empty posts. Usernames and emails have to be unique, and the API says which one was taken."],
+      ["Typed all the way down.", "Users and posts are SQLAlchemy 2.0 models with typed columns, linked both ways, on SQLite."]
+    ],
+    "decision": ["Errors that match the visitor.", "One pair of exception handlers looks at the path. A script calling <code>/api</code> gets JSON with the right status code; a person on a page gets an HTML error page with the same code. No route has to think about it."],
+    "code": {"file": "main.py", "text": "if request.url.path.startswith(\"/api\"):\n    return JSONResponse(\n        status_code=exception.status_code,\n        content={\"detail\": message}\n    )\n\nreturn templates.TemplateResponse(\n    request,\n    \"error.html\",\n    {\n        \"status_code\": exception.status_code,\n        \"title\": exception.status_code,\n        \"message\": message,\n    },\n    status_code=exception.status_code,\n)", "note": "excerpt"},
+    "limits": "Sign-in is the next piece. The login, register and account routes are placeholders for now, and a new post names its author directly until token-based login is in."
+  },
+  "agentic-ai-coding-assistant": {
+    "about": ["Give it a request in plain English and it works on a folder of Python code: it lists files, reads them, writes changes and runs the result, until it has an answer. There’s no agent framework in it, only the Gemini API and a loop."],
+    "how": [
+      ["Four tools.", "List a folder, read a file, write a file, run a Python file. The model asks for one, the program runs it, and the output goes back into the conversation."],
+      ["The loop is the agent.", "Each turn sends the whole conversation again with the newest results. When the model replies without asking for a tool, that’s the answer. The note on <a class=\"ul\" href=\"../../posts/agent-loop/\">the agent loop</a> explains the idea."],
+      ["Limits on everything.", "At most 20 turns, 10,000 characters from a file and 30 seconds for a script, so a confused run ends by itself."]
+    ],
+    "decision": ["The model never picks the folder.", "The working folder is added by the program after the model has chosen its arguments, and every path is resolved and checked before use. Asking for <code>../</code> anything gets an error message back, which the model can read and recover from."],
+    "code": {"file": "functions/run_python_file.py", "text": "valid_file_path = os.path.commonpath([working_directory_abs, file_path_abs]) == working_directory_abs\nif not valid_file_path:\n    return f'Error: Cannot execute \"{file_path}\" as it is outside the permitted working directory'\n\nresult = subprocess.run(command, capture_output=True, timeout=30, text=True)", "note": "excerpt"},
+    "limits": "The path check keeps the tools inside one folder, but a script it runs can still do anything Python can. Use it on code you have in Git."
+  },
+  "blog-aggregator-ts": {
+    "about": ["A multi-user feed reader for the terminal, in TypeScript with a PostgreSQL database. Register a user, add RSS feeds, and follow the ones other users have added."],
+    "how": [
+      ["Commands in a registry.", "Each command is a handler registered under its name: <code>register</code>, <code>login</code>, <code>addfeed</code>, <code>follow</code>, <code>following</code> and the rest. The main file only looks one up and runs it."],
+      ["The database keeps the rules.", "Drizzle defines three tables: users, feeds and follows. A user can’t follow the same feed twice because the pair is unique in the database, and deleting a user takes their feeds and follows along."],
+      ["Feeds are messy.", "The parser handles a feed with a single post, which arrives as an object instead of a list, and skips posts with missing fields."]
+    ],
+    "decision": ["Login checked in one place.", "Commands that need a user are wrapped in a small piece of middleware. It finds the current user and passes them in, so those handlers start from a real user and never repeat the check."],
+    "code": {"file": "src/middleware.ts", "text": "return async (cmdName: string, ...args: string[]) => {\n  const config = readConfig();\n  const user = await getUserByName(config.currentUserName);\n  if (!user) {\n    throw new Error(`User ${config.currentUserName} not found`);\n  }\n  await handler(cmdName, user, ...args);\n};", "note": "excerpt"},
+    "limits": "The <code>agg</code> command still fetches one fixed feed and prints it. Collecting posts from every followed feed is the missing half."
+  },
+  "pokedexcli-ts": {
+    "about": ["A Pokédex you play from a prompt. Page through locations, explore one to see who lives there, throw a Pokéball, and inspect what you caught. The data comes live from PokéAPI."],
+    "how": [
+      ["Eight commands, one state.", "<code>map</code>, <code>mapback</code>, <code>explore</code>, <code>catch</code>, <code>inspect</code>, <code>pokedex</code>, <code>help</code> and <code>exit</code>. Each gets the same state object, which holds your place on the map and everything you’ve caught."],
+      ["Going back is instant.", "Every response is cached by its address, so a page you’ve already seen doesn’t touch the network. A timer clears entries older than three minutes."],
+      ["Tested where it counts.", "Vitest covers the cache and the input cleaning, the two parts with rules of their own."]
+    ],
+    "decision": ["Stronger Pokémon are harder to catch.", "The odds come from the data: a random number up to the Pokémon’s base experience has to land on 40 or below. A weak one can’t get away, and a legendary takes patience."],
+    "code": {"file": "src/command_catch.ts", "text": "const experience = result.base_experience;\nconst caught = Math.floor(Math.random() * experience);\nif (caught > 40) {\n  console.log(`${pokemon} escaped!`);\n  return;\n}", "note": "excerpt"},
+    "limits": "Your Pokédex lives in memory, so it empties when you exit."
+  },
+  "heart-disease-prediction-system": {
+    "about": ["A web app that estimates heart disease risk from 13 medical values, such as age, chest pain type, cholesterol and maximum heart rate. Five models are trained in a notebook, saved, and served by a small Flask app."],
+    "how": [
+      ["Five ways to decide.", "Logistic regression, a support vector machine, a decision tree, a random forest and k-nearest neighbours, all trained on the same split of the same data."],
+      ["Settings compared, not guessed.", "The notebook sweeps the main setting of four of them: 19 values of <em>k</em>, four SVM kernels, the number of features a tree may use, and five forest sizes. Each sweep is plotted."],
+      ["Trained once, loaded once.", "All five are saved to one file that the web app loads at startup, so a prediction doesn’t wait for training."]
+    ],
+    "decision": ["Show every vote.", "The result isn’t a single verdict. You see what each of the five models said, along with the share that flagged a high risk, so a split decision looks like one."],
+    "code": {"file": "app.py", "text": "for model in all_models:\n    res = model.predict([features])\n    if res[0] == 1:\n        dict[model] = \"High Chance of Heart Disease\"\n    else:\n        dict[model] = \"Low Chance of Heart Disease\"\n    avg += res", "note": "excerpt"},
+    "limits": "It’s a machine learning project, not a medical tool: nothing here has been validated on patients."
+  },
+  "number-guessing-game-javascript": {
+    "about": ["Guess a number from 1 to 20 in the browser. You start with 20 points, and every wrong guess costs one and tells you whether you were too high or too low."],
+    "how": [
+      ["Plain JavaScript.", "No framework and no build step: one HTML file, one stylesheet and one script. Open the page and it runs."],
+      ["A hint every time.", "Each guess is compared once and answered in place: too high, too low, or right, which turns the whole page green."],
+      ["Something to beat.", "Your best score stays on screen between rounds, until you reload the page."]
+    ],
+    "decision": ["The score is the strategy.", "With hints after every guess, halving the range finds any number from 1 to 20 in five guesses at most. Losing a point each time rewards exactly that."],
+    "code": {"file": "script.js", "text": "displayMessage(numberGuessed > numberGenerated ? '📈Too high' : '📉Too low')\nscore --;\ndisplayScore(score);\nif(score < 1){\n  displayMessage('💥You Lost!');\n}", "note": "excerpt"},
+    "limits": "The Again button resets the score but keeps the same number, so reload the page for a new one."
+  },
+  "mini-shell": {
+    "about": ["A small shell in a single Go file. It prints a prompt, reads a line, and either handles the command itself or finds the program and runs it. Only the standard library is used."],
+    "how": [
+      ["Five built-ins.", "<code>cd</code>, <code>pwd</code>, <code>echo</code>, <code>type</code> and <code>exit</code>. <code>cd ~</code> goes to your home folder."],
+      ["Everything else is a program.", "Any other command is looked up on your <code>PATH</code> and started with its arguments, with its output and errors going straight to your terminal."],
+      ["It can explain itself.", "<code>type</code> tells you whether a name is a built-in or a program, and where that program lives."]
+    ],
+    "decision": ["Why cd has to be built in.", "A program can only change its own folder, and that change ends when the program does. So <code>cd</code> can’t be a separate program: the shell has to move itself."],
+    "code": {"file": "main.go", "text": "default:\n    cmd := exec.Command(command, arguments...)\n    cmd.Stderr = os.Stderr\n    cmd.Stdout = os.Stdout\n    err := cmd.Run()\n    if err != nil {\n        fmt.Printf(\"%s: command not found\\n\", command)\n    }", "note": "excerpt"},
+    "limits": "No pipes, quotes or redirection: a line is split on spaces and nothing more."
+  },
+  "python-bookbot": {
+    "about": ["A command-line script that reads a book and reports on it: how many words it has, and how often each letter appears, most common first. The sample is <em>Frankenstein</em>."],
+    "how": [
+      ["Read, count, sort, print.", "Each step is a small function that takes the last one’s result, and the main function reads like a list of what happens."],
+      ["Letters only.", "The text is lowercased first, so A and a are counted together. Spaces, digits and punctuation are left out."],
+      ["No dependencies.", "A dictionary does the counting and Python’s own sort does the ranking."]
+    ],
+    "decision": ["Counting first.", "Counting things in text looks like a toy, but it’s the first step of a lot of search: <a class=\"ul\" href=\"../../posts/tf-idf/\">TF-IDF</a> starts from the same counts, with words in place of letters."],
+    "code": {"file": "main.py", "text": "for character in lowered_text:\n    if character.isalpha():\n        if character in characters_count:\n            characters_count[character] += 1\n        else:\n            characters_count[character] = 1", "note": "excerpt"},
+    "limits": "It reads one fixed file, so another book means changing the path in the script."
+  }
+}

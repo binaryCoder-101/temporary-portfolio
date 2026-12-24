@@ -1,0 +1,36 @@
+/* The drawings beside the three picked projects on the home page. scripts/build-pages.cjs draws them (projectArt) and puts this inside the page.
+   --on is 0 at rest and 1 on hover, focus or a touch screen: every part moves between the two, waits --d on the way in and returns at once */
+.feat a{--on:0}.feat a:is(:hover,:focus-visible){--on:1}
+@media (hover:none){.feat a{--on:1}}
+.th{display:block;aspect-ratio:8/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--bg) 62%,var(--surface));transition:border-color .25s,transform .25s}
+.feat a:is(:hover,:focus-visible) .th{border-color:color-mix(in srgb,var(--muted) 70%,var(--line));transform:translateY(-3px)}
+.th svg{display:block;width:100%;height:100%}
+.th :is(rect,path,circle,g,text){transition-delay:calc(var(--d,0s)*var(--on))}
+/* ContextAnvil: a prompt too long for its budget, then trimmed to fit */
+.th-ca{--s-system:#338ced;--s-history:#e76624;--s-docs:#9887ef;--s-tools:#d28e05;--s-query:#e24d8b}
+.light .th-ca{--s-system:#257de0;--s-history:#f47230;--s-docs:#6a4ce2;--s-tools:#f2a600;--s-query:#ee7fac}
+.th-ca .seg,.th-ca .tx{transform-box:fill-box;transform-origin:0 50%;transition-property:transform;transition-duration:.7s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.th-ca .seg{transform:translateX(calc(var(--x)*(1 - var(--on))*1px)) scaleX(calc(1 + var(--s)*(1 - var(--on))))}
+.th-ca .tx{fill:var(--muted);transform:scaleX(calc(1 - var(--c,0)*var(--on)))}
+.th-ca .over{fill:color-mix(in srgb,var(--flag) 24%,transparent);opacity:calc(1 - var(--on));transition:opacity .4s}
+.th-ca .lim{stroke:var(--flag);stroke-width:1.5;stroke-dasharray:3 4;fill:none}
+.th-ca .row{fill:var(--surface-2)}.th-ca .hit,.th-ca .pl{fill:var(--accent);transition:opacity .45s}.th-ca .hit{opacity:calc(.14*var(--on))}.th-ca .pl{opacity:var(--on)}
+.th-ca .drop{opacity:calc(1 - .62*var(--on));transition:opacity .45s}
+.th-ca .cut{stroke:var(--text);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .4s,opacity .1s}
+/* NeuroGrad: the values go forward through the network, then the gradients come back */
+.th-ng path{fill:none;stroke-linecap:round}
+.th-ng .wire{stroke:var(--muted);stroke-width:1;opacity:.32}
+.th-ng .fw,.th-ng .bw{stroke-dasharray:1;transition-property:stroke-dashoffset,opacity;transition-duration:calc(.02s + .34s*var(--on)),calc(.3s - .25s*var(--on));transition-timing-function:ease-in-out}
+.th-ng .fw{stroke:var(--accent);stroke-width:1.4;opacity:calc(.75*var(--on));stroke-dashoffset:calc(1 - var(--on))}
+.th-ng .bw{stroke:var(--c-rose);stroke-width:var(--w);opacity:var(--on);stroke-dashoffset:calc(var(--on) - 1)}
+.th-ng circle{transition-property:opacity,transform;transition-duration:.3s;transform-box:fill-box;transform-origin:center}
+.th-ng .node{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.th-ng .lit{fill:var(--accent);opacity:var(--on);transform:scale(calc(.4 + .6*var(--on)));transition-timing-function:cubic-bezier(.3,1.5,.5,1)}
+.th-ng .ring{fill:none;stroke:var(--c-rose);stroke-width:2;opacity:var(--on);transform:scale(calc(1.5 - .5*var(--on)))}
+/* Inquira: a loose answer, then the same answer in its five checked fields */
+.th-iq text{font:500 10px var(--mono);fill:var(--c-violet)}.th-iq :is(.ask,.ps){font-size:12px}.th-iq .ask{fill:var(--text)}.th-iq .ps{fill:var(--c-green)}
+.th-iq .rule{stroke:var(--line);fill:none}
+.th-iq .key{opacity:var(--on);transform:translateX(calc(-8px*(1 - var(--on))));transition:opacity .3s,transform .4s}
+.th-iq .val{fill:var(--muted);transform-box:fill-box;transform-origin:0 50%;transform:translateX(calc(-126px*(1 - var(--on)))) scaleX(calc(1 + var(--s)*(1 - var(--on))));transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.th-iq .tick{fill:none;stroke:var(--c-green);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--on));opacity:var(--on);transition:stroke-dashoffset .3s,opacity .1s}
+.th :is(.over,.hit,.pl,.drop,.cut,.key,.val,.tick){transition-delay:calc(var(--d,0s)*var(--on))}

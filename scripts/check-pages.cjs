@@ -12,12 +12,12 @@ for(const file of pages){
   const raw=m[1];if(/^(?:[a-z]+:|\/\/|data:)/i.test(raw)||raw.includes('${'))continue;
   const [u,hash]=raw.split('#');
   if(!u){if(hash&&hash!=='top')assert(html.includes(`id="${hash}"`),`${file}: no #${hash} on the page`);continue}
-  let dest=u.startsWith('/')?path.join('dist',decodeURIComponent(u)):path.join(path.dirname(file),decodeURIComponent(u.split('?')[0]));
+  let dest=u.startsWith('/')?path.join('dist',decodeURIComponent(u.split('?')[0])):path.join(path.dirname(file),decodeURIComponent(u.split('?')[0]));
   if(u.endsWith('/'))dest=path.join(dest,'index.html');
   assert(fs.existsSync(dest),`${file}: missing ${dest}`);links++;
  }
 }
-for(const f of ['site.css','site.js','rss.xml','sitemap.xml','robots.txt','favicon.ico','favicon.svg','_headers'])assert(fs.existsSync(path.join('dist',f)),'missing dist/'+f);
+for(const f of ['site.css','site.js','rss.xml','sitemap.xml','robots.txt','404.html','favicon.ico','favicon.svg','_headers'])assert(fs.existsSync(path.join('dist',f)),'missing dist/'+f);
 // Every page needs a picture for shared links
 for(const [,loc] of fs.readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>https:\/\/misaque\.dev\/([^<]*)<\/loc>/g)){
  const img=fs.readFileSync(path.join('dist',loc,'index.html'),'utf8').match(/og:image" content="https:\/\/misaque\.dev\/([^"?]+)\?v=[0-9a-f]{10}"/);
