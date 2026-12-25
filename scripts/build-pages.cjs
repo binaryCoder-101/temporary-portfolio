@@ -1007,7 +1007,7 @@ POSTS.forEach((p,i)=>write(`posts/${p.slug}/index.html`,page({...shareOf(p),head
 // ---------- Home, shared files, the old /about/ address, feeds ----------
 // The home page's progress tile shows the same milestone count as the ContextAnvil page
 const NEXT=MILESTONES[DONE]?MILESTONES[DONE][1].toLowerCase():'release';
-write('index.html',fill(HOME,[['/* project-art-css */',PROJECT_ART_CSS.trim()],...PICKED.map(k=>[`<!-- art:${k} -->`,projectArt[k]()]),['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
+write('index.html',fill(HOME,[['/* project-art-css */',PROJECT_ART_CSS.trim()],...PICKED.map(k=>[`<!-- art:${k} -->`,projectArt[k]()]),['/* article-cards-css */',ART_CSS.trim()],['<!-- article-cards -->',articleCards('posts/',ARTICLES.slice(0,HOME_ARTICLES))],['<!-- latest-notes -->',homeNotes()],['<!-- latest-writing -->',latestTile()],['<!-- project-count -->',String(P.length)],['/* all-writings */[]',searchList()]]).replace(/(<a class="tile now[\s\S]*?<\/a>)/,t=>t
  .replace(/aria-label="\d+ of \d+ milestones done"/,`aria-label="${DONE} of ${MILESTONES.length} milestones done"`)
  .replace(/style="width:[\d.]+%"/,`style="width:${Math.round(DONE/MILESTONES.length*100)}%"`)
  .replace(/<span class="big">\d+<\/span> of \d+ milestones · next: [^<]*/,`<span class="big">${DONE}</span> of ${MILESTONES.length} milestones · next: ${esc(NEXT)}`))

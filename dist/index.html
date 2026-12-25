@@ -389,19 +389,21 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .topo-peak{fill:var(--accent);opacity:.8}
 .also{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}.also .eyebrow{margin:0}
 .also-note{margin:0;font-size:14px;color:var(--muted)}
-.cairns{list-style:none;margin:0 0 72px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
-.cairns a{display:block;padding-top:4px}
-.cairn{display:block;width:120px;height:100px;overflow:visible;--stone-a:#2f353b;--stone-b:#262a2f;--stone-line:rgba(218,226,236,.12)}
-.light .cairn{--stone-a:#cfc8ba;--stone-b:#bcb4a5;--stone-line:rgba(60,55,45,.2)}
-.cairn .stone{stroke:var(--stone-line);stroke-width:1}.cairn .s0{fill:var(--stone-a)}.cairn .s1{fill:var(--stone-b)}
-.cairn .c-ground{stroke:var(--line);stroke-width:1}
-.cairn .c-shadow{fill:rgba(80,70,55,.13);display:none}.light .cairn .c-shadow{display:block}
-.cairn .c-ember{fill:#ffd9b8}.cairn .c-glow{animation:ember 3.2s ease-in-out infinite}
-.light .cairn .c-glow,.light .cairn .c-ember{display:none}
-@keyframes ember{50%{opacity:.45}}
-.cairn .lift{transition:transform .4s cubic-bezier(.3,.7,.4,1.5)}
-.cairns a:hover .lift,.cairns a:focus-visible .lift{transform:translateY(-6px)}
-.c-text{display:grid;gap:4px;margin-top:10px}
+.cairns{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cairns a{--on:0;display:block;padding-top:4px}.cairns a:focus-visible{--on:1}@media (hover:hover){.cairns a:hover{--on:1}}
+/* Cairns: flat shapes in the scenery's colours, each beside a detail from it. On hover the stones lift, then settle from the bottom up */
+.cairn{display:block;width:200px;height:auto;margin-left:-6px;overflow:visible;--s0:#2b3036;--s1:#24282e;--rim:#4b535d;--gnd:#191d22;--far:#1d2126;--cord:#4b535d;--door:#e8955a;--f0:#7a3833;--f1:#35583f;--f2:#7a6630;--f3:#2f4a6e}
+.light .cairn{--s0:#cfc7b9;--s1:#c3baab;--rim:#dcae8b;--gnd:#e3ded2;--far:#d6cfc1;--cord:#a79e8f;--door:#7a7164;--f0:#c4524a;--f1:#5f8f5a;--f2:#d6b04a;--f3:#5b7fb0}
+.cairn .s0{fill:var(--s0)}.cairn .s1,.cairn .tent{fill:var(--s1)}.cairn .gnd{fill:var(--gnd)}.cairn .far{fill:var(--far)}
+.cairn .rim{fill:none;stroke:color-mix(in oklab,var(--accent) calc(75%*var(--on)),var(--rim));stroke-width:1;stroke-linejoin:round;stroke-linecap:round;transition:stroke .4s}
+.cairn .cord,.cairn .pole{fill:none;stroke:var(--cord);stroke-width:1}.cairn .door{fill:var(--door);opacity:.85}
+.cairn .f0{fill:var(--f0)}.cairn .f1{fill:var(--f1)}.cairn .f2{fill:var(--f2)}.cairn .f3{fill:var(--f3)}
+.cairn .st{transform-box:fill-box;transform-origin:50% 100%}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.cairns a:hover .st,.cairns a:focus-visible .st{animation:cairn-lift .28s cubic-bezier(.2,.8,.3,1) forwards,cairn-settle .46s linear var(--d) forwards}}
+@keyframes cairn-lift{to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes cairn-settle{0%{transform:translate(var(--x),var(--y)) rotate(var(--r));animation-timing-function:cubic-bezier(.5,0,.9,.6)}58%{transform:rotate(calc(var(--r)*-.3));animation-timing-function:ease-out}to{transform:none}}
+.all-link{display:block;width:max-content;margin:0 0 72px auto;font-size:14px;color:var(--muted);transition:color .2s}.all-link:hover{color:var(--text)}
+.c-text{display:grid;gap:4px;margin-top:14px}
 .cairns .n{font:12px var(--mono);color:var(--muted)}
 .cairns .t{font:400 26px/1.1 var(--serif);transition:color .3s}.cairns a:hover .t{color:var(--accent)}
 .cairns .d{font-size:14px;color:var(--muted)}
@@ -416,7 +418,7 @@ a.tile:hover{border-color:var(--muted);transform:translateY(-3px)}
 .logbook textarea{border:0;line-height:28px;padding:0;min-height:112px;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);background-attachment:local}
 .logbook textarea:focus{background:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--accent) 45%,var(--line)) 27px 28px);background-attachment:local}
 @media (max-width:900px){.trail-mark{padding:32px 20px 22px}}
-@media (max-width:900px){.cairns{grid-template-columns:1fr;gap:18px}.cairns a{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:end}.cairn{width:96px;height:80px}.c-text{margin:0}.cairns .t{font-size:24px}.cairns .s{display:none}}
+@media (max-width:900px){.cairns{grid-template-columns:1fr;gap:18px}.cairns a{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:end}.cairn{width:132px;margin-left:-4px}.c-text{margin:0}.cairns .t{font-size:24px}.cairns .s{display:none}}
 @media (max-width:600px){.actions .kbtn{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}.kbtn .lbl{display:none}.kbtn .ico{display:block}}
 @media (max-width:360px){.alt{display:none}}
 @media (max-width:480px){.logbook{padding:18px 18px 20px}.log-head{flex-direction:column;gap:4px}}
@@ -652,10 +654,11 @@ result = asm.build(query=question, system=prompt,
  </ol>
  <div class="also reveal"><p class="eyebrow c-violet">Also built</p><p class="also-note">Cairns left along the trail: smaller builds, still standing.</p></div>
  <ul class="cairns">
-  <li class="reveal"><a href="projects/cinexplore-ai/"><svg class="cairn" viewBox="0 0 120 100" data-seed="4" aria-hidden="true"></svg><span class="c-text"><span class="n">04</span><span class="t">CineXplore AI</span><span class="d">Movie search that fuses keyword and meaning-based results into one ranking.</span><span class="s">BM25 · Embeddings</span></span></a></li>
-  <li class="reveal"><a href="projects/aetherx/"><svg class="cairn" viewBox="0 0 120 100" data-seed="5" aria-hidden="true"></svg><span class="c-text"><span class="n">05</span><span class="t">AetherX</span><span class="d">A microblogging app: one FastAPI service for both the JSON API and the pages.</span><span class="s">FastAPI · SQLAlchemy</span></span></a></li>
-  <li class="reveal"><a href="projects/agentic-ai-coding-assistant/"><svg class="cairn" viewBox="0 0 120 100" data-seed="6" aria-hidden="true"></svg><span class="c-text"><span class="n">06</span><span class="t">Coding agent</span><span class="d">A CLI coding assistant built on the Gemini API.</span><span class="s">Python · Gemini API</span></span></a></li>
+  <li class="reveal"><a href="projects/cinexplore-ai/"><svg class="cairn" viewBox="0 0 200 126" aria-hidden="true"><path class="far" d="M142 73L147.1 92.3H136.9ZM142 83.1L149.2 104.3H134.8ZM142 94.2L151.2 114.4H132.8ZM140.6 113.5h2.8V119h-2.8ZM154 86L157.7 100.3H150.3ZM154 93.5L159.3 109.1H148.7ZM154 101.6L160.8 116.6H147.2ZM153 115.9h2V120h-2ZM34 90L37.3 102.6H30.7ZM34 96.6L38.7 110.4H29.3ZM34 103.8L40 117H28ZM33.1 116.4h1.8V120h-1.8Z"/><path class="gnd" d="M6 123L30 119.5L62 117L128 116.5L168 119L196 123Z"/><g transform="rotate(0 86 106.5)"><path class="s0" d="M50 107.8L56.2 98.3L67.8 95.1L101.8 95L110.6 98.8L122 105.4L116.9 116.2L100.4 118L70.2 118L54 116.4Z"/><path class="rim" d="M50 107.8L56.2 98.3L67.8 95.1L101.8 95L110.6 98.8L122 105.4"/></g><g class="st" style="--d:0.22s;--x:2px;--y:-8px;--r:3.2deg"><g transform="rotate(2 90 86.5)"><path class="s1" d="M62 89.5L67.7 81L78.5 77.3L95.1 77L110 80.6L118 85.7L114.4 94.5L101.2 96L77.7 96L67.6 94.7Z"/><path class="rim" d="M62 89.5L67.7 81L78.5 77.3L95.1 77L110 80.6L118 85.7"/></g></g><g class="st" style="--d:0.35s;--x:-3px;--y:-13px;--r:-4.4deg"><g transform="rotate(-3 83 69.5)"><path class="s0" d="M61.5 69.8L66.7 63.8L76.3 61.8L92.1 61L98.3 64.4L104.5 68.5L102 76.6L91.6 78L73.5 78L65.5 76.8Z"/><path class="rim" d="M61.5 69.8L66.7 63.8L76.3 61.8L92.1 61L98.3 64.4L104.5 68.5"/></g></g><g class="st" style="--d:0.48s;--x:4px;--y:-18px;--r:5.6deg"><g transform="rotate(3 88 55.5)"><path class="s1" d="M73 55.3L75.9 51.1L83.1 48.9L93.6 49L100.5 50.4L103 56.5L100.4 61L94 62L81.4 62L76 61.1Z"/><path class="rim" d="M73 55.3L75.9 51.1L83.1 48.9L93.6 49L100.5 50.4L103 56.5"/></g></g><g class="st" style="--d:0.61s;--x:-5px;--y:-23px;--r:-6.8deg"><g transform="rotate(-4 85 45.5)"><path class="s0" d="M77 46.9L79 42.8L81.6 41.4L88 41L90.9 42.7L93 45.3L91.7 49.3L88.2 50L81.5 50L78.5 49.4Z"/><path class="rim" d="M77 46.9L79 42.8L81.6 41.4L88 41L90.9 42.7L93 45.3"/></g></g></svg><span class="c-text"><span class="n">04</span><span class="t">CineXplore AI</span><span class="d">Movie search that fuses keyword and meaning-based results into one ranking.</span><span class="s">BM25 · Embeddings</span></span></a></li>
+  <li class="reveal"><a href="projects/aetherx/"><svg class="cairn" viewBox="0 0 200 126" aria-hidden="true"><path class="pole" d="M20 121V68M164 119V62"/><path class="cord" d="M20 68Q92 83 164 62"/><path class="f0" d="M26.5 69.3L30.9 70.1L28.7 75.7Z"/><path class="f1" d="M35.9 70.9L40.3 71.5L38.1 77.2Z"/><path class="f2" d="M45.2 72.2L49.6 72.7L47.4 78.4Z"/><path class="f3" d="M54.6 73.1L59 73.5L56.8 79.3Z"/><path class="f0" d="M63.9 73.8L68.3 74L66.1 79.9Z"/><path class="f1" d="M73.3 74.2L77.7 74.2L75.5 80.2Z"/><path class="f2" d="M82.6 74.2L87 74.2L84.8 80.2Z"/><path class="f3" d="M92 74L96.4 73.8L94.2 79.9Z"/><path class="f0" d="M101.4 73.5L105.8 73.1L103.6 79.3Z"/><path class="f1" d="M110.7 72.6L115.1 72.1L112.9 78.4Z"/><path class="f2" d="M120.1 71.5L124.5 70.8L122.3 77.1Z"/><path class="f3" d="M129.4 70L133.8 69.2L131.6 75.6Z"/><path class="f0" d="M138.8 68.3L143.2 67.3L141 73.8Z"/><path class="f1" d="M148.1 66.2L152.5 65.1L150.3 71.7Z"/><path class="f2" d="M157.5 63.8L161.9 62.6L159.7 69.2Z"/><path class="gnd" d="M6 123L30 119.5L62 117L128 116.5L168 119L196 123Z"/><g transform="rotate(0 82 104.5)"><path class="s0" d="M43 106.5L49.4 94.4L68.4 91.1L96.7 91L112.6 96.8L121 108.1L114.2 115.8L97.6 118L64.8 118L48.1 116.1Z"/><path class="rim" d="M43 106.5L49.4 94.4L68.4 91.1L96.7 91L112.6 96.8L121 108.1"/></g><g class="st" style="--d:0.22s;--x:2px;--y:-8px;--r:3.2deg"><g transform="rotate(-2 87 80.5)"><path class="s1" d="M60 83.5L65.4 73.6L74 68.8L94.9 69L109.7 74.1L114 80L110.9 90.2L97.8 92L75.1 92L65.5 90.4Z"/><path class="rim" d="M60 83.5L65.4 73.6L74 68.8L94.9 69L109.7 74.1L114 80"/></g></g><g class="st" style="--d:0.35s;--x:-3px;--y:-13px;--r:-4.4deg"><g transform="rotate(3 80 62)"><path class="s0" d="M61 62.6L64.7 56L73.7 54.3L88.1 54L94.9 57L99 64L97 68.7L87.6 70L71.6 70L64.1 68.9Z"/><path class="rim" d="M61 62.6L64.7 56L73.7 54.3L88.1 54L94.9 57L99 64"/></g></g><g class="st" style="--d:0.48s;--x:4px;--y:-18px;--r:5.6deg"><g transform="rotate(-3 84 49)"><path class="s1" d="M74 48.8L76.4 44.7L79.2 42.9L85.8 43L91.4 45.7L94 48.9L92.2 54L88 55L79.6 55L75 54.2Z"/><path class="rim" d="M74 48.8L76.4 44.7L79.2 42.9L85.8 43L91.4 45.7L94 48.9"/></g></g></svg><span class="c-text"><span class="n">05</span><span class="t">AetherX</span><span class="d">A microblogging app: one FastAPI service for both the JSON API and the pages.</span><span class="s">FastAPI · SQLAlchemy</span></span></a></li>
+  <li class="reveal"><a href="projects/agentic-ai-coding-assistant/"><svg class="cairn" viewBox="0 0 200 126" aria-hidden="true"><path class="gnd" d="M6 123L30 119.5L62 117L128 116.5L168 119L196 123Z"/><g transform="rotate(0 82 108)"><path class="s0" d="M49 107.9L53.8 100.7L72.1 98.3L91.9 98L107.2 102.2L115 110L109.5 116.4L95.2 118L67.5 118L55.4 116.6Z"/><path class="rim" d="M49 107.9L53.8 100.7L72.1 98.3L91.9 98L107.2 102.2L115 110"/></g><g class="st" style="--d:0.22s;--x:2px;--y:-8px;--r:3.2deg"><g transform="rotate(-2 87 89)"><path class="s1" d="M59 90.8L66.2 83.6L74.4 79.5L96.1 79L109.3 82.6L115 91.6L111.5 97.4L98.2 99L74.7 99L63.2 97.6Z"/><path class="rim" d="M59 90.8L66.2 83.6L74.4 79.5L96.1 79L109.3 82.6L115 91.6"/></g></g><g class="st" style="--d:0.35s;--x:-3px;--y:-13px;--r:-4.4deg"><g transform="rotate(2 80 73)"><path class="s0" d="M56.5 73.7L60.9 67.7L71.4 66.1L86.7 66L98.1 67.9L103.5 74.1L98.6 78.9L89.4 80L69.7 80L60.3 79Z"/><path class="rim" d="M56.5 73.7L60.9 67.7L71.4 66.1L86.7 66L98.1 67.9L103.5 74.1"/></g></g><g class="st" style="--d:0.48s;--x:4px;--y:-18px;--r:5.6deg"><g transform="rotate(-3 85 58.5)"><path class="s1" d="M70.5 59.1L73.2 53.2L78.7 50.7L88.3 50L95.6 52L99.5 60.2L96.5 65.6L90.8 67L78.6 67L73.5 65.8Z"/><path class="rim" d="M70.5 59.1L73.2 53.2L78.7 50.7L88.3 50L95.6 52L99.5 60.2"/></g></g><g class="st" style="--d:0.61s;--x:-5px;--y:-23px;--r:-6.8deg"><g transform="rotate(3 82 46.5)"><path class="s0" d="M72.5 48L74.7 43.5L77.5 42.3L84.7 42L88.9 43.7L91.5 46.4L90 50.3L85.8 51L77.8 51L74.3 50.4Z"/><path class="rim" d="M72.5 48L74.7 43.5L77.5 42.3L84.7 42L88.9 43.7L91.5 46.4"/></g></g><path class="tent" d="M130 118.5L148 98L167 119.5Z"/><path class="rim" d="M130 118.5L148 98L167 119.5"/><path class="door" d="M143.5 119L148 108L152.5 119Z"/></svg><span class="c-text"><span class="n">06</span><span class="t">Coding agent</span><span class="d">A CLI coding assistant built on the Gemini API.</span><span class="s">Python · Gemini API</span></span></a></li>
  </ul>
+ <a class="all-link" href="projects/">All 12 projects →</a>
 </section>
 
 <div class="trail-mark" id="camp-3" data-wp="Camp III" data-alt="2960" aria-hidden="true"><span><i></i>Camp III · <b>2,960 m</b></span></div>
@@ -1207,25 +1210,10 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
  reduced.addEventListener('change',()=>{draw(performance.now());start()});
  new MutationObserver(()=>{bAcc=null;build();draw(performance.now())}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 })();
-// Trail, lower half: cairns for the smaller builds and faint contour lines behind sections
+// Trail, lower half: faint contour lines behind sections
 (()=>{
  const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const f=n=>n.toFixed(1);
- // a pebble: flat-ish bottom, domed top
- const pebble=(x,yb,w,h)=>{const l=x-w/2,r=x+w/2,yt=yb-h;
-  return `M${f(l)} ${f(yb-h*.35)}C${f(l)} ${f(yt+h*.1)} ${f(x-w*.25)} ${f(yt)} ${f(x)} ${f(yt)}C${f(x+w*.3)} ${f(yt)} ${f(r)} ${f(yt+h*.15)} ${f(r)} ${f(yb-h*.4)}C${f(r)} ${f(yb-h*.05)} ${f(x+w*.3)} ${f(yb)} ${f(x)} ${f(yb)}C${f(x-w*.3)} ${f(yb)} ${f(l)} ${f(yb-h*.02)} ${f(l)} ${f(yb-h*.35)}Z`};
- document.querySelectorAll('svg.cairn').forEach(svg=>{
-  const seed=+svg.dataset.seed,r=rng(seed*977),cx=60,n=3+Math.floor(r()*3);
-  let y=88,w=48+r()*12,stones=[];
-  for(let i=0;i<n;i++){const h=w*(.38+r()*.12),x=cx+(i?(r()-.5)*7:0),rot=(r()-.5)*12;
-   stones.push(`<path class="stone s${i%2}" transform="rotate(${f(rot)} ${f(x)} ${f(y-h/2)})" d="${pebble(x,y,w,h)}"/>`);
-   y-=h*.84;w*=.68+r()*.12}
-  const id='cg'+seed,top=stones.pop(),gy=y-5;
-  svg.innerHTML=`<defs><radialGradient id="${id}"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></radialGradient></defs>`+
-   `<path class="c-shadow" d="M${cx-30} 88L${cx+30} 88L${cx+92} 94L${cx-4} 95Z"/><path class="c-ground" d="M8 88.5H112"/>`+stones.join('')+
-   `<g class="lift">${top}<circle class="c-glow" cx="${cx}" cy="${f(gy)}" r="12" fill="url(#${id})"/><circle class="c-ember" cx="${cx}" cy="${f(gy)}" r="1.7"/></g>`;
- });
-
  // Contour lines: nested loops that never cross, an index line every fifth, one elevation label
  function drawTopo(svg){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
