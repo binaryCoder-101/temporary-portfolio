@@ -47,6 +47,13 @@
 .art-cover .gone rect{fill:color-mix(in srgb,var(--flag) 7%,transparent);stroke:var(--flag);stroke-dasharray:4 4;vector-effect:non-scaling-stroke;transition:fill .5s .15s}.gone path{fill:none;stroke:var(--flag);stroke-width:2.5;stroke-linecap:round;opacity:.55;transition:opacity .5s .15s}
 .art:hover .gone rect{fill:color-mix(in srgb,var(--flag) 30%,transparent)}.art:hover .gone path{opacity:1}
 .art-cover .mean{fill:none;stroke:var(--text);stroke-width:3;transition:transform .8s cubic-bezier(.45,0,.25,1.25)}.art:hover .mean{transform:translateY(var(--fall));transition-delay:.15s}
+/* 5: the suitcase. The tiny note holds the place the page needs; on hover it comes out and the page goes in */
+.art-cover .lid{fill:color-mix(in srgb,var(--muted) 14%,var(--surface));stroke:color-mix(in srgb,var(--muted) 45%,transparent)}.art-cover .seam{fill:none;stroke:var(--muted);stroke-dasharray:3 5;opacity:.45}
+.art-cover .case{fill:color-mix(in srgb,var(--muted) 30%,var(--surface));stroke:color-mix(in srgb,var(--muted) 60%,transparent)}.art-cover .room{fill:var(--bg)}
+.art-cover .grip{fill:none;stroke:color-mix(in srgb,var(--text) 60%,var(--surface));stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.art-cover .spare{fill:var(--muted);transition:opacity .3s .3s}.art-cover .tiny{fill:var(--flag);transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,.7,.3,1) .35s,opacity .3s .35s}
+.art-cover .big{transform-box:fill-box;transform-origin:0 100%;transform:rotate(-2.5deg);transition:transform .5s cubic-bezier(.4,0,.3,1.15)}.art-cover .big rect{fill:color-mix(in srgb,var(--c-gold) 78%,var(--surface))}.art-cover .big text{font-size:14px;font-weight:600;fill:var(--bg)}
+.art:hover .tiny{transform:translate(-14px,-84px) rotate(-16deg);opacity:0;transition-delay:0s}.art:hover .spare{opacity:0;transition-delay:0s}.art:hover .big{transform:translateY(var(--drop));transition-delay:.25s}
 /* Earlier articles: a slim card with the artwork as a thumbnail */
 .art.slim{grid-template-columns:210px minmax(0,1fr)}
 .slim .art-cover{order:-1;justify-content:center;padding:20px;border-left:0;border-right:1px solid var(--line)}.slim .art-cap{display:none}

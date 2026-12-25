@@ -8,6 +8,64 @@
     <language>en</language>
     <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>Your prompt is a suitcase.</title>
+      <link>https://misaque.dev/posts/your-prompt-is-a-suitcase/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/your-prompt-is-a-suitcase/</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate>
+      <category>ContextAnvil</category>
+      <category>Knapsack</category>
+      <category>Algorithms</category>
+      <description>Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).</description>
+      <content:encoded><![CDATA[<p>You're packing a small bag for a week. The winter coat is the most useful thing you own, so it goes in first. Now the bag is full. You have a coat, and no shirts, socks or toothbrush.</p>
+<p>So you try the other way: small useful things first. Socks, charger, toothbrush, a pen, a keyring. Now the coat doesn't fit, and it's snowing where you're going.</p>
+<p><a href="https://misaque.dev/posts/your-prompt-fits/">Part 1</a> compared a prompt to a suitcase. In <a href="https://misaque.dev/posts/the-rarest-word-wins/">part 4</a>, every page got a score for how well it matches the question. Every page also has a size in tokens, and there's a limit. This part is about picking the best set that fits.</p>
+<p>It looks like a sorting problem. It isn't quite one.</p>
+<h2>Best score first</h2>
+<p>Room for 100 tokens, four pages:</p>
+<ul><li>Manual: 95 tokens, score 1.0</li><li>Refunds: 30 tokens, score 0.9</li><li>Shipping: 35 tokens, score 0.8</li><li>Tracking: 30 tokens, score 0.7</li></ul>
+<ul><li>best score first: manual (95 tokens, score 1.0), total score 1.0</li><li>best set: refunds (30 tokens, score 0.9), shipping (35 tokens, score 0.8), tracking (30 tokens, score 0.7), total score 2.4</li></ul><p><em>The page with the best score pushed out three good ones.</em></p>
+<p>Sort by score and the manual goes in first. Five tokens are left and nothing else fits. Total score: 1.0.</p>
+<p>Leave the manual out and the other three fit together, in the same 95 tokens. Total: 2.4.</p>
+<h2>Best deal first</h2>
+<p>So look at the size too. Divide each score by its tokens and take the best deals first. Here that picks the right three pages.</p>
+<p>Then this happens. Room for 100 tokens again, two pages:</p>
+<ul><li>A tiny note: 1 token, score 0.05</li><li>The refund policy: 100 tokens, score 1.0</li></ul>
+<ul><li>best deal first: note (1 token, score 0.05), total score 0.05</li><li>best set: refund policy (100 tokens, score 1.0), total score 1.0</li></ul><p><em>One token too many, and 95% of the value is gone.</em></p>
+<p>The note is the better deal: 0.05 per token against 0.01. It goes in. Now 99 tokens are left, and the policy needs 100.</p>
+<p>Total: 0.05. That's 5% of what was possible, because of one token.</p>
+<h2>An old problem</h2>
+<p>This is called the knapsack problem: a bag with limited space, things with a size and a value, get the most value in. Taking the best deal first is called a greedy method. It takes what looks best now and never goes back.</p>
+<p>There are ways to always find the perfect answer. I wrote one, to compare against. With 200 pages and room for 32,000 tokens it took about 1.5 seconds on my laptop. That's a long wait before the model has even started, and this step runs on every request.</p>
+<h2>Greedy, with second thoughts</h2>
+<p>ContextAnvil starts with best deal first, then does things plain greedy never does.</p>
+<p>It starts over with something else in the bag. It puts one page in first, whatever its deal looks like, fills the rest as usual, and keeps the result if the total is better. With up to 16 items it tries every one of them as the first. With more, it tries only the most valuable one. This is what saves the refund policy.</p>
+<p>It takes things out again. With up to 16 items, it tries removing or shortening one, refilling the space, and keeping the change if the total goes up.</p>
+<p>For 200 pages, all of this took about 2 milliseconds.</p>
+<p>It still isn't perfect, so I measured how far off it is. On 2,000 random small problems (whole pages only), next to the perfect answer:</p>
+<ul><li>Best score first: 96.8% of the best total on average, 37% in the worst case.</li><li>Best deal first: 98.2% on average, 58% in the worst case.</li><li>ContextAnvil: 99.9% on average, 81% in the worst case. It found the perfect answer 1,931 times.</li></ul>
+<p>The averages are close. The worst cases aren't, and a user who hits the worst case doesn't care about the average.</p>
+<h2>Half a page</h2>
+<p>Clothes fold. Pages can be shortened.</p>
+<p>For each page of 40 tokens or more, ContextAnvil also prepares two shorter versions, with the start and end kept and the middle cut out. Half the page counts for 60% of its score, a quarter for 35%. So the choice isn't just in or out. It's whole, half, quarter or out.</p>
+<p>That fills the bag much better. It also caused the most interesting result in this part.</p>
+<h2>A fuller bag isn't a better answer</h2>
+<p>Random puzzles are one thing. I ran the same comparison on the 100 HotpotQA questions from part 4: 100 paragraphs each, about 12,500 tokens in all, of which two paragraphs are needed. Room for only 500 tokens.</p>
+<ul><li>best score first: total score, % of the maximum 94.8, questions with the needed sentences, of 100 57</li><li>best deal first: total score, % of the maximum 98.9, questions with the needed sentences, of 100 62</li><li>ContextAnvil, whole pages: total score, % of the maximum 98.9, questions with the needed sentences, of 100 62</li><li>ContextAnvil, can shorten: total score, % of the maximum 99.6, questions with the needed sentences, of 100 57</li></ul><p><em>The fullest bag didn't have the most answers.</em></p>
+<p>The total score went up as expected. Best score first got 94.8% of the maximum, best deal first 98.9%, ContextAnvil 99.6%.</p>
+<p>Then I checked something else: are the sentences needed for the answer actually in the prompt?</p>
+<ul><li>Best score first: 57 of 100 questions.</li><li>Best deal first: 62.</li><li>ContextAnvil without shortening: also 62. Here the extra steps changed nothing.</li><li>ContextAnvil with shortening: 57.</li></ul>
+<p>The method with the highest total didn't have the most answers. Shortening made room for more pages, about 8 instead of 6, but sometimes the middle it cut out was the part that mattered.</p>
+<p>The reason is in the rule itself. Half a page for 60% of the score is always a better deal than the whole page. But 60% is my assumption, not something I measured. If the answer is in the half you cut, that page is worth nothing.</p>
+<p>With more room the difference fades. At 2,000 tokens, all four had the needed sentences for 97 or 98 questions.</p>
+<p>So the packing was close to perfect, for a goal that was slightly wrong. The packer can only be as good as the values it's given.</p>
+<h2>What I'm not claiming</h2>
+<p>The two small examples are made up to show the failures. Five questions out of 100 is a small difference and could be luck. This test checks what's in the prompt, not whether a model answers correctly. Part 9 has a paid test with shortening switched off, and I'll publish it whichever way it goes.</p>
+<p>The perfect method is my own simple version, and a better one would be faster than 1.5 seconds.</p>
+<h2>Next</h2>
+<p>Part 6: the perfect score that dropped the right tool. I gave a prompt 10 more tokens of room. It threw out the refund tool, and its total score went up.</p>
+<p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil">on GitHub</a> (still building!), and you can try the early demo in the <a href="https://misaque.dev/projects/contextanvil/#playground">ContextAnvil playground</a>.</p>]]></content:encoded>
+    </item>
+    <item>
       <title>Asking AI the same thing costs 66% more in Japanese than in English.</title>
       <link>https://misaque.dev/posts/multilingual-token-tax/</link>
       <guid isPermaLink="true">https://misaque.dev/posts/multilingual-token-tax/</guid>
@@ -83,7 +141,7 @@
 <p>The list of ignored words and the plural rule are for English only.</p>
 <p>Matching by meaning is the usual answer to the reimbursement problem. It's planned for ContextAnvil and not built yet.</p>
 <h2>Next</h2>
-<p>Part 5: your prompt is a suitcase. Every page now has a score and a size. Picking the best set that fits sounds like simple sorting, and sorting can go badly wrong.</p>
+<p><a href="https://misaque.dev/posts/your-prompt-is-a-suitcase/">Part 5: your prompt is a suitcase.</a> Every page now has a score and a size. Picking the best set that fits sounds like simple sorting, and sorting can go badly wrong.</p>
 <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil">on GitHub</a> (still building!), and you can try the early demo in the <a href="https://misaque.dev/projects/contextanvil/#playground">ContextAnvil playground</a>.</p>]]></content:encoded>
     </item>
     <item>

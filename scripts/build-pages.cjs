@@ -793,6 +793,7 @@ const SCENES={
  'agent-loop':note('pines:flip','crag',72),
  'inverted-index':note('lake','pines',73),
  'your-prompt-fits':note('gondola','lake:flip',74),
+ 'your-prompt-is-a-suitcase':note('crag','gondola:flip',81),
  'the-rarest-word-wins':note('pines','bridge:flip',79),
  'the-average-hid-100-failed-calls':note('bridge:flip','towers',78),
  'a-token-is-not-four-letters':note('trailhead','lake',77),
@@ -814,7 +815,7 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil','multilingual-token-tax':'contextanvil'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil','your-prompt-is-a-suitcase':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil','multilingual-token-tax':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
 // Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
 const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
@@ -838,6 +839,12 @@ function barsFig(v){
  const max=Math.max(...v.rows.flatMap(r=>[r[1],r[2]])),num=n=>n===null?v.failed:n+(v.unit||''),bar=(cls,n)=>`<span class="bar ${cls}${n===null?' miss':''}" style="--w:${n===null?.3:(n/max).toFixed(3)}"><i></i><b>${esc(num(n))}</b></span>`;
  return `<figure class="fig bars"><p class="fig-label key"><span class="a">${esc(v.a)}</span><span class="b">${esc(v.b)}</span></p>${v.rows.map(([t,a,b,d])=>`<div class="bars-row" role="img" aria-label="${esc(`${t}: ${v.a} ${num(a)}, ${v.b} ${num(b)}${d?`, ${d}`:''}`)}"><span class="bars-name">${esc(t)}</span><span class="bars-pair">${bar('a',a)}${bar('b',b)}</span>${d?`<span class="bars-diff${/^\+|too low/.test(d)?' over':''}">${esc(d.replace('-','−'))}</span>`:''}</div>`).join('')}${caption(v)}</figure>`;
 }
+// pack: the same room filled in different ways. Each row has its pages, sized by their tokens, the room left over and the total score
+function packFig(v){
+ const say=r=>`${r.name}: ${r.items.map(([t,n,s])=>`${t} (${n} ${n===1?'token':'tokens'}, score ${s})`).join(', ')}, total score ${r.total}`;
+ return `<figure class="fig pack"><p class="fig-label">${esc(v.label)}</p>${v.rows.map(r=>{const left=v.room-r.items.reduce((a,i)=>a+i[1],0);
+  return `<div class="pack-row${r.best?' best':''}" role="img" aria-label="${esc(say(r))}"><span class="bars-name">${esc(r.name)}</span><span class="pack-bag">${r.items.map(([t,n,s])=>`<span class="pg" style="--n:${n}">${n<10?'':`<b>${esc(t)}</b><small>${n} tokens, ${esc(s)}</small>`}</span>`).join('')}${left?`<span class="gap" style="--n:${left}">${esc(r.rest||'')}</span>`:''}</span><span class="pack-sum"><small>total score</small><b>${esc(r.total)}</b></span></div>`}).join('')}${caption(v)}</figure>`;
+}
 // range: one bar for each row. The solid part is the low end, the dashed part runs to the high end
 function rangeFig(v){
  const max=Math.max(...v.rows.flatMap(r=>r.slice(1))),w=n=>`style="--w:${(n/max).toFixed(3)}"`,num=n=>v.unit+n.toFixed(2);
@@ -846,7 +853,7 @@ function rangeFig(v){
 // columns: one bar for each number in a row. Each column has its own scale; "best" is the bar to look at, "apart" a row that isn't part of the climb
 function columnsFig(v){
  const cols=v.rows[0].length-1,num=(n,c)=>n.toFixed(v.digits?.[c]||0),max=[...Array(cols).keys()].map(c=>Math.max(...v.rows.map(r=>r[c+1])));
- return `<figure class="fig columns" style="--cols:${cols}${cols===1?';--name:178px':''}">${v.heads?`<p class="fig-label col-heads" aria-hidden="true">${v.heads.map(h=>`<span>${esc(h)}</span>`).join('')}</p>`:''}${v.rows.map(([t,...ns])=>`<div class="col-row${t===v.apart?' apart':''}" role="img" aria-label="${esc(`${t}: ${ns.map((n,c)=>(v.heads?v.heads[c]+' ':'')+num(n,c)).join(', ')}`)}"><span class="bars-name">${esc(t)}</span>${ns.map((n,c)=>`<span class="bar${v.best[0]===t&&v.best[1]===c?' b':''}" style="--w:${(n/max[c]).toFixed(3)}">${n?'<i></i>':''}<b>${num(n,c)}</b></span>`).join('')}</div>`).join('')}${caption(v)}</figure>`;
+ return `<figure class="fig columns" style="--cols:${cols}${v.name||cols===1?`;--name:${v.name||'178px'}`:''}">${v.heads?`<p class="fig-label col-heads" aria-hidden="true">${v.heads.map(h=>`<span>${esc(h)}</span>`).join('')}</p>`:''}${v.rows.map(([t,...ns])=>`<div class="col-row${t===v.apart?' apart':''}" role="img" aria-label="${esc(`${t}: ${ns.map((n,c)=>(v.heads?v.heads[c]+' ':'')+num(n,c)).join(', ')}`)}"><span class="bars-name">${esc(t)}</span>${ns.map((n,c)=>`<span class="bar${v.best[0]===t&&v.best[1]===c?' b':''}" style="--w:${(n/max[c]).toFixed(3)}">${n?'<i></i>':''}<b>${num(n,c)}</b></span>`).join('')}</div>`).join('')}${caption(v)}</figure>`;
 }
 // ranking: a question, then the pages it finds, best first, with the word that matched marked
 function rankingFig(v){
@@ -870,6 +877,7 @@ function block([type,v]){
  if(type==='fit')return fitFig(v);
  if(type==='bars')return barsFig(v);
  if(type==='range')return rangeFig(v);
+ if(type==='pack')return packFig(v);
  if(type==='columns')return columnsFig(v);
  if(type==='ranking')return rankingFig(v);
  if(type==='chat')return chatFig(v);
@@ -949,7 +957,12 @@ function scaleArt(c){
  const L=MID-ARM,R=MID+ARM,low=Math.ceil(n/2),pile=[...Array(n).keys()].map(i=>{const up=i>=low,k=up?n-low:low,j=up?i-low:i;return word(L-(k*(W+3)-3)/2+j*(W+3),TOP+DROP-(up?2:1)*(B+2),W,B,many,'many')}).join('');
  return `<svg viewBox="0 0 458 222"><defs><linearGradient id="alpenglow" x1="0" y1="0" x2="1" y2="1"><stop class="glow-1"/><stop class="glow-2" offset="1"/></linearGradient></defs><path class="stand" d="M${MID} ${TOP}V206M${MID-52} 214q52 -20 104 0z"/>${pan(L,'left',pile)}${pan(R,'right',word(R-31,TOP+DROP-34,62,32,rare,'rare'))}<path class="beam" d="M${L} ${TOP}H${R}"/><circle class="pin" cx="${MID}" cy="${TOP}" r="7"/></svg>`;
 }
-const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.scale?scaleArt(c):c.chat?chatArt(c):c.scores?averageArt(c):tornArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
+// bag: an open suitcase with a tiny thing already in it, so the page that needs all the room can't go in. On hover the tiny one comes out and the page drops in
+function bagArt(c){
+ const [[,tiny],[page,size]]=c.bag,L=49,W=360,U=W/c.room,TOP=114,HIGH=58,w=Math.max(6,tiny*U),PH=50;
+ return `<svg viewBox="0 0 458 222"><path class="lid" d="M44 108V22a14 14 0 0 1 14-14H400a14 14 0 0 1 14 14V108z"/><path class="seam" d="M58 108V30a8 8 0 0 1 8-8H392a8 8 0 0 1 8 8V108"/><path class="case" d="M34 104H424V200a14 14 0 0 1 -14 14H48a14 14 0 0 1 -14-14z"/><rect class="room" x="${L}" y="${TOP}" width="${W}" height="${HIGH}" rx="4"/><text class="spare" x="229" y="${TOP+HIGH/2+4}">${c.room-tiny} left</text><path class="grip" d="M197 184v7a9 9 0 0 0 9 9h46a9 9 0 0 0 9-9v-7M86 180v14M372 180v14"/><rect class="tiny" x="${L}" y="${TOP}" width="${w}" height="${HIGH}" rx="2"/><g class="big" style="--drop:${TOP+HIGH-PH-46}px"><rect x="${L}" y="46" width="${size*U}" height="${PH}" rx="5"/><text x="229" y="${46+PH/2+4}">${esc(page)}, ${size}</text></g></svg>`;
+}
+const coverArt=c=>`<span class="art-cover" aria-hidden="true"><span class="art-cap">${c.top.map(t=>`<span>${esc(t)}</span>`).join('')}</span>${c.bag?bagArt(c):c.scale?scaleArt(c):c.chat?chatArt(c):c.scores?averageArt(c):tornArt(c)}<span class="art-cap lost">${esc(c.bottom)}</span></span>`;
 // The series as a small climb, one stop for each part, with the flag on the last
 function seriesTrail(s){
  const X=i=>+(4+i*136/(s.of-1)).toFixed(1),Y=i=>+(42-28*Math.pow(i/(s.of-1),1.25)-(i%2?3:0)).toFixed(1),pts=[...Array(s.of).keys()],e=s.of-1;

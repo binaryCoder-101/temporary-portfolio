@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your prompt is a suitcase. · Misaq</title>
+<meta name="description" content="Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).">
+<link rel="canonical" href="https://misaque.dev/posts/your-prompt-is-a-suitcase/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/your-prompt-is-a-suitcase/"><meta property="og:title" content="Your prompt is a suitcase. · Misaq"><meta property="og:description" content="Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).">
+<meta property="og:image" content="https://misaque.dev/images/share/posts/your-prompt-is-a-suitcase.jpg?v=eaed7cffe7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Your prompt is a suitcase. Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta property="article:published_time" content="2026-12-25"><meta property="article:author" content="https://misaque.dev/"><meta property="article:tag" content="ContextAnvil"><meta property="article:tag" content="Knapsack"><meta property="article:tag" content="Algorithms">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Your prompt is a suitcase.","description":"Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).","datePublished":"2026-12-25","dateModified":"2026-12-25","url":"https://misaque.dev/posts/your-prompt-is-a-suitcase/","mainEntityOfPage":"https://misaque.dev/posts/your-prompt-is-a-suitcase/","image":"https://misaque.dev/images/share/posts/your-prompt-is-a-suitcase.jpg","keywords":"ContextAnvil, Knapsack, Algorithms","inLanguage":"en","author":{"@type":"Person","name":"Syed Misaqueuddin Ahmed","alternateName":"Misaq","url":"https://misaque.dev/"},"isPartOf":{"@type":"CreativeWorkSeries","name":"Building ContextAnvil"},"position":5}</script>
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=05469b2a61">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:81,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;crag&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;gondola:flip&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Article · <b>05 / 05</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-gold">Article 05 · <time datetime="2026-12-25">Dec 25, 2026</time> · 6 min read</p>
+   <h1 id="post-title">Your prompt is a suitcase.</h1>
+   <p class="lede">Building a context assembler from scratch, part 5 of 9: choosing what fits (a knapsack problem).</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">ContextAnvil</li><li class="chip">Knapsack</li><li class="chip">Algorithms</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#best-score-first">Best score first</a></li><li><a href="#best-deal-first">Best deal first</a></li><li><a href="#an-old-problem">An old problem</a></li><li><a href="#greedy-with-second-thoughts">Greedy, with second thoughts</a></li><li><a href="#half-a-page">Half a page</a></li><li><a href="#a-fuller-bag-isn-t-a-better-answer">A fuller bag isn't a better answer</a></li><li><a href="#what-i-m-not-claiming">What I'm not claiming</a></li><li><a href="#next">Next</a></li></ol></nav>
+   <div class="post-body">
+    <p>You're packing a small bag for a week. The winter coat is the most useful thing you own, so it goes in first. Now the bag is full. You have a coat, and no shirts, socks or toothbrush.</p>
+    <p>So you try the other way: small useful things first. Socks, charger, toothbrush, a pen, a keyring. Now the coat doesn't fit, and it's snowing where you're going.</p>
+    <p><a href="../your-prompt-fits/">Part 1</a> compared a prompt to a suitcase. In <a href="../the-rarest-word-wins/">part 4</a>, every page got a score for how well it matches the question. Every page also has a size in tokens, and there's a limit. This part is about picking the best set that fits.</p>
+    <p>It looks like a sorting problem. It isn't quite one.</p>
+    <h2 id="best-score-first">Best score first</h2>
+    <p>Room for 100 tokens, four pages:</p>
+    <ul><li>Manual: 95 tokens, score 1.0</li><li>Refunds: 30 tokens, score 0.9</li><li>Shipping: 35 tokens, score 0.8</li><li>Tracking: 30 tokens, score 0.7</li></ul>
+    <figure class="fig pack"><p class="fig-label">room for 100 tokens</p><div class="pack-row" role="img" aria-label="best score first: manual (95 tokens, score 1.0), total score 1.0"><span class="bars-name">best score first</span><span class="pack-bag"><span class="pg" style="--n:95"><b>manual</b><small>95 tokens, 1.0</small></span><span class="gap" style="--n:5"></span></span><span class="pack-sum"><small>total score</small><b>1.0</b></span></div><div class="pack-row best" role="img" aria-label="best set: refunds (30 tokens, score 0.9), shipping (35 tokens, score 0.8), tracking (30 tokens, score 0.7), total score 2.4"><span class="bars-name">best set</span><span class="pack-bag"><span class="pg" style="--n:30"><b>refunds</b><small>30 tokens, 0.9</small></span><span class="pg" style="--n:35"><b>shipping</b><small>35 tokens, 0.8</small></span><span class="pg" style="--n:30"><b>tracking</b><small>30 tokens, 0.7</small></span><span class="gap" style="--n:5"></span></span><span class="pack-sum"><small>total score</small><b>2.4</b></span></div><figcaption><b>The page with the best score pushed out three good ones.</b> </figcaption></figure>
+    <p>Sort by score and the manual goes in first. Five tokens are left and nothing else fits. Total score: 1.0.</p>
+    <p>Leave the manual out and the other three fit together, in the same 95 tokens. Total: 2.4.</p>
+    <h2 id="best-deal-first">Best deal first</h2>
+    <p>So look at the size too. Divide each score by its tokens and take the best deals first. Here that picks the right three pages.</p>
+    <p>Then this happens. Room for 100 tokens again, two pages:</p>
+    <ul><li>A tiny note: 1 token, score 0.05</li><li>The refund policy: 100 tokens, score 1.0</li></ul>
+    <figure class="fig pack"><p class="fig-label">room for 100 tokens</p><div class="pack-row" role="img" aria-label="best deal first: note (1 token, score 0.05), total score 0.05"><span class="bars-name">best deal first</span><span class="pack-bag"><span class="pg" style="--n:1"></span><span class="gap" style="--n:99">A 1-token note is in. 99 tokens stay empty: the policy needs 100.</span></span><span class="pack-sum"><small>total score</small><b>0.05</b></span></div><div class="pack-row best" role="img" aria-label="best set: refund policy (100 tokens, score 1.0), total score 1.0"><span class="bars-name">best set</span><span class="pack-bag"><span class="pg" style="--n:100"><b>refund policy</b><small>100 tokens, 1.0</small></span></span><span class="pack-sum"><small>total score</small><b>1.0</b></span></div><figcaption><b>One token too many, and 95% of the value is gone.</b> </figcaption></figure>
+    <p>The note is the better deal: 0.05 per token against 0.01. It goes in. Now 99 tokens are left, and the policy needs 100.</p>
+    <p>Total: 0.05. That's 5% of what was possible, because of one token.</p>
+    <h2 id="an-old-problem">An old problem</h2>
+    <p>This is called the knapsack problem: a bag with limited space, things with a size and a value, get the most value in. Taking the best deal first is called a greedy method. It takes what looks best now and never goes back.</p>
+    <p>There are ways to always find the perfect answer. I wrote one, to compare against. With 200 pages and room for 32,000 tokens it took about 1.5 seconds on my laptop. That's a long wait before the model has even started, and this step runs on every request.</p>
+    <h2 id="greedy-with-second-thoughts">Greedy, with second thoughts</h2>
+    <p>ContextAnvil starts with best deal first, then does things plain greedy never does.</p>
+    <p>It starts over with something else in the bag. It puts one page in first, whatever its deal looks like, fills the rest as usual, and keeps the result if the total is better. With up to 16 items it tries every one of them as the first. With more, it tries only the most valuable one. This is what saves the refund policy.</p>
+    <p>It takes things out again. With up to 16 items, it tries removing or shortening one, refilling the space, and keeping the change if the total goes up.</p>
+    <p>For 200 pages, all of this took about 2 milliseconds.</p>
+    <p>It still isn't perfect, so I measured how far off it is. On 2,000 random small problems (whole pages only), next to the perfect answer:</p>
+    <ul><li>Best score first: 96.8% of the best total on average, 37% in the worst case.</li><li>Best deal first: 98.2% on average, 58% in the worst case.</li><li>ContextAnvil: 99.9% on average, 81% in the worst case. It found the perfect answer 1,931 times.</li></ul>
+    <p>The averages are close. The worst cases aren't, and a user who hits the worst case doesn't care about the average.</p>
+    <h2 id="half-a-page">Half a page</h2>
+    <p>Clothes fold. Pages can be shortened.</p>
+    <p>For each page of 40 tokens or more, ContextAnvil also prepares two shorter versions, with the start and end kept and the middle cut out. Half the page counts for 60% of its score, a quarter for 35%. So the choice isn't just in or out. It's whole, half, quarter or out.</p>
+    <p>That fills the bag much better. It also caused the most interesting result in this part.</p>
+    <h2 id="a-fuller-bag-isn-t-a-better-answer">A fuller bag isn't a better answer</h2>
+    <p>Random puzzles are one thing. I ran the same comparison on the 100 HotpotQA questions from part 4: 100 paragraphs each, about 12,500 tokens in all, of which two paragraphs are needed. Room for only 500 tokens.</p>
+    <figure class="fig columns" style="--cols:2;--name:178px"><p class="fig-label col-heads" aria-hidden="true"><span>total score, % of the maximum</span><span>questions with the needed sentences, of 100</span></p><div class="col-row" role="img" aria-label="best score first: total score, % of the maximum 94.8, questions with the needed sentences, of 100 57"><span class="bars-name">best score first</span><span class="bar" style="--w:0.952"><i></i><b>94.8</b></span><span class="bar" style="--w:0.919"><i></i><b>57</b></span></div><div class="col-row" role="img" aria-label="best deal first: total score, % of the maximum 98.9, questions with the needed sentences, of 100 62"><span class="bars-name">best deal first</span><span class="bar" style="--w:0.993"><i></i><b>98.9</b></span><span class="bar" style="--w:1.000"><i></i><b>62</b></span></div><div class="col-row" role="img" aria-label="ContextAnvil, whole pages: total score, % of the maximum 98.9, questions with the needed sentences, of 100 62"><span class="bars-name">ContextAnvil, whole pages</span><span class="bar" style="--w:0.993"><i></i><b>98.9</b></span><span class="bar" style="--w:1.000"><i></i><b>62</b></span></div><div class="col-row" role="img" aria-label="ContextAnvil, can shorten: total score, % of the maximum 99.6, questions with the needed sentences, of 100 57"><span class="bars-name">ContextAnvil, can shorten</span><span class="bar" style="--w:1.000"><i></i><b>99.6</b></span><span class="bar b" style="--w:0.919"><i></i><b>57</b></span></div><figcaption><b>The fullest bag didn't have the most answers.</b> </figcaption></figure>
+    <p>The total score went up as expected. Best score first got 94.8% of the maximum, best deal first 98.9%, ContextAnvil 99.6%.</p>
+    <p>Then I checked something else: are the sentences needed for the answer actually in the prompt?</p>
+    <ul><li>Best score first: 57 of 100 questions.</li><li>Best deal first: 62.</li><li>ContextAnvil without shortening: also 62. Here the extra steps changed nothing.</li><li>ContextAnvil with shortening: 57.</li></ul>
+    <p>The method with the highest total didn't have the most answers. Shortening made room for more pages, about 8 instead of 6, but sometimes the middle it cut out was the part that mattered.</p>
+    <p>The reason is in the rule itself. Half a page for 60% of the score is always a better deal than the whole page. But 60% is my assumption, not something I measured. If the answer is in the half you cut, that page is worth nothing.</p>
+    <p>With more room the difference fades. At 2,000 tokens, all four had the needed sentences for 97 or 98 questions.</p>
+    <p>So the packing was close to perfect, for a goal that was slightly wrong. The packer can only be as good as the values it's given.</p>
+    <h2 id="what-i-m-not-claiming">What I'm not claiming</h2>
+    <p>The two small examples are made up to show the failures. Five questions out of 100 is a small difference and could be luck. This test checks what's in the prompt, not whether a model answers correctly. Part 9 has a paid test with shortening switched off, and I'll publish it whichever way it goes.</p>
+    <p>The perfect method is my own simple version, and a better one would be faster than 1.5 seconds.</p>
+    <h2 id="next">Next</h2>
+    <p>Part 6: the perfect score that dropped the right tool. I gave a prompt 10 more tokens of room. It threw out the refund tool, and its total score went up.</p>
+    <p>The repo is <a href="https://github.com/binaryCoder-101/contextanvil" target="_blank" rel="noopener">on GitHub</a> (still building!), and you can try the early demo in the <a href="../../projects/contextanvil/#playground">ContextAnvil playground</a>.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This article was first published on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2136489077021331755" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="next" href="../multilingual-token-tax/"><span class="mono">Older · Note 06 →</span><span class="t">Asking AI the same thing costs 66% more in Japanese than in English.</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=a52156fdc3"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
+</body>
+</html>
