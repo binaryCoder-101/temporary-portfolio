@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asking AI the same thing costs 66% more in Japanese than in English. · Misaq</title>
+<meta name="description" content="The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.">
+<link rel="canonical" href="https://misaque.dev/posts/multilingual-token-tax/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/multilingual-token-tax/"><meta property="og:title" content="Asking AI the same thing costs 66% more in Japanese than in English. · Misaq"><meta property="og:description" content="The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.">
+<meta property="og:image" content="https://misaque.dev/images/share/posts/multilingual-token-tax.jpg?v=766dd857a4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Asking AI the same thing costs 66% more in Japanese than in English. The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta property="article:published_time" content="2026-12-25"><meta property="article:author" content="https://misaque.dev/"><meta property="article:tag" content="Tokenizers"><meta property="article:tag" content="LLMs"><meta property="article:tag" content="Languages">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Asking AI the same thing costs 66% more in Japanese than in English.","description":"The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.","datePublished":"2026-12-25","dateModified":"2026-12-25","url":"https://misaque.dev/posts/multilingual-token-tax/","mainEntityOfPage":"https://misaque.dev/posts/multilingual-token-tax/","image":"https://misaque.dev/images/share/posts/multilingual-token-tax.jpg","keywords":"Tokenizers, LLMs, Languages","inLanguage":"en","author":{"@type":"Person","name":"Syed Misaqueuddin Ahmed","alternateName":"Misaq","url":"https://misaque.dev/"}}</script>
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=17690c6a98">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:80,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;gondola:flip&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;pines:flip&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Note · <b>06 / 06</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-rose">Note 06 · <time datetime="2026-12-25">Dec 25, 2026</time> · 2 min read</p>
+   <h1 id="post-title">Asking AI the same thing costs 66% more in Japanese than in English.</h1>
+   <p class="lede">The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">Tokenizers</li><li class="chip">LLMs</li><li class="chip">Languages</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#the-bill-is-only-part-of-it">The bill is only part of it</a></li><li><a href="#now-switch-the-tokenizer">Now switch the tokenizer</a></li><li><a href="#what-to-compare-instead">What to compare instead</a></li></ol></nav>
+   <div class="post-body">
+    <p>Same model. Same meaning. Same price per token. Just more tokens.</p>
+    <p>That's the multilingual token tax, and it kicks in before the model has read a single word.</p>
+    <p>Models don't read words. They read <a href="../tokens/">tokens</a>. Text the tokenizer saw a lot of in training gets packed into neat, word-sized chunks. Text it rarely saw gets shredded into fragments, and you pay for every fragment.</p>
+    <figure class="fig columns" style="--cols:1;--name:178px"><div class="col-row" role="img" aria-label="English: 1.00"><span class="bars-name">English</span><span class="bar" style="--w:0.515"><i></i><b>1.00</b></span></div><div class="col-row" role="img" aria-label="German: 1.30"><span class="bars-name">German</span><span class="bar" style="--w:0.670"><i></i><b>1.30</b></span></div><div class="col-row" role="img" aria-label="French: 1.35"><span class="bars-name">French</span><span class="bar" style="--w:0.696"><i></i><b>1.35</b></span></div><div class="col-row" role="img" aria-label="Arabic: 1.38"><span class="bars-name">Arabic</span><span class="bar" style="--w:0.711"><i></i><b>1.38</b></span></div><div class="col-row" role="img" aria-label="Korean: 1.47"><span class="bars-name">Korean</span><span class="bar" style="--w:0.758"><i></i><b>1.47</b></span></div><div class="col-row" role="img" aria-label="Japanese: 1.66"><span class="bars-name">Japanese</span><span class="bar b" style="--w:0.856"><i></i><b>1.66</b></span></div><div class="col-row" role="img" aria-label="Thai: 1.94"><span class="bars-name">Thai</span><span class="bar" style="--w:1.000"><i></i><b>1.94</b></span></div><figcaption><b>Tokens needed for the same text, with English as 1.</b> On GPT-4o's tokenizer.</figcaption></figure>
+    <h2 id="the-bill-is-only-part-of-it">The bill is only part of it</h2>
+    <ul><li>Less memory. A 128K context window holds about 66K tokens' worth of English-equivalent content in Thai.</li><li>Slower replies. The same answer takes more tokens to generate.</li><li>Rate limits hit sooner.</li></ul>
+    <h2 id="now-switch-the-tokenizer">Now switch the tokenizer</h2>
+    <p>On DeepSeek's, Thai jumps from 1.94x to 8.14x. Mandarin drops to 1.02x, almost level with English.</p>
+    <figure class="fig bars"><p class="fig-label key"><span class="a">GPT-4o's tokenizer</span><span class="b">DeepSeek's tokenizer</span></p><div class="bars-row" role="img" aria-label="Thai: GPT-4o's tokenizer 1.94x, DeepSeek's tokenizer 8.14x"><span class="bars-name">Thai</span><span class="bars-pair"><span class="bar a" style="--w:0.238"><i></i><b>1.94x</b></span><span class="bar b" style="--w:1.000"><i></i><b>8.14x</b></span></span></div><div class="bars-row" role="img" aria-label="Mandarin: GPT-4o's tokenizer 1.27x, DeepSeek's tokenizer 1.02x"><span class="bars-name">Mandarin</span><span class="bars-pair"><span class="bar a" style="--w:0.156"><i></i><b>1.27x</b></span><span class="bar b" style="--w:0.125"><i></i><b>1.02x</b></span></span></div><figcaption><b>Same sentences, different tokenizer.</b> Each is compared with English on the same tokenizer.</figcaption></figure>
+    <p>So no language is inherently “expensive”. The tax depends on whose text the tokenizer was built around.</p>
+    <p>It's fixable, too. Arabic cost 3.03x on GPT-4's tokenizer. One generation later: 1.38x.</p>
+    <h2 id="what-to-compare-instead">What to compare instead</h2>
+    <p>If you have users outside the English-speaking world, stop comparing models on price per million tokens. Compare cost per conversation, in the language your users actually speak.</p>
+    <p>The cheapest model on the pricing page may not be the cheapest one in Bangkok.</p>
+    <p>Source: <a href="https://arxiv.org/abs/2612.18774" target="_blank" rel="noopener">The Language Energy Tax</a>, a December 2026 preprint. The numbers are averages over 997 parallel sentences.</p>
+    <a class="source" href="https://arxiv.org/abs/2612.18774" target="_blank" rel="noopener"><img src="../../images/sources/arxiv.png?v=c3f49838e3" alt="" width="320" height="320" loading="lazy" decoding="async"><span><small>arxiv.org ↗</small><b>The Language Energy Tax: Tokenization, Prompt Language, and Inference Cost in Multilingual LLMs</b><span>By Boris Ruf and Marcin Detyniecki. It counts tokens for 14 languages on 6 tokenizers.</span></span></a>
+    <footer class="post-foot">
+     <div class="src"><p>This note started as a post on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2136342075721531469" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="next" href="../the-rarest-word-wins/"><span class="mono">Older · Article 04 →</span><span class="t">The rarest word wins.</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=a52156fdc3"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
+</body>
+</html>

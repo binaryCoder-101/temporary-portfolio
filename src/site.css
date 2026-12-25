@@ -616,6 +616,11 @@ section{scroll-margin-top:84px}
 .post-body ul li::before{content:'';position:absolute;left:4px;top:.78em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .post-body>p a{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;transition:color .2s}.post-body>p a:hover{color:var(--accent)}
 /* Diagrams in the writing: fit (what stays under a limit), bars (two counts side by side) and pieces (text cut into tokens) */
+.post-body .source{display:grid;grid-template-columns:148px minmax(0,1fr);margin:-6px 0 30px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .25s,background .25s}
+.post-body .source:hover,.post-body .source:focus-visible{border-color:var(--muted);background:var(--surface-2)}
+.source img{display:block;width:100%;height:100%;min-height:148px;object-fit:cover;background:#fff}
+.source>span{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:16px 20px;font-size:14px;line-height:1.5;color:var(--muted)}.source small{font:12px/1.5 var(--mono)}.source b{font-size:15.5px;line-height:1.4;font-weight:500;color:var(--text)}
+@media(max-width:560px){.post-body .source{grid-template-columns:96px minmax(0,1fr)}.source img{min-height:96px;object-fit:contain}.source>span{padding:14px}.source b{font-size:14.5px}.source>span>span{display:none}}
 .fig{margin:8px 0 30px;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5}
 .fig-label{margin:0;font:12px/1.5 var(--mono);color:var(--muted)}
 .fig figcaption{margin-top:18px;color:var(--muted)}.fig figcaption b{font-weight:600;color:var(--text)}

@@ -797,7 +797,8 @@ const SCENES={
  'the-average-hid-100-failed-calls':note('bridge:flip','towers',78),
  'a-token-is-not-four-letters':note('trailhead','lake',77),
  tokens:note('towers','crag',75),
- 'byte-pair-encoding':note('bridge','pines',76)
+ 'byte-pair-encoding':note('bridge','pines',76),
+ 'multilingual-token-tax':note('gondola:flip','pines:flip',80)
 };
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 // Every image link carries a fingerprint of the file, so browsers can keep images for a month and still get a new one at once
@@ -813,7 +814,7 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil','multilingual-token-tax':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
 // Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
 const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
@@ -862,7 +863,10 @@ function piecesFig(v){
  const say=r=>`${r.label}: ${r.parts.map(p=>Array.isArray(p)?p[0]+(p[2]?` (${p[2]})`:''):p).join(' ')}${r.end?`, ${r.end}`:''}`;
  return `<figure class="fig pieces${v.stacked?' stacked':''}">${v.rows.map(r=>`<div class="pc-row" role="img" aria-label="${esc(say(r))}"><span class="pc-name">${esc(r.label)}</span><span class="pc-parts">${r.parts.map(part).join('')}</span>${r.end?`<span class="pc-end">${esc(r.end)}</span>`:''}</div>`).join('')}${v.key?`<p class="fig-label key">${v.key.map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join('')}</p>`:''}${caption(v)}</figure>`;
 }
+// source: a card that links to what the post is based on, like the link preview under a post on X
+const sourceCard=v=>`<a class="source" href="${esc(v.url)}" target="_blank" rel="noopener"><img src="../../images/sources/${v.img}" alt="" width="320" height="320" loading="lazy" decoding="async"><span><small>${esc(v.site)} ↗</small><b>${esc(v.title)}</b><span>${esc(v.text)}</span></span></a>`;
 function block([type,v]){
+ if(type==='source')return sourceCard(v);
  if(type==='fit')return fitFig(v);
  if(type==='bars')return barsFig(v);
  if(type==='range')return rangeFig(v);
@@ -1034,6 +1038,7 @@ const rfc=d=>new Date(d+'T12:00:00Z').toUTCString();
 // The whole post, for feed readers. They drop the site's styles, so a diagram becomes a list of what it shows; links become full addresses
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 const feedBlock=b=>{
+ if(b[0]==='source')return ''; // the paragraph above it has the same link
  const h=block(b);if(!h.startsWith('<figure'))return h;
  const rows=[...h.matchAll(/role="img" aria-label="([^"]*)"/g)].map(m=>m[1]),cap=h.match(/<figcaption>([\s\S]*?)<\/figcaption>/);
  if(!rows.length){const q=h.match(/<p class="rk-q">([\s\S]*?)<\/p>/);if(q)rows.push(plain(q[1]));rows.push(...[...h.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m=>plain(m[1].replace(/<\/b>/,':</b>'))))}
