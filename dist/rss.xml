@@ -8,6 +8,36 @@
     <language>en</language>
     <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>Every time you fill an LLM&apos;s context window, you&apos;re solving a problem from 1957.</title>
+      <link>https://misaque.dev/posts/context-window-knapsack/</link>
+      <guid isPermaLink="true">https://misaque.dev/posts/context-window-knapsack/</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Context windows</category>
+      <category>Knapsack</category>
+      <category>LLMs</category>
+      <description>The knapsack problem: why greedy packing suits a context window, and which assumptions break first.</description>
+      <content:encoded><![CDATA[<p>It's the <a href="https://misaque.dev/posts/your-prompt-is-a-suitcase/">knapsack problem</a>. You have a bag with limited capacity and items with a weight and a value. Pack the most value you can.</p>
+<p>The greedy answer: rank everything by value per unit of weight, and take the best until the bag is full.</p>
+<p>If you can split items, that's provably optimal. If you can't, it has a blind spot.</p>
+<h2>The blind spot</h2>
+<p>Now swap the bag for a context window. <a href="https://misaque.dev/posts/tokens/">Tokens</a> are the weight, relevance is the value, and the items are your chunks, files, messages and tool outputs.</p>
+<p>Say you have 8,000 tokens to fill:</p>
+<ul><li>Chunk A: 5,000 tokens, relevance 90</li><li>Chunk B: 4,000 tokens, relevance 70</li><li>Chunk C: 4,000 tokens, relevance 70</li></ul>
+<ul><li>greedy: chunk A (5,000 tokens, relevance 90), relevance 90</li><li>best possible: chunk B (4,000 tokens, relevance 70), chunk C (4,000 tokens, relevance 70), relevance 140</li></ul><p><em>Greedy picks the best chunk, then runs out of room. Relevance per 1,000 tokens: A = 18, B and C = 17.5.</em></p>
+<p>A has the best relevance per token, so greedy takes it. Now 3,000 tokens are left and nothing fits.</p>
+<ul><li>Greedy total: 90</li><li>Best total: 140 (B + C)</li></ul>
+<h2>Why greedy still works</h2>
+<p>So why use greedy at all? Because context assembly suits it unusually well.</p>
+<ul><li>The loss is bounded. Greedy falls short by at most the value of the first chunk that didn't fit. With 500-token chunks in a 100K budget, that's tiny. With huge chunks, it hurts.</li><li>The scores are estimates. A perfect solution to noisy relevance scores is still noisy.</li><li>It's fast. It's a sort and one pass, so it can run on every request.</li></ul>
+<h2>What breaks instead</h2>
+<p>The knapsack math is rarely what breaks. The assumptions are:</p>
+<ul><li>Chunks aren't independent. Three near-identical chunks can all score high, but the second and third add almost nothing. Rescore what's left after every pick.</li><li>Tiny chunks can game the ratio. A 20-token snippet can beat a useful 600-token one on density. Set a minimum relevance before anything gets ranked.</li><li>Some chunks need each other. A function without its type definitions is half an answer. Bundle them as one item.</li><li>Packing isn't ordering. Greedy picks what goes in, not where it goes. Models can miss information buried in the middle of a long context, so keep the strongest pieces near the start or end.</li></ul>
+<h2>Before and after packing</h2>
+<p>And before packing anything, subtract the system prompt and the space you need for the reply. Your real budget is smaller than the number on the model card.</p>
+<p>A cheap safety net: compare greedy's result with the single best chunk that fits, and keep the winner. If values are independent, that guarantees at least 50% of optimal.</p>
+<p>Greedy is a great packer. It's only as good as the values you hand it.</p>]]></content:encoded>
+    </item>
+    <item>
       <title>Your prompt is a suitcase.</title>
       <link>https://misaque.dev/posts/your-prompt-is-a-suitcase/</link>
       <guid isPermaLink="true">https://misaque.dev/posts/your-prompt-is-a-suitcase/</guid>

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../rss.xml">
-<link rel="stylesheet" href="../site.css?v=05469b2a61">
+<link rel="stylesheet" href="../site.css?v=76e538ea24">
 <link rel="stylesheet" href="../scenery.css?v=360d72e1fe">
 <style>
 /* Article cards: shared by the home page and the writing page. scripts/build-pages.cjs puts this inside both, so it costs no extra request */
@@ -97,11 +97,11 @@
  <nav id="site-nav" aria-label="Main"><a href="../#about">About</a><a href="../projects/">Work</a><a href="../posts/" aria-current="page">Writing</a><a href="../#contact">Contact</a></nav>
  <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
 </div></header>
-<div class="p-ridge ridge" data-seed="83" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">All writings · <b>11</b></span></div>
+<div class="p-ridge ridge" data-seed="83" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">All writings · <b>12</b></span></div>
 <main id="main" class="wrap">
  <header class="p-hero">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← Home</a></nav>
-  <p class="eyebrow c-rose">Writing · 5 articles, 6 notes</p>
+  <p class="eyebrow c-rose">Writing · 5 articles, 7 notes</p>
   <h1>What I’ve been learning<span class="period">.</span></h1>
   <p class="lede">Articles and short notes on LLMs, search and AI agents: ideas I keep running into while building. Each one started on X.</p>
   <div class="links"><a class="btn" href="../rss.xml">RSS feed</a><a class="btn" href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">Follow on X ↗</a></div>
@@ -119,6 +119,7 @@
  <section class="posts-group" aria-labelledby="notes">
   <header class="posts-h reveal"><h2 id="notes">Notes</h2><p>Short explanations of a single idea.</p></header>
   <ul class="posts">
+  <li class="reveal"><a href="context-window-knapsack/"><span class="mono"><time datetime="2026-12-25">Dec 25, 2026</time><span class="rt">Note 07 · 3 min</span></span><span class="ttl">Every time you fill an LLM's context window, you're solving a problem from 1957.<span class="ex">The knapsack problem: why greedy packing suits a context window, and which assumptions break first.</span></span><span class="mono tags">Context windows · Knapsack · LLMs</span></a></li>
   <li class="reveal"><a href="multilingual-token-tax/"><span class="mono"><time datetime="2026-12-25">Dec 25, 2026</time><span class="rt">Note 06 · 2 min</span></span><span class="ttl">Asking AI the same thing costs 66% more in Japanese than in English.<span class="ex">The multilingual token tax: why the same text takes more tokens in some languages, and what to compare instead of price.</span></span><span class="mono tags">Tokenizers · LLMs · Languages</span></a></li>
   <li class="reveal"><a href="byte-pair-encoding/"><span class="mono"><time datetime="2026-12-18">Dec 18, 2026</time><span class="rt">Note 05 · 1 min</span></span><span class="ttl">How does a tokenizer know where to cut your text?<span class="ex">Byte pair encoding in two phases: learn which pieces to join, then cut text using those rules.</span></span><span class="mono tags">Tokenizers · BPE · LLMs</span></a></li>
   <li class="reveal"><a href="tokens/"><span class="mono"><time datetime="2026-12-18">Dec 18, 2026</time><span class="rt">Note 04 · 1 min</span></span><span class="ttl">LLMs don't read words or letters. They read tokens.<span class="ex">How a tokenizer turns your text into numbers, and why that matters for cost and limits.</span></span><span class="mono tags">Tokenizers · LLMs · NLP</span></a></li>

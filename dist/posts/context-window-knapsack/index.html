@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every time you fill an LLM's context window, you're solving a problem from 1957. · Misaq</title>
+<meta name="description" content="The knapsack problem: why greedy packing suits a context window, and which assumptions break first.">
+<link rel="canonical" href="https://misaque.dev/posts/context-window-knapsack/">
+<meta property="og:site_name" content="Misaq"><meta property="og:type" content="article"><meta property="og:url" content="https://misaque.dev/posts/context-window-knapsack/"><meta property="og:title" content="Every time you fill an LLM's context window, you're solving a problem from 1957. · Misaq"><meta property="og:description" content="The knapsack problem: why greedy packing suits a context window, and which assumptions break first.">
+<meta property="og:image" content="https://misaque.dev/images/share/posts/context-window-knapsack.jpg?v=b8336c703d"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Every time you fill an LLM's context window, you're solving a problem from 1957. The knapsack problem: why greedy packing suits a context window, and which assumptions break first.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@BinaryCoder101">
+<meta property="article:published_time" content="2026-12-25"><meta property="article:author" content="https://misaque.dev/"><meta property="article:tag" content="Context windows"><meta property="article:tag" content="Knapsack"><meta property="article:tag" content="LLMs">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Every time you fill an LLM's context window, you're solving a problem from 1957.","description":"The knapsack problem: why greedy packing suits a context window, and which assumptions break first.","datePublished":"2026-12-25","dateModified":"2026-12-25","url":"https://misaque.dev/posts/context-window-knapsack/","mainEntityOfPage":"https://misaque.dev/posts/context-window-knapsack/","image":"https://misaque.dev/images/share/posts/context-window-knapsack.jpg","keywords":"Context windows, Knapsack, LLMs","inLanguage":"en","author":{"@type":"Person","name":"Syed Misaqueuddin Ahmed","alternateName":"Misaq","url":"https://misaque.dev/"}}</script>
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32"><link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="../../favicon-180.png?v=2">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('misaq-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="alternate" type="application/rss+xml" title="Misaq's writing" href="../../rss.xml">
+<link rel="stylesheet" href="../../site.css?v=76e538ea24">
+<link rel="stylesheet" href="../../scenery.css?v=360d72e1fe">
+</head>
+<body>
+<div id="backdrop" aria-hidden="true" data-scene="{&quot;strength&quot;:0.5,&quot;seed&quot;:82,&quot;margins&quot;:&quot;.toc,.post-body&quot;,&quot;camps&quot;:[{&quot;at&quot;:&quot;.post-grid&quot;,&quot;leg&quot;:0.5,&quot;show&quot;:[&quot;lake:flip&quot;]},{&quot;at&quot;:&quot;.post-foot&quot;,&quot;leg&quot;:1.3,&quot;show&quot;:[&quot;towers:flip&quot;]}]}"><canvas id="sky"></canvas><div id="lms"></div><canvas id="scene"></canvas></div>
+<header class="top-bar" id="top-bar"><div class="wrap top">
+ <a class="mark" href="../../" aria-label="Misaq, home"><svg class="mark-m" viewBox="9 14 82 78" aria-hidden="true"><path fill="currentColor" d="M11 16 50 43 89 16 84 25V47L88 51 84 55V82L90 89 72 82V40L50 57 28 40V82L10 89 16 82V55L12 51 16 47V25Z"/><path class="inner" fill="currentColor" d="M31.5 47.06 50 61.4 68.5 47.06V84L60.5 91V62.26L50 70.4 39.5 62.26V91L31.5 84Z"/></svg><span class="mark-word">Misaq<span>.</span></span></a>
+ <nav id="site-nav" aria-label="Main"><a href="../../#about">About</a><a href="../../projects/">Work</a><a href="../../posts/" aria-current="page">Writing</a><a href="../../#contact">Contact</a></nav>
+ <div class="actions"><button class="theme" id="theme" type="button" aria-label="Switch to light theme">◐</button><button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i></button></div>
+</div><div class="read-progress" aria-hidden="true"><i></i></div></header>
+<div class="p-ridge ridge" data-seed="701" aria-hidden="true"><svg></svg><div class="ridge-mist"></div><span class="ridge-tag">Note · <b>07 / 07</b></span></div>
+<main id="main" class="wrap">
+ <article class="post" aria-labelledby="post-title">
+  <header class="post-head">
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="../">← All writings</a></nav>
+   <p class="eyebrow c-rose">Note 07 · <time datetime="2026-12-25">Dec 25, 2026</time> · 3 min read</p>
+   <h1 id="post-title">Every time you fill an LLM's context window, you're solving a problem from 1957.</h1>
+   <p class="lede">The knapsack problem: why greedy packing suits a context window, and which assumptions break first.</p>
+   <ul class="chips" aria-label="Topics"><li class="chip">Context windows</li><li class="chip">Knapsack</li><li class="chip">LLMs</li></ul>
+  </header>
+  <div class="post-grid">
+   <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#the-blind-spot">The blind spot</a></li><li><a href="#why-greedy-still-works">Why greedy still works</a></li><li><a href="#what-breaks-instead">What breaks instead</a></li><li><a href="#before-and-after-packing">Before and after packing</a></li></ol></nav>
+   <div class="post-body">
+    <p>It's the <a href="../your-prompt-is-a-suitcase/">knapsack problem</a>. You have a bag with limited capacity and items with a weight and a value. Pack the most value you can.</p>
+    <p>The greedy answer: rank everything by value per unit of weight, and take the best until the bag is full.</p>
+    <p>If you can split items, that's provably optimal. If you can't, it has a blind spot.</p>
+    <h2 id="the-blind-spot">The blind spot</h2>
+    <p>Now swap the bag for a context window. <a href="../tokens/">Tokens</a> are the weight, relevance is the value, and the items are your chunks, files, messages and tool outputs.</p>
+    <p>Say you have 8,000 tokens to fill:</p>
+    <ul><li>Chunk A: 5,000 tokens, relevance 90</li><li>Chunk B: 4,000 tokens, relevance 70</li><li>Chunk C: 4,000 tokens, relevance 70</li></ul>
+    <figure class="fig pack"><p class="fig-label">8,000-token budget</p><div class="pack-row" role="img" aria-label="greedy: chunk A (5,000 tokens, relevance 90), relevance 90"><span class="bars-name">greedy</span><span class="pack-bag"><span class="pg" style="--n:5000"><b>chunk A</b><small>5,000 tokens, relevance 90</small></span><span class="gap" style="--n:3000">3,000 tokens empty, nothing fits</span></span><span class="pack-sum"><small>relevance</small><b>90</b></span></div><div class="pack-row best" role="img" aria-label="best possible: chunk B (4,000 tokens, relevance 70), chunk C (4,000 tokens, relevance 70), relevance 140"><span class="bars-name">best possible</span><span class="pack-bag"><span class="pg" style="--n:4000"><b>chunk B</b><small>4,000 tokens, relevance 70</small></span><span class="pg" style="--n:4000"><b>chunk C</b><small>4,000 tokens, relevance 70</small></span></span><span class="pack-sum"><small>relevance</small><b>140</b></span></div><figcaption><b>Greedy picks the best chunk, then runs out of room.</b> Relevance per 1,000 tokens: A = 18, B and C = 17.5.</figcaption></figure>
+    <p>A has the best relevance per token, so greedy takes it. Now 3,000 tokens are left and nothing fits.</p>
+    <ul><li>Greedy total: 90</li><li>Best total: 140 (B + C)</li></ul>
+    <h2 id="why-greedy-still-works">Why greedy still works</h2>
+    <p>So why use greedy at all? Because context assembly suits it unusually well.</p>
+    <ul><li>The loss is bounded. Greedy falls short by at most the value of the first chunk that didn't fit. With 500-token chunks in a 100K budget, that's tiny. With huge chunks, it hurts.</li><li>The scores are estimates. A perfect solution to noisy relevance scores is still noisy.</li><li>It's fast. It's a sort and one pass, so it can run on every request.</li></ul>
+    <h2 id="what-breaks-instead">What breaks instead</h2>
+    <p>The knapsack math is rarely what breaks. The assumptions are:</p>
+    <ul><li>Chunks aren't independent. Three near-identical chunks can all score high, but the second and third add almost nothing. Rescore what's left after every pick.</li><li>Tiny chunks can game the ratio. A 20-token snippet can beat a useful 600-token one on density. Set a minimum relevance before anything gets ranked.</li><li>Some chunks need each other. A function without its type definitions is half an answer. Bundle them as one item.</li><li>Packing isn't ordering. Greedy picks what goes in, not where it goes. Models can miss information buried in the middle of a long context, so keep the strongest pieces near the start or end.</li></ul>
+    <h2 id="before-and-after-packing">Before and after packing</h2>
+    <p>And before packing anything, subtract the system prompt and the space you need for the reply. Your real budget is smaller than the number on the model card.</p>
+    <p>A cheap safety net: compare greedy's result with the single best chunk that fits, and keep the winner. If values are independent, that guarantees at least 50% of optimal.</p>
+    <p>Greedy is a great packer. It's only as good as the values you hand it.</p>
+    <footer class="post-foot">
+     <div class="src"><p>This note started as a post on X, where the conversation around it lives.</p><div class="links"><a class="btn" href="https://x.com/BinaryCoder101/status/2136498451693318202" target="_blank" rel="noopener">Read the original on X ↗</a><a class="btn" href="../../rss.xml">RSS feed</a></div></div>
+     <a class="related" href="../../projects/contextanvil/"><span class="label">Related project</span><span class="t">ContextAnvil</span><span class="d">Fits LLM context into a hard token budget and reports every cut.</span></a>
+    </footer>
+   </div>
+  </div>
+ </article>
+ <nav class="p-next" aria-label="More writing"><a class="next" href="../your-prompt-is-a-suitcase/"><span class="mono">Older · Article 05 →</span><span class="t">Your prompt is a suitcase.</span></a></nav>
+</main>
+<footer class="wrap site-foot">
+ <div class="foot-grid">
+  <nav class="foot-col" aria-labelledby="foot-site"><h2 id="foot-site">Site</h2><ul><li><a href="../../#about">About</a></li><li><a href="../../projects/">Projects</a></li><li><a href="../../posts/">Writing</a></li><li><a href="../../#contact">Contact</a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-else"><h2 id="foot-else">Elsewhere</h2><ul><li><a href="https://github.com/binaryCoder-101" target="_blank" rel="noopener">GitHub<span class="ext">↗</span></a></li><li><a href="https://x.com/BinaryCoder101" target="_blank" rel="noopener">X<span class="ext">↗</span></a></li><li><a href="https://in.linkedin.com/in/syedmisaqueuddinahmed" target="_blank" rel="noopener">LinkedIn<span class="ext">↗</span></a></li><li><a href="https://www.instagram.com/binarycoder101" target="_blank" rel="noopener">Instagram<span class="ext">↗</span></a></li></ul></nav>
+  <nav class="foot-col" aria-labelledby="foot-follow"><h2 id="foot-follow">Follow along</h2><ul><li><a href="../../rss.xml">RSS feed</a></li><li><a href="../../sitemap.xml">Sitemap</a></li><li><a href="mailto:syed.misak@gmail.com">Email</a></li></ul></nav>
+ </div>
+ <div class="foot-bar"><span>© 2026 Misaq · @BinaryCoder101</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script src="../../site.js?v=a52156fdc3"></script>
+<script src="../../scenery.js?v=3c74cb1427"></script>
+</body>
+</html>

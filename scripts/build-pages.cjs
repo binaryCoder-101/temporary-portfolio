@@ -799,7 +799,8 @@ const SCENES={
  'a-token-is-not-four-letters':note('trailhead','lake',77),
  tokens:note('towers','crag',75),
  'byte-pair-encoding':note('bridge','pines',76),
- 'multilingual-token-tax':note('gondola:flip','pines:flip',80)
+ 'multilingual-token-tax':note('gondola:flip','pines:flip',80),
+ 'context-window-knapsack':note('lake:flip','towers:flip',82)
 };
 for(const d of ['projects','posts','about'])fs.rmSync(path.join(DIST,d),{recursive:true,force:true});
 // Every image link carries a fingerprint of the file, so browsers can keep images for a month and still get a new one at once
@@ -815,7 +816,7 @@ P.forEach((p,i)=>write(`projects/${p.slug}/index.html`,page({title:`${p.name} ·
 const POSTS=JSON.parse(fs.readFileSync(path.join(HERE,'..','content','posts.json'),'utf8')).sort((a,b)=>b.date.localeCompare(a.date));
 // display titles in sentence case, as on the home page
 const TITLE={'tf-idf':'TF-IDF: Why rare words matter in search','agent-loop':'The agent loop: how AI agents get things done','inverted-index':'Inverted indexes: how search finds documents fast'};
-const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil','your-prompt-is-a-suitcase':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil','multilingual-token-tax':'contextanvil'};
+const RELATED={'tf-idf':'cinexplore-ai','inverted-index':'cinexplore-ai','agent-loop':'agentic-ai-coding-assistant','your-prompt-fits':'contextanvil','a-token-is-not-four-letters':'contextanvil','the-average-hid-100-failed-calls':'contextanvil','the-rarest-word-wins':'contextanvil','your-prompt-is-a-suitcase':'contextanvil',tokens:'contextanvil','byte-pair-encoding':'contextanvil','multilingual-token-tax':'contextanvil','context-window-knapsack':'contextanvil'};
 const titleOf=p=>TITLE[p.slug]||p.title;
 // Two kinds of writing, each with its own numbers: full articles ("kind": "article" in posts.json) and short notes (everything else)
 const isArticle=p=>p.kind==='article',ARTICLES=POSTS.filter(isArticle),NOTES=POSTS.filter(p=>!isArticle(p));
@@ -839,11 +840,12 @@ function barsFig(v){
  const max=Math.max(...v.rows.flatMap(r=>[r[1],r[2]])),num=n=>n===null?v.failed:n+(v.unit||''),bar=(cls,n)=>`<span class="bar ${cls}${n===null?' miss':''}" style="--w:${n===null?.3:(n/max).toFixed(3)}"><i></i><b>${esc(num(n))}</b></span>`;
  return `<figure class="fig bars"><p class="fig-label key"><span class="a">${esc(v.a)}</span><span class="b">${esc(v.b)}</span></p>${v.rows.map(([t,a,b,d])=>`<div class="bars-row" role="img" aria-label="${esc(`${t}: ${v.a} ${num(a)}, ${v.b} ${num(b)}${d?`, ${d}`:''}`)}"><span class="bars-name">${esc(t)}</span><span class="bars-pair">${bar('a',a)}${bar('b',b)}</span>${d?`<span class="bars-diff${/^\+|too low/.test(d)?' over':''}">${esc(d.replace('-','−'))}</span>`:''}</div>`).join('')}${caption(v)}</figure>`;
 }
-// pack: the same room filled in different ways. Each row has its pages, sized by their tokens, the room left over and the total score
+// pack: the same room filled in different ways. Each row has its pages, sized by their tokens, the room left over and the total score.
+// "value" names what each page is worth, when it isn't a score, and "sum" labels the total
 function packFig(v){
- const say=r=>`${r.name}: ${r.items.map(([t,n,s])=>`${t} (${n} ${n===1?'token':'tokens'}, score ${s})`).join(', ')}, total score ${r.total}`;
+ const sum=v.sum||'total score',say=r=>`${r.name}: ${r.items.map(([t,n,s])=>`${t} (${n.toLocaleString('en-US')} ${n===1?'token':'tokens'}, ${v.value||'score'} ${s})`).join(', ')}, ${sum} ${r.total}`;
  return `<figure class="fig pack"><p class="fig-label">${esc(v.label)}</p>${v.rows.map(r=>{const left=v.room-r.items.reduce((a,i)=>a+i[1],0);
-  return `<div class="pack-row${r.best?' best':''}" role="img" aria-label="${esc(say(r))}"><span class="bars-name">${esc(r.name)}</span><span class="pack-bag">${r.items.map(([t,n,s])=>`<span class="pg" style="--n:${n}">${n<10?'':`<b>${esc(t)}</b><small>${n} tokens, ${esc(s)}</small>`}</span>`).join('')}${left?`<span class="gap" style="--n:${left}">${esc(r.rest||'')}</span>`:''}</span><span class="pack-sum"><small>total score</small><b>${esc(r.total)}</b></span></div>`}).join('')}${caption(v)}</figure>`;
+  return `<div class="pack-row${r.best?' best':''}" role="img" aria-label="${esc(say(r))}"><span class="bars-name">${esc(r.name)}</span><span class="pack-bag">${r.items.map(([t,n,s])=>`<span class="pg" style="--n:${n}">${n<v.room/10?'':`<b>${esc(t)}</b><small>${n.toLocaleString('en-US')} tokens, ${v.value?esc(v.value)+' ':''}${esc(s)}</small>`}</span>`).join('')}${left?`<span class="gap" style="--n:${left}">${esc(r.rest||'')}</span>`:''}</span><span class="pack-sum"><small>${esc(sum)}</small><b>${esc(r.total)}</b></span></div>`}).join('')}${caption(v)}</figure>`;
 }
 // range: one bar for each row. The solid part is the low end, the dashed part runs to the high end
 function rangeFig(v){

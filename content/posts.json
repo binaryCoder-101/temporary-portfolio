@@ -1,5 +1,153 @@
 [
   {
+    "title": "Every time you fill an LLM's context window, you're solving a problem from 1957.",
+    "slug": "context-window-knapsack",
+    "date": "2026-12-25",
+    "tags": [
+      "Context windows",
+      "Knapsack",
+      "LLMs"
+    ],
+    "source": "https://x.com/BinaryCoder101/status/2136498451693318202",
+    "excerpt": "The knapsack problem: why greedy packing suits a context window, and which assumptions break first.",
+    "blocks": [
+      [
+        "p",
+        "It's the [knapsack problem](../your-prompt-is-a-suitcase/). You have a bag with limited capacity and items with a weight and a value. Pack the most value you can."
+      ],
+      [
+        "p",
+        "The greedy answer: rank everything by value per unit of weight, and take the best until the bag is full."
+      ],
+      [
+        "p",
+        "If you can split items, that's provably optimal. If you can't, it has a blind spot."
+      ],
+      [
+        "h2",
+        "The blind spot"
+      ],
+      [
+        "p",
+        "Now swap the bag for a context window. [Tokens](../tokens/) are the weight, relevance is the value, and the items are your chunks, files, messages and tool outputs."
+      ],
+      [
+        "p",
+        "Say you have 8,000 tokens to fill:"
+      ],
+      [
+        "ul",
+        [
+          "Chunk A: 5,000 tokens, relevance 90",
+          "Chunk B: 4,000 tokens, relevance 70",
+          "Chunk C: 4,000 tokens, relevance 70"
+        ]
+      ],
+      [
+        "pack",
+        {
+          "label": "8,000-token budget",
+          "room": 8000,
+          "value": "relevance",
+          "sum": "relevance",
+          "rows": [
+            {
+              "name": "greedy",
+              "items": [
+                [
+                  "chunk A",
+                  5000,
+                  "90"
+                ]
+              ],
+              "rest": "3,000 tokens empty, nothing fits",
+              "total": "90"
+            },
+            {
+              "name": "best possible",
+              "items": [
+                [
+                  "chunk B",
+                  4000,
+                  "70"
+                ],
+                [
+                  "chunk C",
+                  4000,
+                  "70"
+                ]
+              ],
+              "total": "140",
+              "best": true
+            }
+          ],
+          "strong": "Greedy picks the best chunk, then runs out of room.",
+          "note": "Relevance per 1,000 tokens: A = 18, B and C = 17.5."
+        }
+      ],
+      [
+        "p",
+        "A has the best relevance per token, so greedy takes it. Now 3,000 tokens are left and nothing fits."
+      ],
+      [
+        "ul",
+        [
+          "Greedy total: 90",
+          "Best total: 140 (B + C)"
+        ]
+      ],
+      [
+        "h2",
+        "Why greedy still works"
+      ],
+      [
+        "p",
+        "So why use greedy at all? Because context assembly suits it unusually well."
+      ],
+      [
+        "ul",
+        [
+          "The loss is bounded. Greedy falls short by at most the value of the first chunk that didn't fit. With 500-token chunks in a 100K budget, that's tiny. With huge chunks, it hurts.",
+          "The scores are estimates. A perfect solution to noisy relevance scores is still noisy.",
+          "It's fast. It's a sort and one pass, so it can run on every request."
+        ]
+      ],
+      [
+        "h2",
+        "What breaks instead"
+      ],
+      [
+        "p",
+        "The knapsack math is rarely what breaks. The assumptions are:"
+      ],
+      [
+        "ul",
+        [
+          "Chunks aren't independent. Three near-identical chunks can all score high, but the second and third add almost nothing. Rescore what's left after every pick.",
+          "Tiny chunks can game the ratio. A 20-token snippet can beat a useful 600-token one on density. Set a minimum relevance before anything gets ranked.",
+          "Some chunks need each other. A function without its type definitions is half an answer. Bundle them as one item.",
+          "Packing isn't ordering. Greedy picks what goes in, not where it goes. Models can miss information buried in the middle of a long context, so keep the strongest pieces near the start or end."
+        ]
+      ],
+      [
+        "h2",
+        "Before and after packing"
+      ],
+      [
+        "p",
+        "And before packing anything, subtract the system prompt and the space you need for the reply. Your real budget is smaller than the number on the model card."
+      ],
+      [
+        "p",
+        "A cheap safety net: compare greedy's result with the single best chunk that fits, and keep the winner. If values are independent, that guarantees at least 50% of optimal."
+      ],
+      [
+        "p",
+        "Greedy is a great packer. It's only as good as the values you hand it."
+      ]
+    ]
+  },
+  {
     "title": "Your prompt is a suitcase.",
     "slug": "your-prompt-is-a-suitcase",
     "kind": "article",
